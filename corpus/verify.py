@@ -13,6 +13,7 @@ Two layers, because they answer two different questions:
                                        a revert naming it anywhere in the history.
 """
 import argparse
+from collections import Counter
 import json
 import os
 import re
@@ -126,6 +127,25 @@ def lint(rev, clean):
         if r.get("catchable_by") not in (None, "n/a"):
             fail(problems, r, "catchable", "a control has no catchable_by label, not %r" % r.get("catchable_by"))
 
+    try:
+        with open(os.path.join(ROOT, "fixtures", "manifest.json"), encoding="utf-8") as fh:
+            manifest = json.load(fh)
+    except (OSError, ValueError) as exc:
+        problems.append(("manifest.json", "manifest", str(exc)))
+        return problems
+
+    repos = Counter(r["repo"] for r in rev)
+    expected = {
+        "classes": {"reverted_change": len(rev), "clean_change": len(clean)},
+        "tiers": dict(Counter(r.get("tier") for r in rev)),
+        "catchable_by": dict(Counter(r.get("catchable_by") or "unknown" for r in rev)),
+        "repos": dict(repos),
+        "repos_total": len(repos),
+        "clean_repos": dict(Counter(r["repo"] for r in clean)),
+    }
+    for field, counts in expected.items():
+        if not isinstance(manifest, dict) or manifest.get(field) != counts:
+            problems.append(("manifest.json", "manifest", f"{field} disagrees with the fixtures"))
     return problems
 
 
