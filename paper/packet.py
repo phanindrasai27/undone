@@ -24,6 +24,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 
@@ -35,10 +36,10 @@ TEST_CMD = os.environ.get("PACKET_TEST_CMD", "")
 SUITE_TIMEOUT = int(os.environ.get("PACKET_SUITE_TIMEOUT", "900"))
 
 
-def sh(cmd, cwd=None, timeout=None):
+def sh(cmd, cwd=None, timeout=None, env=None):
     """Run a command, return (rc, output). Never raises on a non-zero exit."""
     try:
-        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
         return p.returncode, (p.stdout or "") + (p.stderr or "")
     except subprocess.TimeoutExpired:
         return 124, f"timed out after {timeout}s\n"
@@ -50,6 +51,53 @@ def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as fh:
         fh.write(text)
+
+
+def make_venv(path):
+    """A virtualenv for this packet alone, or (None, why not).
+
+    Building a packet installs the project and runs its suite. Done with the machine's own
+    interpreter that replaces the runner's pytest with the project's, and the damage lands in
+    the environment the tool itself runs in. Every install and every test below therefore runs
+    inside this virtualenv, and pip is told to refuse anything else.
+    """
+    rc, text = sh([sys.executable, "-m", "venv", path], timeout=300)
+    if rc != 0 or not os.path.exists(os.path.join(path, "bin", "python")):
+        return None, (text or "python -m venv produced no bin/python").strip()[:400]
+    return os.path.join(path, "bin", "python"), ""
+
+
+SECRET_ENV = re.compile(r"(TOKEN|SECRET|PASSWORD|CREDENTIAL|API_?KEY|^AWS_|^GH_|^GITHUB|^GROQ|^OPENAI)", re.I)
+
+
+def venv_env(venv, home, tmp):
+    """The environment every install and every test in a packet runs under.
+
+    A project's suite can ship a conftest.py or a pytest.ini, which run as code before the first
+    test does. Running that with the builder's environment means handing it the builder's HOME
+    and whatever credential happens to be exported, so both are replaced: HOME and TMPDIR point
+    inside the packet's sandbox, and every token-shaped variable is dropped.
+    """
+    env = dict(os.environ)
+    env["VIRTUAL_ENV"] = venv
+    env["PATH"] = os.path.join(venv, "bin") + os.pathsep + env.get("PATH", "")
+    env["HOME"] = home
+    env["TMPDIR"] = tmp
+    # a leaked PYTHONPATH put another interpreter's packages in front of the venv, which is one
+    # of the two environment blockers this repository already paid for once
+    env.pop("PYTHONPATH", None)
+    env["PIP_REQUIRE_VIRTUALENV"] = "1"
+    for name in list(env):
+        if SECRET_ENV.search(name):
+            del env[name]
+    return env
+
+
+def in_venv(cmd, py):
+    """Point a detected command at the packet's interpreter instead of the machine's."""
+    if cmd and cmd[0] in ("python3", "python"):
+        return [py] + list(cmd[1:])
+    return list(cmd)
 
 
 def api(path):
@@ -176,11 +224,18 @@ def main():
     ap.add_argument("--revert-sha")
     ap.add_argument("--case", help="case id, as in the corpus")
     ap.add_argument("--clones", default=os.path.join(ROOT, "corpus", "clones.json"))
+    ap.add_argument("--local-repo", help="build from a local git repository instead of cloning")
+    ap.add_argument("--out-dir", help="write the packet here instead of packets/<case_id>")
     ap.add_argument("--skip-suite", action="store_true", help="skip install and test runs")
-    ap.add_argument("--keep-venv", action="store_true")
+    ap.add_argument("--keep-venv", action="store_true", help="keep the packet's virtualenv")
     args = ap.parse_args()
 
     repo, bad, revert = args.repo, args.bad_sha, args.revert_sha
+    if args.local_repo and not repo:
+        # a packet from a local repository is for the isolation check and for a project that is
+        # not on GitHub yet; the record's API calls then fail and say so, which is a fact about
+        # the packet rather than a reason to refuse it
+        repo = "local/" + os.path.basename(os.path.abspath(args.local_repo))
     if args.case:
         m = re.match(r"^rev-(.+)-([0-9a-f]{8})$", args.case)
         if not m:
@@ -203,15 +258,17 @@ def main():
         ap.error("give --repo, --bad-sha and --revert-sha, or --case")
 
     case_id = f"rev-{repo.replace('/', '_', 1)}-{revert[:8]}"
-    out = os.path.join(PACKETS, case_id)
+    out = args.out_dir or os.path.join(PACKETS, case_id)
     os.makedirs(out, exist_ok=True)
     logs = os.path.join(out, "logs")
     os.makedirs(logs, exist_ok=True)
-    repo_dir = os.path.join(REPOS, repo.replace("/", "_", 1))
+    repo_dir = args.local_repo or os.path.join(REPOS, repo.replace("/", "_", 1))
     steps = {}
 
     # 1. clone and checkout
-    if not os.path.isdir(os.path.join(repo_dir, ".git")):
+    if args.local_repo:
+        steps["clone"] = {"local": os.path.abspath(args.local_repo)}
+    elif not os.path.isdir(os.path.join(repo_dir, ".git")):
         os.makedirs(REPOS, exist_ok=True)
         rc, text = sh(["git", "clone", "--filter=blob:none", "--quiet",
                        f"https://github.com/{repo}.git", repo_dir], timeout=600)
@@ -246,7 +303,7 @@ def main():
     if requires and re.search(r">=\s*3\.(1[1-9])", requires) and sys.version_info < (3, 11):
         env_note = f"project requires {requires}, this machine has {local}; the suite may not run"
 
-    # 3. suite, at the reverted commit and at its parent
+    # 3. suite, at the reverted commit and at its parent, inside this packet's own sandbox
     if args.skip_suite:
         steps["suite"] = {"skipped": True}
     else:
@@ -256,10 +313,33 @@ def main():
         steps["suite"] = {"install": install, "test": test}
         if sub:
             steps["suite"]["dir"] = sub
-        if test and shutil.which(test[0]) is None:
-            # The toolchain is not installed in this sandbox. That is a fact about the packet,
-            # not a passing test, so it is recorded as a block with its reason rather than
-            # reported as a suite result.
+
+        # A virtualenv, a HOME and a TMPDIR for this packet alone, and no credential in the
+        # environment. The project's own conftest.py or pytest.ini runs as code before the first
+        # test does, so a packet build that used the machine's interpreter would hand a
+        # submitted project the builder's environment and let it install over the runner.
+        sandbox = tempfile.mkdtemp(prefix="undone-packet-")
+        venv, home, tmp = (os.path.join(sandbox, n) for n in ("venv", "home", "tmp"))
+        for d in (home, tmp):
+            os.makedirs(d, exist_ok=True)
+        steps["suite"]["sandbox"] = {"root": sandbox, "home": home, "tmp": tmp}
+        py, why = make_venv(venv)
+        if py:
+            steps["suite"]["isolated"] = {"python": py, "credentials": "stripped",
+                                          "home": home, "tmp": tmp}
+            env = venv_env(venv, home, tmp)
+        else:
+            # No fallback to the shared interpreter. A suite that cannot be run inside the
+            # packet's own sandbox is recorded as blocked, with the reason.
+            steps["suite"]["blocked"] = "no virtualenv: " + why
+            write(os.path.join(logs, "suite_at_bad.log"),
+                  "this packet's suite was not run: a virtualenv could not be created, and "
+                  "installing into the shared interpreter is not an option.\n" + why + "\n")
+            write(os.path.join(logs, "suite_at_bad.rc"), "125\n")
+            test = None
+        if test and py and shutil.which(test[0]) is None and test[0] not in ("python3", "python"):
+            # Ruby, Go and the rest: the toolchain has to exist on the machine. That is a fact
+            # about the packet, not a passing test, so it is a block with its reason.
             steps["suite"]["blocked"] = "toolchain absent: " + test[0]
             write(os.path.join(logs, "suite_at_bad.log"),
                   "the toolchain for this project is not installed here: %s\n" % test[0])
@@ -268,39 +348,47 @@ def main():
         if not test and "blocked" not in steps["suite"]:
             steps["suite"]["note"] = "no suite detected; record it in evidence_notes"
             write(os.path.join(logs, "suite_at_bad.log"), "no test command detected for this project\n")
-        else:
+        elif test:
+            install, test = in_venv(install, py), in_venv(test, py)
+            steps["suite"]["install"], steps["suite"]["test"] = install, test
             if install:
-                rc, text = sh(install, cwd=suite_cwd, timeout=SUITE_TIMEOUT)
+                rc, text = sh(install, cwd=suite_cwd, timeout=SUITE_TIMEOUT, env=env)
                 write(os.path.join(logs, "install.log"), text[:200000])
                 steps["suite"]["install_exit"] = rc
-                # a bare install often leaves the test runner out; the project's own
-                # test or dev extra is the honest second attempt, not a global pip
-                # era-appropriate pins: the project's own requirements at the case commit
+                # a bare install often leaves the test runner out; the project's own test or dev
+                # extra is the honest second attempt, inside the same virtualenv
                 for req in ("requirements/tests.txt", "requirements/test.txt",
                             "requirements/dev.txt", "dev-requirements.txt",
                             "requirements.txt"):
                     if sh(["git", "-C", repo_dir, "cat-file", "-e", f"{bad}:{req}"])[0] == 0:
                         sh(["git", "-C", repo_dir, "show", f"{bad}:{req}"], timeout=30)
-                        rc_r, text_r = sh(["python3", "-m", "pip", "install", "-q", "-r", req],
-                                          cwd=suite_cwd, timeout=SUITE_TIMEOUT)
+                        rc_r, text_r = sh([py, "-m", "pip", "install", "-q", "-r", req],
+                                          cwd=suite_cwd, timeout=SUITE_TIMEOUT, env=env)
                         write(os.path.join(logs, "install.log"), text + f"\n# {req} exit {rc_r}\n" + text_r[:200000])
                         steps["suite"].setdefault("requirements", []).append({"file": req, "exit": rc_r})
-                if rc != 0 or sh(test[:3] + ["--version"], cwd=suite_cwd, timeout=60)[0] != 0:
+                if rc != 0 or sh(test[:3] + ["--version"], cwd=suite_cwd, timeout=60, env=env)[0] != 0:
                     for extra in (".[test]", ".[dev]", ".[tests]"):
-                        rc2, text2 = sh(["python3", "-m", "pip", "install", "-q", "-e", extra],
-                                        cwd=suite_cwd, timeout=SUITE_TIMEOUT)
+                        rc2, text2 = sh([py, "-m", "pip", "install", "-q", "-e", extra],
+                                        cwd=suite_cwd, timeout=SUITE_TIMEOUT, env=env)
                         write(os.path.join(logs, "install.log"), text + "\n" + text2[:200000])
                         if rc2 == 0:
                             steps["suite"]["install_extra"] = extra
                             break
-                    sh(["python3", "-m", "pip", "install", "-q", "pytest"], cwd=suite_cwd, timeout=300)
+                    # pytest goes into the packet's virtualenv, never into the machine's
+                    sh([py, "-m", "pip", "install", "-q", "pytest"], cwd=suite_cwd,
+                       timeout=300, env=env)
             for label, ref in (("bad", bad), ("parent", f"{bad}^")):
                 sh(["git", "-C", repo_dir, "checkout", "--quiet", ref])
-                rc, text = sh(test, cwd=suite_cwd, timeout=SUITE_TIMEOUT)
+                rc, text = sh(test, cwd=suite_cwd, timeout=SUITE_TIMEOUT, env=env)
                 write(os.path.join(logs, f"suite_at_{label}.log"), text[:400000])
                 write(os.path.join(logs, f"suite_at_{label}.rc"), f"{rc}\n")
                 steps["suite"][f"{label}_exit"] = rc
             sh(["git", "-C", repo_dir, "checkout", "--quiet", bad])
+        if args.keep_venv:
+            steps["suite"]["venv_kept"] = venv
+        else:
+            shutil.rmtree(sandbox, ignore_errors=True)
+            steps["suite"]["sandbox"]["removed"] = True
 
             # a failure that is identical at the parent is not attributable to the change
             def failing_tests(path):
@@ -382,6 +470,11 @@ Read in this order:
 4. `logs/suite_at_bad.log` the first failing test, if the suite failed
 5. `logs/static.log` the project's own static checks
 6. `case.json` the commands and exit codes behind all of it
+
+The suite ran inside a virtualenv of its own, with HOME and TMPDIR inside a sandbox and every
+credential-shaped variable removed from the environment, because a project's `conftest.py` runs
+as code before the first test does. `steps.suite.sandbox` in `case.json` records where, and
+`steps.suite.isolated` records the interpreter. `python3 tools/isolation_check.py` proves it.
 
 Then write:
 

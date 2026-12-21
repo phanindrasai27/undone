@@ -39,7 +39,7 @@ Until that exists, leave the publish job alone. Nothing in this repository is bl
     # 3. the entry that says what changed and what was measured
     #    CHANGELOG.md
     # 4. the checks, which must pass before the tag
-    make test && make acceptance
+    make test && make acceptance && make isolation
     # 5. the tag, and the run it starts
     git tag -a v0.3.0 -m "0.3.0" && git push origin v0.3.0
 
