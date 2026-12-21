@@ -131,6 +131,8 @@ def lint(rev, clean):
 
 def derive(rev, clean, problems):
     """Re-derive every fixture from its clone. This is the part that needs the repositories."""
+    # A row must pass both layers. Multiple lint failures still exclude it only once.
+    failed_lint = {fid for fid, _, _ in problems}
     ok_rev = ok_clean = 0
     for r in rev:
         repo = os.path.join(ROOT, "repos", r["repo"].replace("/", "_", 1))
@@ -146,7 +148,8 @@ def derive(rev, clean, problems):
         elif git(repo, ["merge-base", "--is-ancestor", r["revert_sha"], "HEAD"])[0] != 0:
             fail(problems, r, "branch", "the revert is not on the pinned default branch")
             bad += 1
-        ok_rev += 0 if bad else 1
+        if not bad and r["id"] not in failed_lint:
+            ok_rev += 1
 
     for r in clean:
         repo = os.path.join(ROOT, "repos", r["repo"].replace("/", "_", 1))
@@ -162,7 +165,8 @@ def derive(rev, clean, problems):
         if git(repo, ["merge-base", "--is-ancestor", r["sha"], "HEAD"])[0] != 0:
             fail(problems, r, "branch", "the control is not on the pinned default branch")
             bad += 1
-        ok_clean += 0 if bad else 1
+        if not bad and r["id"] not in failed_lint:
+            ok_clean += 1
     return ok_rev, ok_clean
 
 
