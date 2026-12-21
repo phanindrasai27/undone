@@ -16,6 +16,12 @@ is not.
 
 Standard library only. Public repositories only. Set GITHUB_TOKEN to raise the API rate
 limit above 60 requests an hour.
+
+This runs a third-party repository's test suite. The suite runs inside a per-packet virtualenv
+with HOME and TMPDIR redirected and credential-shaped variables removed, which keeps the tool
+environment intact (proved by tools/isolation_check.py), but a virtualenv is not a sandbox: the
+code runs as your user and can reach the network and the filesystem. Build packets in a
+disposable VM or container with no host credentials, no mounted home and restricted networking.
 """
 import argparse
 import json

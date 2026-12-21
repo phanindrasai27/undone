@@ -45,6 +45,12 @@ Version 1.0, 20 December 2026. Changes to any SOP after collection begins go in 
 
 Two blockers survive the interpreter change and both have a known fix: a repository whose suite imports its own example package needs that package installed (`pip install -e examples/<name>`), and a project that pins no dependencies needs the era pin for the library named in the error (for `query() can only be used with SQL that returns rows`, that is `sqlite-utils<3.31`).
 
+**0. Where to run this.** A packet build clones a third-party repository and runs its suite, so
+it runs that project's code. Use a disposable VM or container with no host credentials, no
+mounted home and restricted networking. The builder's virtualenv protects the tool environment;
+it is not a sandbox. Reading an existing packet and running the corpus commands touch only the
+committed data and are safe anywhere.
+
 **2.0 Build the packet first.** Everything mechanical comes from the generator:
 
     python3 paper/packet.py --case rev-owner_repo-sha8 --python <interpreter>
