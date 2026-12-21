@@ -7,7 +7,7 @@ person reading the revert and the change before any scorer exists. `verify.py` r
 fixture with no truth line, which is what keeps the corpus honest as it grows.
 
     python3 corpus/build.py --repo pytest-dev/pytest --clone
-    python3 corpus/build.py --from-file repos.txt --since 2020-01-01 --out candidates.jsonl
+    python3 corpus/build.py --from-file sampling/repos.txt --since 2020-01-01 --out candidates.jsonl
     python3 corpus/build.py --from-manifest          # clone + pin every repo in clones.json
 
 No dependencies, no network beyond the git commands it runs.
@@ -126,8 +126,12 @@ def main():
 
     names = list(args.repo)
     if args.from_file:
-        names += [l.strip() for l in open(args.from_file) if l.strip()
-                  and not l.startswith("#")]
+        try:
+            with open(args.from_file, encoding="utf-8") as source:
+                names.extend(line.strip() for line in source if line.strip() and not line.lstrip().startswith("#"))
+        except FileNotFoundError:
+            hint = " (the bundled list is sampling/repos.txt)" if args.from_file == "repos.txt" else ""
+            ap.error(f"no such file: {args.from_file}{hint}")
 
     pinned = {}
     if args.from_manifest:

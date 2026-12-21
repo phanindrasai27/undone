@@ -156,7 +156,7 @@ More detail, including the argument for each tool and what the server does not d
 `corpus/build.py` is the harness the fixtures came from. It finds every commit whose body says `This reverts commit <sha>`, resolves the target, and emits a candidate with the git fields filled and `truth`, `tier` and `catchable_by` left empty on purpose:
 
     python3 corpus/build.py --repo pytest-dev/pytest --clone
-    python3 corpus/build.py --from-file repos.txt --out candidates.jsonl
+    python3 corpus/build.py --from-file sampling/repos.txt --out candidates.jsonl
 
 Nothing in it writes a label. A person writes labels from the revert and the change, before any scorer exists, and `corpus/verify.py` refuses a fixture with no truth line. Scaling the corpus does not change that.
 
