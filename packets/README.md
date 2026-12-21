@@ -9,6 +9,19 @@ Thirty packets, drawn from eleven repositories across six languages. `batch-1.md
 for the seven that were rebuilt on era-matched interpreters, with the block rate and what it
 measured.
 
+## Before you build one
+
+Building a packet clones a third-party repository and **runs its test suite**, which means
+running that project's `conftest.py`, `pytest.ini` and build scripts. The builder keeps that run
+inside a per-packet virtualenv with a redirected HOME and a filtered environment
+(`python3 tools/isolation_check.py` proves the tool environment survives), but a virtualenv is
+not a sandbox: the code still runs as your user and can reach the network and the filesystem.
+
+Run packet builds in a disposable VM or container with no host credentials, no mounted home
+directory and restricted networking. Reading an existing packet, running `corpus/verify.py`,
+`corpus/score.py`, `corpus/verify.py --lint` and `make test` touch only the committed corpus
+and need none of that.
+
 ## What a packet contains
 
 | file | what it is |

@@ -43,6 +43,16 @@ Until that exists, leave the publish job alone. Nothing in this repository is bl
     # 5. the tag, and the run it starts
     git tag -a v0.3.0 -m "0.3.0" && git push origin v0.3.0
 
+## What `make isolation` proves, and what it does not
+
+It proves the tool environment is unchanged: the builder runs each packet's suite inside that
+packet's own virtualenv, with HOME and TMPDIR redirected and credential-shaped variables
+removed, and the machine's interpreter, the builder's home and the working tree are identical
+afterwards. It does **not** sandbox the checkout. A third-party `conftest.py` still runs as an
+unprivileged user and can write to world-writable paths, open network connections and read
+files outside HOME. A green check here is a statement about the tool, not about the code being
+built. For that, see the warning in `packets/README.md`: a disposable VM or container.
+
 ## The DOI
 
 Zenodo archives a GitHub release and mints a DOI for it, and it only archives releases made

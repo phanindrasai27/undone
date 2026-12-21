@@ -142,6 +142,19 @@ benchmark, and it is not the 68 in `fixtures/`. Nothing in the README's counts r
 The packets store pointers (two commit shas and the commands that re-derive the diff), not
 copies of other projects' code.
 
+## What is safe to run, and what is not
+
+Scoring and lint over the committed corpus need nothing and touch nothing outside the
+repository: `python3 corpus/verify.py --lint`, `python3 corpus/score.py` (with the clones),
+`python3 corpus/show.py <n>`, `python3 corpus/contributors.py`, the MCP server, `make test`.
+
+Building a packet is a different kind of operation. It clones a third-party repository and runs
+its test suite, so it runs that project's code. The builder keeps the run inside a per-packet
+virtualenv with a redirected HOME and a filtered environment, and `make isolation` proves the
+tool environment survives it, but a virtualenv is not a sandbox: the code runs as your user and
+can reach the network and the filesystem. Build packets in a disposable VM or container with no
+host credentials, no mounted home and restricted networking.
+
 ## Maintenance
 
 The clones are pinned in `corpus/clones.json`; `corpus.yml` re-derives every fixture on every
