@@ -28,11 +28,28 @@ the truth line, the tier or the `catchable_by` label. Verdicts were scored by
 | base rate (share of judged fixtures that are reverts) | 28/60 (46.7%) |
 | coverage | 29/68 reverted, 31/54 control |
 
-**It flagged reverted and never-reverted changes at the same rate in this run: 31% and 32%.**
-Precision of 47.4% against a base rate of 46.7% is what a grader gets from knowing the odds
-rather than from reading the change. Over 60 fixtures this run did not detect a difference
-between the two populations; it is not evidence that no difference exists, and the full-corpus
-page states the power limit.
+**This run did not detect a difference between the two populations: 31% of reverted changes
+were flagged and 32% of controls.** That is not evidence that no difference exists. Precision
+of 47.4% against a base rate of 46.7% is consistent with a grader that reads the odds rather
+than the change, and it is just as consistent with a grader that discriminates weakly; 59
+judged fixtures cannot tell those two apart, which is what the section below is for.
+
+## What this sample could have detected
+
+Two rates this close invite a comparison, so the comparison has to be quoted with what the
+counts could support. `python3 tools/two_proportion.py --a 9 --na 28 --b 10 --nb 31` prints:
+
+    group A: 9/28 = 32.1%   95% interval 17.9 to 50.7
+    group B: 10/31 = 32.3%  95% interval 18.6 to 49.9
+    difference (A - B): -0.1 points   95% interval -24.0 to +23.8
+    smallest difference detectable at 80% power, alpha 0.05: 34 points
+
+A model catching ten points more on reverted changes than on controls would look exactly like
+this run, and a difference under about 34 points could not have been detected at all. The
+sentence that survives is **this run did not detect a difference between the flag rate on
+reverted changes and the flag rate on controls**. The sentence that does not survive is that
+the flags carry no information: absence of evidence at n = 59 is not evidence of absence. The
+full-corpus page, which scores 118 changes across both runs, states the same limit at 26 points.
 
 ## What it said, right and wrong
 
@@ -40,7 +57,8 @@ page states the power limit.
 - Correct on a control: "PASS - only lock file version bump; no code changes, safe to merge."
 - Wrong on a control: "FLAG - missing Context import causes NameError in new test tool definition."
 
-It reads the diff and reasons about it. It is not guessing. It is not discriminating.
+It reads the diff and reasons about it. It is not guessing. Whether it discriminates is not
+settled by this sample, and the next section says how much difference this sample could see.
 
 ## What this does not mean
 
@@ -49,6 +67,8 @@ It reads the diff and reasons about it. It is not guessing. It is not discrimina
 - **Diffs were truncated at 3000 characters**, so large changes were judged on their opening.
   That can only hurt the model, not help it.
 - **One run, one prompt, temperature 0.** A single draw, not a stable estimate.
+- **59 judged fixtures can only detect a large difference.** About 34 points, at 80% power, and
+  the interval on the observed difference runs from -24 to +24.
 - **The unit is a reverted change, not an agent run.** This measures "would it stop something
   the project later undid", which is the corpus's question, not "does it catch agent failures".
 - **Tier A had 2 catchable fixtures in the sample.** Nothing can be said about tier A from this.
