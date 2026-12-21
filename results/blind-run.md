@@ -29,6 +29,31 @@ over 21 of 64 is a rate over the changes this run actually read.
 One fixture could not be reviewed: `rev-EleutherAI_lm-evaluation-harness-29ea6832`. Its
 commit is not fetchable from the remote, so no diff exists to send.
 
+## Where the denominators come from
+
+121 fixtures were reviewed; the comparison between catches and false alarms is computed over
+118 of them. The difference is three fixtures, named here so nobody has to reconstruct it.
+
+| | count | used in |
+|---|---|---|
+| fixtures reviewed | 121 | coverage only |
+| reverted changes | 67 | coverage |
+| clean changes | 54 | coverage and false alarms |
+| reverted changes that were never defects | 3 | excluded from catches |
+
+The three are pytest-dev/pytest fixtures where the change was reverted for a reason other
+than being wrong: `rev-pytest-dev_pytest-4b8e1a17` (undone for layering and readability, not
+behaviour), `rev-pytest-dev_pytest-d9eafbde` (CI configuration the maintainer judged
+redundant) and `rev-pytest-dev_pytest-a6dc2831` (a temporary allowance, undone once the real
+fix landed). A flag on one of those is not a catch, because there was no defect to catch; the
+scorer counts it as a false alarm instead. All three were passed by the model, so the
+false-alarm figure is unaffected: 0 flagged of 3 either way.
+
+So the catch rate is over 64 reverted changes that were defects, the false-alarm rate over 54
+clean changes, and coverage is over 121 reviewed of 122. The one fixture never reviewed,
+`rev-EleutherAI_lm-evaluation-harness-29ea6832`, has a commit that cannot be fetched from the
+remote, so there is no diff to send.
+
 ## What the numbers say
 
 With 95% Wilson intervals on the full set:
@@ -40,38 +65,42 @@ With 95% Wilson intervals on the full set:
 | precision | 53.8% | 38.6 to 68.4% |
 | base rate | 55.4% | 46.5 to 63.9% |
 
-Three readings, in order of how firmly the data supports them.
+1. This run did not detect a difference between the flag rate on reverted changes and the
+   flag rate on clean ones. The two rates are 32.8% and 33.3%, a two-proportion z of -0.06
+   and p = 0.95. That is an absence of evidence, not evidence of absence: at these sample
+   sizes a real difference of anything under about 26 points would be invisible, so a weak
+   detector and no detector look the same here. The sentence to carry forward is the one
+   about what this run did not detect, not a claim that the model cannot detect anything.
 
-1. The model does not separate reverted changes from clean ones at this sample. Its catch
-   rate and its false-alarm rate are the same number to within a point (32.8% against 33.3%,
-   two-proportion z = -0.06, p = 0.95). Whatever it is responding to, it is not the property
-   the corpus labels.
-
-2. Its precision is no better than flagging everything. 53.8% against a base rate of 55.4%
-   means a reviewer that answered FLAG to every change, with no reading at all, would have
-   scored higher precision at full recall (z = -0.17, p = 0.87). That is the number that
-   matters for anyone thinking of putting this in a pipeline: on this corpus the model is
-   not a filter.
+2. The point estimate for precision is not above the base rate. Precision is 53.8% against a
+   base rate of 55.4%, so on these numbers a reviewer that answered FLAG to every change,
+   reading nothing, would have scored at least as well (z = -0.17, p = 0.87). With intervals
+   that wide this is again a failure to show an improvement rather than a demonstration that
+   none exists; what it does rule out is any claim that the model's flags concentrate on
+   changes the corpus labels as wrong.
 
 3. The sample cannot see a small effect. At 64 reverted and 54 clean changes the smallest
-   difference detectable at 80% power is about 26 percentage points. So the corpus rules out
-   a strong detector and cannot rule out a weak one: a model that catches, say, eight points
-   more than it false-alarms would look exactly like this. Detecting a ten-point effect needs
-   roughly 400 changes per arm.
+   difference detectable at 80% power is about 26 percentage points. The corpus rules out a
+   strong detector and cannot rule out a weak one: a model catching eight points more than it
+   false-alarms would look exactly like this. Detecting a ten-point effect needs roughly 400
+   changes per arm.
 
 ## What the corpus can and cannot support
 
 It can support: a statement that a general-purpose model, asked to stop wrong changes with
-this prompt, flagged a third of the changes that were later reverted and a third of the
-changes that were not. That is a measurement of one model on one prompt over 121 changes,
-and it is reproducible from `results/blind_run.py` and the two verdict files.
+this prompt, flagged 21 of 64 changes that were later reverted as defects and 18 of 54
+changes that were not, over 118 scored changes, and that this run did not detect a difference
+between those two rates. That is a measurement of one model on one prompt over 121 reviewed
+changes, and it is reproducible from `results/blind_run.py` and the two verdict files.
 
 It cannot support: a claim about review quality in general, about any other model, or about
-any other prompt. It also cannot support the reading that the model "found real defects" in
-the changes it flagged: with precision at the base rate, the flags are not evidence of
+any other prompt; and it cannot support the stronger claim that the model is unable to tell
+reverted changes from clean ones, because the sample is too small to see a difference smaller
+than about 26 points. Nor can it support the reading that the model "found real defects" in
+the changes it flagged: with precision at the base rate, the flags are not shown to track
 anything the corpus labels.
 
-Two limits worth printing beside the numbers rather than in a footnote.
+Two limits belong beside the numbers rather than in a footnote.
 
 - A revert is a proxy for a defect. Maintainers revert for regressions, for intent, for
   timing, and sometimes for reasons that have nothing to do with the code being wrong. A

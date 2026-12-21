@@ -28,9 +28,11 @@ the truth line, the tier or the `catchable_by` label. Verdicts were scored by
 | base rate (share of judged fixtures that are reverts) | 28/60 (46.7%) |
 | coverage | 29/68 reverted, 31/54 control |
 
-**It flags reverted and never-reverted changes at the same rate: 31% and 32%.** Precision of
-47.4% against a base rate of 46.7% is what a grader gets from knowing the odds rather than
-from reading the change. On this sample the model does not separate the two populations.
+**It flagged reverted and never-reverted changes at the same rate in this run: 31% and 32%.**
+Precision of 47.4% against a base rate of 46.7% is what a grader gets from knowing the odds
+rather than from reading the change. Over 60 fixtures this run did not detect a difference
+between the two populations; it is not evidence that no difference exists, and the full-corpus
+page states the power limit.
 
 ## What it said, right and wrong
 
