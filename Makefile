@@ -1,7 +1,7 @@
 # undone: the corpus, the checks a contributor runs, and the wheel.
 # Everything here works on a bare Python 3.9+ with no dependencies.
 
-.PHONY: help test acceptance selftest verify score corpus wheel clean
+.PHONY: help test acceptance selftest verify score corpus wheel isolation clean
 
 help:
 	@echo "make test        the suite: the data, the server, the scoring, this page, the version"
@@ -11,6 +11,7 @@ help:
 	@echo "make verify      re-derive every fixture against its clone"
 	@echo "make score       run the four scorers and rewrite results/"
 	@echo "make wheel       build the sdist and the wheel into dist/"
+	@echo "make isolation   prove a packet build cannot touch the machine that runs it"
 	@echo "make clean       remove build output and the clones"
 
 test:
@@ -33,6 +34,9 @@ score:
 
 wheel:
 	python3 -m build
+
+isolation:
+	python3 tools/isolation_check.py
 
 clean:
 	rm -rf dist build *.egg-info repos .undone-acceptance

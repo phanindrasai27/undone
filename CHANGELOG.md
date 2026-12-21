@@ -48,6 +48,25 @@ paper's working set from a wider frame, not the shipped corpus.
 archives the next release rather than the last one. Until a release is archived, the README's
 citation block names the version and the tag and says plainly that there is no DOI.
 
+### A packet build can no longer damage the machine that builds it
+`paper/packet.py` installed and tested with the machine's own interpreter: `python3 -m pip
+install -e .`, the project's requirements, and as a last resort `python3 -m pip install pytest`.
+Building a packet for a project could therefore replace the builder's pytest with that
+project's, and the `--keep-venv` flag was declared and did nothing. Every packet now gets its
+own virtualenv, a HOME and a TMPDIR inside a sandbox, `PIP_REQUIRE_VIRTUALENV=1`, and no
+credential-shaped variable in the environment, because a project's `conftest.py` or
+`pytest.ini` runs as code before the first test does. When a virtualenv cannot be made, the
+packet records a block; there is no fallback to the shared interpreter.
+
+`tools/isolation_check.py` (`make isolation`) proves it, and `release.yml` runs it before the
+tag. It builds a hostile fixture on purpose: a temporary repository whose `conftest.py` tries to
+install a package, read a token out of the environment, find HOME and find which pytest is
+running. Then it asserts the suite discriminated the two commits, that the interpreter was the
+packet's virtualenv, that pip stayed there, that no credential was visible, that HOME was the
+sandbox, that the machine's pytest is byte-identical afterwards, and that the sandbox is gone.
+With the virtualenv step removed from the same builder it fails 7 of its 13 checks, which is how
+it was shown to work.
+
 ### One stray file, and a batch index that miscounted
 `undone-readme-31938cce.patch`, a diff of this README from an earlier rewrite, was committed to
 the root and is gone. `packets/batch-1.md` said eight cases and indexed seven.
