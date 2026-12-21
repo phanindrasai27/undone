@@ -130,7 +130,8 @@ def main():
             with open(args.from_file, encoding="utf-8") as source:
                 names.extend(line.strip() for line in source if line.strip() and not line.lstrip().startswith("#"))
         except FileNotFoundError:
-            hint = " (the bundled list is sampling/repos.txt)" if args.from_file == "repos.txt" else ""
+            bundled = os.path.basename(args.from_file) == "repos.txt"
+            hint = " (the bundled list is sampling/repos.txt)" if bundled else ""
             ap.error(f"no such file: {args.from_file}{hint}")
 
     pinned = {}

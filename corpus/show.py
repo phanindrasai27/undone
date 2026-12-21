@@ -15,7 +15,8 @@ if row is None:
         with open(os.path.join(ROOT, "fixtures", "clean.jsonl"), encoding="utf-8") as controls:
             count = sum(1 for line in controls if line.strip())
         print(f"no fixture {arg}: {len(rows)} reverted changes and {count} controls. "
-              f"Choose a revert from 1 to {len(rows)} or use an id:", file=sys.stderr)
+              f"Choose a revert from 1 to {len(rows)} or use an id; the controls are only reachable by id:",
+              file=sys.stderr)
         for fixture in rows[:10]:
             print("  " + fixture["id"], file=sys.stderr)
         sys.exit(2)

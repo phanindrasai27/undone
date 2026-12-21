@@ -24,4 +24,5 @@ class ShowTest(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn("no fixture " + arg, result.stderr)
             self.assertIn(json.loads(rows[0])["id"], result.stderr)
+            self.assertIn("controls are only reachable by id", result.stderr)
             self.assertNotIn("Traceback", result.stderr)
