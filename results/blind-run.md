@@ -26,7 +26,7 @@ Coverage travels with every rate above because the denominator is not the corpus
 29 of the 68 reverted changes; run 2 saw the other 38 plus the rest of the clean set. A rate
 over 21 of 64 is a rate over the changes this run actually read.
 
-One fixture could not be reviewed: `rev-EleutherAI_lm-evaluation-harness-29ea6832`. The state
+One fixture was not reviewed: `rev-EleutherAI_lm-evaluation-harness-29ea6832`. The state
 file records `{"error": "no clone"}` four times for it, and an earlier version of this paragraph
 said the commit could not be fetched from the remote. That was wrong, and it sent a reader
 looking for a broken repository. GitHub serves commit `4dbd5ec9` (the API answers 200 and it is
@@ -36,14 +36,24 @@ on the machine when the run reached it. The harness now records which of the thr
 clone at ...`, `git show ... exited N: ...`, or `an empty diff`) instead of `no clone` for every
 cause, and its dry run now builds all 122 prompts.
 
-Two of the 121 verdicts were produced from an empty diff, which is worse than a missing one
-because the model answered anyway. `rev-pytest-dev_pytest-176c7771` and
+Two of the 121 verdicts were originally produced from an empty diff, which is worse than a
+missing one because the model answered anyway. `rev-pytest-dev_pytest-176c7771` and
 `rev-pytest-dev_pytest-1b381d52` are merge commits, and `git show --patch` on a clean merge
-prints nothing: the model said "PASS - Likely a targeted bug fix" and "FLAG - Unrolling calls
-likely introduces breaking API changes" about changes it never saw. Neither verdict is evidence
-about the model in either direction, so the counts above are 119 usable verdicts until those two
-are re-run. The harness now diffs a merge against its first parent, which is the change as
-merged, and treats an empty diff as a reason to record rather than something to send.
+prints nothing: on nothing at all the model said "PASS - Likely a targeted bug fix" and
+"FLAG - Unrolling calls likely introduces breaking API changes". Both were re-run on the real
+diff with the same model, settings and prompt, and **both verdicts are unchanged**: 176c7771
+still PASS, 1b381d52 still FLAG. The counts above were re-scored from the state file afterwards
+and did not move (21 of 64 catches, 18 of 54 false alarms). What changed is the reason, which is
+the finding: on the empty diff the model guessed ("likely a targeted bug fix", "likely
+introduces breaking API changes"), and on the real diff it says the fix addresses a specific
+skip bug, and that the rewrite breaks short-circuit semantics in `all` and uses deprecated AST
+nodes. A model handed no input still answers, confidently, and the answer can be right for the
+wrong reason, which is the failure this corpus exists to catch and a reason to check the input
+before trusting the verdict.
+
+The harness now diffs a merge against its first parent, which is the change as merged; records
+`diff_chars` and `truncated` on every verdict; and writes an error row instead of a verdict when
+the diff is empty, the answer is empty, or the answer says neither FLAG nor PASS.
 
 ## Where the denominators come from
 
