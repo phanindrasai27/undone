@@ -38,8 +38,10 @@ PAGE = """<!DOCTYPE html>
        margin: 22px 0 6px; font-weight: 600; }
   .meta { color: #9aa0a6; font-size: 14px; }
   pre { background: #16181b; border: 1px solid #2a2d31; border-radius: 8px; padding: 12px;
-        overflow-x: auto; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
-        white-space: pre; }
+        font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+        /* wrap rather than clip: on a phone a clipped line looks like a truncated one, and a
+           labeller who cannot see the whole line is guessing */
+        white-space: pre-wrap; overflow-wrap: anywhere; }
   .msg { white-space: pre-wrap; background: #16181b; border: 1px solid #2a2d31;
          border-radius: 8px; padding: 12px; }
   .add { color: #7ec699; } .del { color: #e08585; } .hunk { color: #6ea8d8; }
@@ -129,10 +131,21 @@ PAGE = """<!DOCTYPE html>
         html += '</details>';
       });
     }
-    html += '<h2>The change</h2><div class="meta">' + c.paths.length + ' file(s): ' +
-            esc(c.paths.slice(0, 8).join(', ')) + (c.paths.length > 8 ? ', …' : '') + '</div>';
+    html += '<h2>The change</h2>';
+    html += '<details><summary>' + c.paths.length + ' file' + (c.paths.length === 1 ? '' : 's') +
+            ' touched</summary><div class="msg">' + esc(c.paths.join('\\n')) + '</div></details>';
+    if (c.diff_truncated) {
+      var pct = Math.round(100 * c.diff_shown_chars / c.diff_total_chars);
+      var missing = Math.max(0, c.files_total - c.files_shown);
+      html += '<div class="msg" style="margin-top:8px;border-color:#5a4a2a;color:#e0c07a">' +
+              'This diff was cut at ' + c.diff_shown_chars.toLocaleString() + ' of ' +
+              c.diff_total_chars.toLocaleString() + ' characters: you are seeing the first ' +
+              pct + '% of it, which covers ' + c.files_shown + ' of ' + c.files_total +
+              ' files. The ' + missing + ' file(s) not shown come later in the change. ' +
+              'Decide from what is here, and say in the note if the part you cannot see could ' +
+              'change your answer.</div>';
+    }
     html += '<pre>' + diffHtml(c.diff) + '</pre>';
-    if (c.diff_truncated) html += '<div class="meta">This diff was cut at ' + DATA.diff_cap + ' characters.</div>';
     main.innerHTML = html;
     window.scrollTo(0, 0);
     ask(i, c);
@@ -251,19 +264,29 @@ PAGE = """<!DOCTYPE html>
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--only", help="write a one-screen page for this case, for inspection")
+    ap.add_argument("--out", default=OUT, help="where to write (default docs/labelling/index.html)")
+    args = ap.parse_args()
     cases = json.load(open(os.path.join(ROOT, "paper", "labelling", "cases.json"), encoding="utf-8"))
     data = json.load(open(os.path.join(ROOT, "paper", "labelling", "cases-data.json"), encoding="utf-8"))
     missing = [s["case"] for s in cases["queue"] if s["case"] not in data["cases"]]
     if missing:
         raise SystemExit("no case data for: " + ", ".join(missing[:5]))
-    payload = {"queue": cases["queue"], "cases": data["cases"], "diff_cap": data["diff_cap"]}
+    queue = cases["queue"]
+    if args.only:
+        if args.only not in data["cases"]:
+            raise SystemExit("no such case: " + args.only)
+        queue = [{"case": args.only, "repeat": False}]
+    payload = {"queue": queue, "cases": data["cases"], "diff_cap": data["diff_cap"]}
     html = PAGE.replace("__DATA__", json.dumps(payload, separators=(",", ":"), sort_keys=True)
                         .replace("</", "<\\/"))
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as fh:
+    out = os.path.abspath(args.out)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as fh:
         fh.write(html)
-    print("wrote %s (%.0f KB, %d screens)" % (os.path.relpath(OUT, ROOT),
-                                              os.path.getsize(OUT) / 1024.0, len(cases["queue"])))
+    print("wrote %s (%.0f KB, %d screens)" % (out, os.path.getsize(out) / 1024.0, len(queue)))
 
 
 if __name__ == "__main__":

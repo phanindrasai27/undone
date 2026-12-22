@@ -139,6 +139,12 @@ def main():
             "paths": paths,
             "diff": diff[:DIFF_CAP],
             "diff_truncated": len(diff) > DIFF_CAP,
+            # how much of the change the screen actually shows, so a labeller deciding on a
+            # partial diff knows what fraction it is and how many files are missing
+            "diff_total_chars": len(diff),
+            "diff_shown_chars": min(len(diff), DIFF_CAP),
+            "files_total": len(paths),
+            "files_shown": diff[:DIFF_CAP].count("\ndiff --git") + (1 if diff.startswith("diff --git") else 0),
             "record": record(repo, revert, body + "\n" + subject, token),
         }
         print("built %s (%d bytes of diff, %d record items)"
