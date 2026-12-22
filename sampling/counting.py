@@ -43,6 +43,11 @@ def cell(k, n):
     return "%s; %s-%s" % (pct(k / n) if n else "-", pct(lo) if n else "-", pct(hi) if n else "-")
 
 
+def share(k, n):
+    lo, hi = wilson(k, n)
+    return "%s (95%% CI %s to %s)" % (pct(k / n), pct(lo), pct(hi))
+
+
 def load():
     rows = [json.loads(line) for line in open(SCREENED, encoding="utf-8") if line.strip()]
     for r in rows:
@@ -130,15 +135,15 @@ def main():
     print("%d reverted changes across %d repositories and %d languages.\n"
           % (t["reverted_changes"], len(group(rows, "repo")), len(langs)))
     print("- %d state a reason **and** touch a source file: %s of all reverted changes."
-          % (t["stated_reason"], cell(t["stated_reason"], t["reverted_changes"])))
+          % (t["stated_reason"], share(t["stated_reason"], t["reverted_changes"])))
     print("- %d give no reason beyond the mechanical line: %s."
-          % (t["no_reason"], cell(t["no_reason"], t["reverted_changes"])))
+          % (t["no_reason"], share(t["no_reason"], t["reverted_changes"])))
     print("- %d touch no source file at all: %s."
-          % (t["no_source_file"], cell(t["no_source_file"], t["reverted_changes"])))
-    print("- %d are a bot's: %s." % (t["bot"], cell(t["bot"], t["reverted_changes"])))
+          % (t["no_source_file"], share(t["no_source_file"], t["reverted_changes"])))
+    print("- %d are a bot's: %s." % (t["bot"], share(t["bot"], t["reverted_changes"])))
     print("- Of the %d that touch source, %d state a reason: %s.\n"
           % (t["touches_source"], t["stated_reason"],
-             cell(t["stated_reason"], t["touches_source"])))
+             share(t["stated_reason"], t["touches_source"])))
     print("Wilson 95% intervals. A cell reads `count (share; low-high)`. The interval is over "
           "reverted changes, so it covers sampling variation inside these projects and not the "
           "choice of projects.\n")
