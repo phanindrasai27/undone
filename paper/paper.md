@@ -2,9 +2,9 @@
 
 ## Stated reasons and verified causes for merged-then-reverted changes
 
-**Status: protocol draft, revision 2, 20 December 2026. No results yet. Every result in Section 5 is a placeholder with its expected shape stated.**
+**Status: results, revision 3, 22 December 2026. The primary result in Section 5.1 is measured, not projected. The accuracy audit designed in Section 3 has not been run, and Section 5.2 says what that leaves unmeasured.**
 
-**Scope of this study.** 150 reverted changes, one labeller, a 60 minute time box per case. This is a small study that stands on its own, not a preliminary version of a larger one. Section 3.9 states what that costs and what it does not change.
+**Scope of this paper.** The primary result is a count over 723 reverted changes in twelve repositories, produced by `sampling/counting.py` with no label and no judgement about accuracy. The 68-case corpus and the blind run support it; they are not the paper's claim.
 
 Author: Phanindra Sai Bollarapu (independent). Corpus: https://github.com/phanindrasai27/undone
 
@@ -14,13 +14,15 @@ Author: Phanindra Sai Bollarapu (independent). Corpus: https://github.com/phanin
 
 *Context.* A change that passes review, passes CI, lands on the default branch, and is later reverted is a change the project itself declared wrong. Studies of why commits are reverted have built taxonomies of reasons from revert messages and review threads (Shimagaki et al., ICSME 2016; MSR 2026 for agent-authored code). Those taxonomies code what the project said, not what was true: the reason is read from the commit message, the pull request, or the issue, and is taken at face value. Revert-anchored defect datasets do the opposite, using the revert as a label and filtering out non-defects without reporting how often that happens (ReDef, FSE 2026).
 
-*Question.* For changes that a project merged and then reverted with a stated reason, how often does the stated reason match the cause that can actually be verified from the code, the tests, and the linked discussion, and what fraction of these reverts were never defects at all?
+*Question.* When a project merges a change and later reverts it, how often does the revert say anything about why, and how much of that population survives the filtering that a revert-derived defect dataset applies?
 
-*Method.* A hand-verified audit of 150 reverted changes sampled from popular open-source repositories. For each case a labeller records the stated reason from the revert and its linked discussion, then independently establishes the verified cause by checking out the reverted commit, running the project's test suite at the reverted commit and at its parent, running static checks, and reading the follow-up history. The two records are made blind to each other and compared.
+*Method.* Every revert in twelve widely used open-source repositories that names the commit it undoes is collected by the corpus harness: 723 changes across six languages. Each is sorted by a mechanical screen with three questions. Does the reverted commit touch a source file? Does the revert message say more than the line git generates? Is the author a bot? No label is written, no model reads a case, and nothing here depends on whether a stated reason is true.
 
-*Analysis.* The primary outcome is the proportion of stated-reason reverts whose verified cause is not a defect, reported with a Wilson 95% interval. Secondary outcomes are a stated-reason by verified-cause contingency table, the catchability of each case by an automated check, and agreement between two labellers on an overlapping subsample.
+*Result.* 181 of the 723 (25.0%, Wilson 95% CI 22.0-28.3) touch a source file and state a reason. 230 (31.8%, 28.5-35.3) touch a source file and say nothing beyond the mechanical line. 312 (43.2%, 39.6-46.8) touch no source file at all. Read among the 411 that touch source, the split is 44.0% (39.3-48.9) stating a reason against 56.0% saying nothing.
 
-*Contribution.* A measurement that the existing taxonomies assume and the existing datasets discard: whether the reason a project gives for undoing a change survives verification. The protocol, the coding scheme and the corpus are public before any result exists.
+*Contribution.* The filter rate that revert-derived defect datasets apply and do not report. A dataset built by keeping source-touching reverts that state a reason keeps a quarter of the reverted changes its authors started from, and its description of itself does not say what happened to the other three quarters. Every number is printed by one command over public commits, so it can be re-run against any set of repositories.
+
+*What this does not measure.* Whether the stated reasons are accurate. That needs the hand audit Section 3 designs, which has not been run; nothing above depends on it.
 
 ---
 
@@ -77,6 +79,10 @@ None of the work above compares the stated reason with an independently verified
 ---
 
 ## 3. Study design
+
+This section records the audit the paper was designed around. It has not been run, and no result
+in Section 5 comes from it. It stays in the paper because the counting result is only interpretable
+against a stated plan for what an accuracy claim would require.
 
 ### 3.1 Unit of analysis and definitions
 
@@ -201,6 +207,13 @@ If the never-a-defect share among stated-reason reverts is close to zero, then r
 
 ## 3.9 Sequencing: what this study is, and what it is not
 
+The registration for the audit is not in a state that can be cited. Three documents state three
+sample sizes (60 in `paper/preregistration.md`, 150 here, 300 as the eventual target), and the drawn
+sample did not hold the per-repository cap the SOP calls non-negotiable. None of that touches the
+counting result, which is a census of what the repositories contain rather than a sample from a frame,
+but it does mean this paper claims no registration. The count is the claim; it can be re-derived by
+anyone with the clones.
+
 This is a complete study at n = 150. It answers the primary question with an interval that is wide enough to be honest and narrow enough to be useful, and it can be finished by one person in evenings.
 
 It is not a preliminary version of a bigger study, and it should not be described as one. A later study with 300 or more cases and two coders would be a separate paper with its own protocol, its own sample and its own registration; the only thing it inherits is the codebook and the tooling, both of which are public precisely so that the second study does not rebuild them. If the larger study never happens, this one still stands.
@@ -217,19 +230,107 @@ Ethics: public repositories only, no human subjects, no private data. Quoted rev
 
 ## 5. Results
 
-*No results yet. Placeholders below state the expected shape, not values.*
+### 5.1 The counting result
 
-**Table 1. Sample.** Cases screened, included, excluded by rule, by repository and language. Expected columns: repository, language, candidates found, stated-reason cases, mechanical-only cases, included, excluded (with rule id).
+Twelve repositories supply 723 reverted changes: spring-projects/spring-boot, rails/rails, Homebrew/brew,
+clap-rs/clap, prometheus/prometheus, django/django, vuejs/core, cli/cli, pytest-dev/pytest,
+tokio-rs/tokio, fastlane/fastlane and gin-gonic/gin, in Ruby, Java, Go, Python, Rust and TypeScript.
+Each one names the commit it undoes and passes the discovery rules in Section 3.3. Two repositories
+named in `sampling/repos.csv` are not in the count: microsoft/TypeScript did not clone inside the time
+box and laravel/framework's candidate scan did not finish. The screen asks three questions of each
+change, all answerable from the commit and its diff.
 
-**Table 2. Stated reason by verified cause.** A 10 by 9 contingency table with row percentages and Wilson intervals on the diagonal cells of interest. Expected shape: a heavy diagonal if messages are reliable, a diffuse table if they are not.
+| | count | share of 723 (Wilson 95%) |
+|---|---|---|
+| touch a source file and state a reason | 181 | 25.0% (22.0-28.3) |
+| touch a source file, no reason beyond the mechanical line | 230 | 31.8% (28.5-35.3) |
+| touch no source file | 312 | 43.2% (39.6-46.8) |
+| authored by a bot | 0 | 0.0% (0.0-0.5) |
 
-**Table 3. Catchability.** Cases by catchable_by, with the share that a suite run, a static check, review, or nothing could have caught, and the interval on each.
+**The filter rate.** A quarter of reverted changes say why they were undone, and a third say nothing at
+all. Among the 411 that touch a source file, the group a revert-derived defect dataset has to draw from,
+44.0% (39.3-48.9) state a reason and 56.0% do not. This is the quantity that ReDef's filtering step
+removes and its write-up does not report: a dataset built from source-touching reverts that state a
+reason keeps 181 of 723 changes, and nothing in its description tells a reader what happened to the
+other 542.
 
-**Table 4. Agreement.** Cohen's kappa per field on the overlap subsample, raw agreement, and the adjudication count.
+The 312 that touch no source file are not silent, and that is worth separating. 214 of them (68.6%) do
+carry reason text; they leave the accuracy frame because there is no source behaviour for a reason to be
+right or wrong about, not because they said nothing. Excluding them is a decision about testability, and
+it removes 43% of the population to leave a frame of 411.
 
-**Table 5. Sensitivity.** Primary outcome recomputed with inconclusive and disputed cases counted as defects, and as non-defects.
+The repositories differ by more than the intervals overlap. In clap, vue and cli/cli, roughly two thirds
+of reverts say nothing beyond the mechanical line; in spring-boot the same group is 15.8%. Python states
+a reason most often (44.4% of all reverts, 66.7% of those touching source) and Rust least (23.0% of all,
+25.9% of those touching source). Whether that is a difference between projects, between languages, or
+between the commit conventions each project enforces is not something this design can separate, and it
+should not be read as a claim about language.
 
----
+<!-- counting:tables -->
+
+| repository | reverted changes | state a reason | no reason beyond the mechanical line | touch no source file | say why, of those touching source |
+|---|---|---|---|---|---|
+| spring-projects/spring-boot | 222 | 50 (22.5%; 17.5%-28.5%) | 35 (15.8%; 11.6%-21.1%) | 137 (61.7%; 55.2%-67.9%) | 58.8%; 48.2%-68.7% |
+| rails/rails | 158 | 42 (26.6%; 20.3%-34.0%) | 36 (22.8%; 16.9%-29.9%) | 80 (50.6%; 42.9%-58.3%) | 53.8%; 42.9%-64.5% |
+| Homebrew/brew | 96 | 20 (20.8%; 13.9%-30.0%) | 40 (41.7%; 32.3%-51.7%) | 36 (37.5%; 28.5%-47.5%) | 33.3%; 22.7%-45.9% |
+| clap-rs/clap | 38 | 8 (21.1%; 11.1%-36.3%) | 27 (71.1%; 55.2%-83.0%) | 3 (7.9%; 2.7%-20.8%) | 22.9%; 12.1%-39.0% |
+| django/django | 37 | 15 (40.5%; 26.3%-56.5%) | 9 (24.3%; 13.4%-40.1%) | 13 (35.1%; 21.8%-51.2%) | 62.5%; 42.7%-78.8% |
+| prometheus/prometheus | 37 | 11 (29.7%; 17.5%-45.8%) | 16 (43.2%; 28.7%-59.1%) | 10 (27.0%; 15.4%-43.0%) | 40.7%; 24.5%-59.3% |
+| vuejs/core | 31 | 8 (25.8%; 13.7%-43.2%) | 20 (64.5%; 46.9%-78.9%) | 3 (9.7%; 3.3%-24.9%) | 28.6%; 15.3%-47.1% |
+| cli/cli | 26 | 3 (11.5%; 4.0%-29.0%) | 16 (61.5%; 42.5%-77.6%) | 7 (26.9%; 13.7%-46.1%) | 15.8%; 5.5%-37.6% |
+| pytest-dev/pytest | 26 | 13 (50.0%; 32.1%-67.9%) | 5 (19.2%; 8.5%-37.9%) | 8 (30.8%; 16.5%-50.0%) | 72.2%; 49.1%-87.5% |
+| tokio-rs/tokio | 23 | 6 (26.1%; 12.5%-46.5%) | 13 (56.5%; 36.8%-74.4%) | 4 (17.4%; 7.0%-37.1%) | 31.6%; 15.4%-54.0% |
+| fastlane/fastlane | 22 | 5 (22.7%; 10.1%-43.4%) | 10 (45.5%; 26.9%-65.3%) | 7 (31.8%; 16.4%-52.7%) | 33.3%; 15.2%-58.3% |
+| gin-gonic/gin | 7 | 0 (0.0%; 0.0%-35.4%) | 3 (42.9%; 15.8%-75.0%) | 4 (57.1%; 25.0%-84.2%) | 0.0%; 0.0%-56.1% |
+| **all** | 723 | 181 (25.0%; 22.0%-28.3%) | 230 (31.8%; 28.5%-35.3%) | 312 (43.2%; 39.6%-46.8%) | 44.0%; 39.3%-48.9% |
+
+| language | reverted changes | state a reason | no reason beyond the mechanical line | touch no source file | say why, of those touching source |
+|---|---|---|---|---|---|
+| Ruby | 276 | 67 (24.3%; 19.6%-29.7%) | 86 (31.2%; 26.0%-36.9%) | 123 (44.6%; 38.8%-50.5%) | 43.8%; 36.2%-51.7% |
+| Java | 222 | 50 (22.5%; 17.5%-28.5%) | 35 (15.8%; 11.6%-21.1%) | 137 (61.7%; 55.2%-67.9%) | 58.8%; 48.2%-68.7% |
+| Go | 70 | 14 (20.0%; 12.3%-30.8%) | 35 (50.0%; 38.6%-61.4%) | 21 (30.0%; 20.5%-41.5%) | 28.6%; 17.8%-42.4% |
+| Python | 63 | 28 (44.4%; 32.8%-56.7%) | 14 (22.2%; 13.7%-33.9%) | 21 (33.3%; 22.9%-45.6%) | 66.7%; 51.6%-79.0% |
+| Rust | 61 | 14 (23.0%; 14.2%-34.9%) | 40 (65.6%; 53.0%-76.3%) | 7 (11.5%; 5.7%-21.8%) | 25.9%; 16.1%-38.9% |
+| TypeScript | 31 | 8 (25.8%; 13.7%-43.2%) | 20 (64.5%; 46.9%-78.9%) | 3 (9.7%; 3.3%-24.9%) | 28.6%; 15.3%-47.1% |
+| **all** | 723 | 181 (25.0%; 22.0%-28.3%) | 230 (31.8%; 28.5%-35.3%) | 312 (43.2%; 39.6%-46.8%) | 44.0%; 39.3%-48.9% |
+
+<!-- counting:end -->
+
+36 of the 723 are themselves reverted later. They are flagged in the data and kept, per SOP-1 X3, because
+a revert that was undone is still a revert that was made.
+
+### 5.2 What a stated reason looks like
+
+Of the 181, 74 are under 60 characters (median 78, first quartile 38, third quartile 162). 38 state the
+reason only by pointing at one: `See gh-48929`, `Close #14669`, a URL to a discussion. The other 143
+carry prose. The pointer/prose split is a mechanical reading of the text, not a judgement about whether
+the prose is correct, and the rule that draws it is in `sampling/counting.py` so a reader can disagree
+with it and re-run.
+
+This matters for how the result is used. A dataset that requires a stated reason and accepts a pointer
+has accepted a pointer to evidence it has not read. The count above says how many such cases exist; it
+says nothing about what they contain.
+
+### 5.3 What this result cannot support
+
+It cannot say whether any stated reason is an accurate description of what was wrong. That is the
+question Section 3 designs an audit for, and the audit has not been run. No number in this section
+changes if every stated reason turns out to be true, or if every one is wrong.
+
+It cannot say what share of *all* reverts state a reason, because the harness only sees reverts whose
+message names the target commit in the form git writes by default. A revert with a hand-written message
+that does not include that line never enters the denominator. Which way that biases the share is not
+known: hand-written messages may be more likely to explain themselves, and they may also be more likely
+to be one line.
+
+It cannot say what a different set of projects would show. The twelve were chosen for use and for
+language coverage, not sampled. The Wilson intervals cover variation inside these projects; they do not
+cover the choice of projects, and a frame drawn from a different ecosystem could move every cell.
+
+The corpus and the blind run remain as supporting material: 68 fixtures with reproduction commands, a
+verifier, deterministic scorers, and one blind run whose verdicts were re-derived on real diffs. They
+demonstrate that a revert's stated reason and its verifiable cause can be recorded separately and
+compared. They are not evidence about how often the two differ, and the paper does not claim that.
 
 ## 6. Threats to validity
 
