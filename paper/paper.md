@@ -237,9 +237,26 @@ Ethics: public repositories only, no human subjects, no private data. Quoted rev
 
 **The packet's ceiling.** The generator reconstructs the environment from the project's own metadata at the case commit, and on three test cases that was enough once and not enough twice: one project needed a dependency pin the tool could not infer, another had a collection error at both commits. Every case where the suite does not run costs the labeller twenty minutes of environment work before the sixty-minute box even starts, and a case that cannot be rebuilt becomes `inconclusive`. In the three cases built here, one reached a suite verdict. That ratio, not the labelling, is the real risk to finishing.
 
+**The model answers missing input.** Checking why one fixture had gone unreviewed turned up
+two blind-run verdicts that had been produced from an empty diff: both fixtures are merge
+commits, `git show --patch` prints nothing for a clean merge, and the harness sent an empty
+string and kept the answer ("likely a targeted bug fix", "likely introduces breaking API
+changes"). Re-run on the real diff, with the same prompt and settings, both verdicts were
+unchanged and both reasons became specific, so two of two answers agreed with what the model
+said once it had the input. Two of two is not evidence that the model is usually right without
+input. The claim is narrower and worse: a model handed nothing answers anyway, confidently, and
+agreement by coincidence is possible, so a benchmark that scores such an answer is measuring
+willingness rather than judgement. The harness now refuses to score an empty diff, an empty
+answer or an unparseable one, and records the size of every diff and whether it was truncated,
+which is the rule the labelling protocol already applies to people: no label from missing
+evidence. Truncation is the smaller version of the same problem and is not hypothetical here,
+because both re-runs were capped at 3,000 characters and a large change is therefore judged on
+its opening. That cap can only understate a detector, never overstate it, which is the one
+direction in which a bias in this study is safe.
+
 **Internal.** The stated reason is recorded before the tests are run, and stored separately, but the same person may still be influenced by having read the discussion. The overlap labelling and kappa reporting exist for this reason. Time-boxed cases skew toward `inconclusive` where the project's environment is hard to rebuild, which correlates with older and larger projects.
 
-**External.** The sample is popular open-source repositories with a revert workflow, Python and TypeScript heavy in the pilot. Results may not transfer to proprietary projects (Shimagaki et al. found industrial projects revert far more often, 80% to 86% for external reasons at Sony Mobile) or to projects that fix forward rather than revert. A December 2026 practitioner study of agent pull requests found reverts were rare (0.2%) and rework mostly appeared as fixes, which is a direct warning that revert-based sampling sees only the loud failures.
+**External.** The sample is popular open-source repositories with a revert workflow, Python only in the pilot. Results may not transfer to proprietary projects (Shimagaki et al. found industrial projects revert far more often, 80% to 86% for external reasons at Sony Mobile) or to projects that fix forward rather than revert. A December 2026 practitioner study of agent pull requests found reverts were rare (0.2%) and rework mostly appeared as fixes, which is a direct warning that revert-based sampling sees only the loud failures.
 
 **Conclusion.** The primary outcome is a proportion with an interval, not a causal claim. Stratified comparisons are associational. Multiple secondary outcomes raise the risk of a spurious significant stratum, which is why the primary outcome is single and pre-registered.
 
