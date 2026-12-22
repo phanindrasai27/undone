@@ -1,0 +1,1126 @@
+{
+ "by_language": {
+  "Go": 3,
+  "Java": 13,
+  "Python": 14,
+  "Ruby": 22,
+  "Rust": 4,
+  "TypeScript": 4
+ },
+ "by_repository": {
+  "Homebrew/brew": 6,
+  "clap-rs/clap": 3,
+  "django/django": 7,
+  "fastlane/fastlane": 2,
+  "prometheus/prometheus": 3,
+  "pytest-dev/pytest": 7,
+  "rails/rails": 14,
+  "spring-projects/spring-boot": 13,
+  "tokio-rs/tokio": 1,
+  "vuejs/core": 4
+ },
+ "cases": {
+  "rev-Homebrew_brew-57b2660c": {
+   "bad_date": "2021-03-18",
+   "bad_sha": "d55bdd3ddbe7ff2b1f106a41bd994dc117ca5142",
+   "bad_subject": "Merge pull request #10864 from reitermarkus/command-timeout",
+   "language": "Ruby",
+   "repo": "Homebrew/brew",
+   "revert_date": "2021-03-24",
+   "revert_sha": "57b2660cae8cf43efd2b88d84a7174706328c001",
+   "revert_subject": "Revert \"Merge pull request #10864 from reitermarkus/command-timeout\""
+  },
+  "rev-Homebrew_brew-8cb5350d": {
+   "bad_date": "2022-06-23",
+   "bad_sha": "ef00b40a5172d5628a0c861f655a2277fd16a1e0",
+   "bad_subject": "Merge pull request #13447 from notfromstatefarm/feature/support-custom-ssh",
+   "language": "Ruby",
+   "repo": "Homebrew/brew",
+   "revert_date": "2022-06-28",
+   "revert_sha": "8cb5350d655e25c06f0b0327fac339448b431cfd",
+   "revert_subject": "Revert \"Merge pull request #13447 from notfromstatefarm/feature/support-custom-ssh\""
+  },
+  "rev-Homebrew_brew-9cb36f85": {
+   "bad_date": "2026-03-06",
+   "bad_sha": "f383ae2516b350926c0083f47a54a7a662c1aefc",
+   "bad_subject": "Link versioned keg-only formulae by default",
+   "language": "Ruby",
+   "repo": "Homebrew/brew",
+   "revert_date": "2026-03-06",
+   "revert_sha": "9cb36f8569bc1b6926be91eaaec1bbc2914e1170",
+   "revert_subject": "Revert \"Link versioned keg-only formulae by default\""
+  },
+  "rev-Homebrew_brew-c42b6e2c": {
+   "bad_date": "2022-08-20",
+   "bad_sha": "6ca02b22bb27a45525fa62c6fba9902039152fcc",
+   "bad_subject": "formula_auditor: skip rename audit for `glib-utils`",
+   "language": "Ruby",
+   "repo": "Homebrew/brew",
+   "revert_date": "2022-08-24",
+   "revert_sha": "c42b6e2cad25b8191b22d5ac1a96a30b1ad03335",
+   "revert_subject": "Revert \"formula_auditor: skip rename audit for `glib-utils`\""
+  },
+  "rev-Homebrew_brew-de6fe2ed": {
+   "bad_date": "2020-06-23",
+   "bad_sha": "6106bfc4976dff2b03cf3fadbbf92dd1fd9e0f09",
+   "bad_subject": "Enable patchelf.rb for HOMEBREW_DEVELOPERs.",
+   "language": "Ruby",
+   "repo": "Homebrew/brew",
+   "revert_date": "2020-06-22",
+   "revert_sha": "de6fe2edc1d0bc8facfd932abe5fa4018f197a40",
+   "revert_subject": "Revert \"Enable patchelf.rb for HOMEBREW_DEVELOPERs.\""
+  },
+  "rev-Homebrew_brew-ffd6c1f5": {
+   "bad_date": "2024-05-09",
+   "bad_sha": "3d114161b3c3f1a95b94e8530f5bc45bb44bbbd9",
+   "bad_subject": "Enable HOMEBREW_AUTOREMOVE by autoremove_default",
+   "language": "Ruby",
+   "repo": "Homebrew/brew",
+   "revert_date": "2024-05-25",
+   "revert_sha": "ffd6c1f5c37fb34ecc39bbcb4185a25991aa1abe",
+   "revert_subject": "Revert \"Enable HOMEBREW_AUTOREMOVE by autoremove_default\""
+  },
+  "rev-clap-rs_clap-26bbe606": {
+   "bad_date": "2021-11-03",
+   "bad_sha": "98f696c0a62e487e00070bc35d5a7a384550bb2e",
+   "bad_subject": "Revert \"Revert \"docs: Clarify corner caseses with default values\"\"",
+   "language": "Rust",
+   "repo": "clap-rs/clap",
+   "revert_date": "2021-12-07",
+   "revert_sha": "26bbe606d3b74e20f9d1be59c0dfedb37d9995e4",
+   "revert_subject": "Revert \"Revert \"Revert \"docs: Clarify corner caseses with default values\"\"\""
+  },
+  "rev-clap-rs_clap-7a59dc3d": {
+   "bad_date": "2020-06-20",
+   "bad_sha": "6898fbde334a46185d07bb40f51e4160ff67963f",
+   "bad_subject": "Automatically read license field from Cargo.toml",
+   "language": "Rust",
+   "repo": "clap-rs/clap",
+   "revert_date": "2021-11-12",
+   "revert_sha": "7a59dc3da43ded3e41bd69d71b8a1fb3a1129408",
+   "revert_subject": "Revert \"Automatically read license field from Cargo.toml\""
+  },
+  "rev-clap-rs_clap-ecb28249": {
+   "bad_date": "2025-03-30",
+   "bad_sha": "78e41f66665f89ceea5975ab6320cfd4524122f2",
+   "bad_subject": "feat(help): Only print short when required",
+   "language": "Rust",
+   "repo": "clap-rs/clap",
+   "revert_date": "2025-04-11",
+   "revert_sha": "ecb282491a08fa0b3a16be16a8b1942c6cbae622",
+   "revert_subject": "Revert \"feat(help): Only print short when required\""
+  },
+  "rev-django_django-173034b0": {
+   "bad_date": "2022-06-16",
+   "bad_sha": "d7f5bfd241666c0a76e90208da1e9ef81aec44db",
+   "bad_subject": "Fixed #32969 -- Fixed pickling HttpResponse and subclasses.",
+   "language": "Python",
+   "repo": "django/django",
+   "revert_date": "2023-04-12",
+   "revert_sha": "173034b00589c083793d495e8b07e35be2cb1cf0",
+   "revert_subject": "Refs #34482 -- Reverted \"Fixed #32969 -- Fixed pickling HttpResponse and subclasses.\""
+  },
+  "rev-django_django-280ca147": {
+   "bad_date": "2022-08-09",
+   "bad_sha": "6220c445c40a6a7f4d442de8bde2628346153963",
+   "bad_subject": "Fixed #29186 -- Fixed pickling HttpRequest and subclasses.",
+   "language": "Python",
+   "repo": "django/django",
+   "revert_date": "2023-04-12",
+   "revert_sha": "280ca147af9cdfce1ca9cb14cc3c5527ff6c7a02",
+   "revert_subject": "Fixed #34484, Refs #34482 -- Reverted \"Fixed #29186 -- Fixed pickling HttpRequest and subclasses.\""
+  },
+  "rev-django_django-2f3b1ef1": {
+   "bad_date": "2026-11-23",
+   "bad_sha": "8afdd2bda1063a737bca7e3ecfa41bbbaf03c161",
+   "bad_subject": "Fixed #37536, Refs #36593 -- Skipped deferred foreign keys in automatic admin changelist joins.",
+   "language": "Python",
+   "repo": "django/django",
+   "revert_date": "2026-12-01",
+   "revert_sha": "2f3b1ef1235c500019a1dc6de44cc15b1389fd53",
+   "revert_subject": "Reverted \"Fixed #37536, Refs #36593 -- Skipped deferred foreign keys in automatic admin changelist joins.\""
+  },
+  "rev-django_django-3dac3271": {
+   "bad_date": "2024-02-01",
+   "bad_sha": "9cf9c796be8dd53bc3b11355ff39d65c81d7be6d",
+   "bad_subject": "Fixed #28646 -- Prevented duplicate index when unique is set to True on PostgreSQL.",
+   "language": "Python",
+   "repo": "django/django",
+   "revert_date": "2024-08-01",
+   "revert_sha": "3dac3271d286f2790780e89d31ddbb7197f8defa",
+   "revert_subject": "Reverted \"Fixed #28646 -- Prevented duplicate index when unique is set to True on PostgreSQL.\""
+  },
+  "rev-django_django-43933a1d": {
+   "bad_date": "2025-05-26",
+   "bad_sha": "ea3a71c2d09f8281d8a50ed20e40e1fb13db5cd9",
+   "bad_subject": "Fixed #26434 -- Removed faulty clearing of ordering field when missing from explicit grouping.",
+   "language": "Python",
+   "repo": "django/django",
+   "revert_date": "2025-10-28",
+   "revert_sha": "43933a1dca07047e95ec990d9289d0212668009e",
+   "revert_subject": "Reverted \"Fixed #26434 -- Removed faulty clearing of ordering field when missing from explicit grouping.\""
+  },
+  "rev-django_django-903aaa35": {
+   "bad_date": "2021-07-26",
+   "bad_sha": "e441847ecae99dd1ccd0d9ce76dbcff51afa863c",
+   "bad_subject": "Fixed #32970 -- Changed WhereNode.clone() to create a shallow copy of children.",
+   "language": "Python",
+   "repo": "django/django",
+   "revert_date": "2021-09-30",
+   "revert_sha": "903aaa35e5ceaa33bfc9b19b7f6da65ce5a91dd4",
+   "revert_subject": "Fixed #33159 -- Reverted \"Fixed #32970 -- Changed WhereNode.clone() to create a shallow copy of children.\""
+  },
+  "rev-django_django-fb32a564": {
+   "bad_date": "2025-12-18",
+   "bad_sha": "6025eab3c509b4de922117e16866bbfe0ee99aa6",
+   "bad_subject": "Fixed #36806 -- Added system check for null kwarg in GeneratedField.",
+   "language": "Python",
+   "repo": "django/django",
+   "revert_date": "2026-09-17",
+   "revert_sha": "fb32a564ccc6f91d4b7594f5707c62fab0c11c04",
+   "revert_subject": "Fixed #37348 -- Reverted \"Fixed #36806 -- Added system check for null kwarg in GeneratedField.\"."
+  },
+  "rev-fastlane_fastlane-8a58765e": {
+   "bad_date": "2023-12-22",
+   "bad_sha": "6b6b98e72deca7b70ce6f23b3f4feb75badb9b6a",
+   "bad_subject": "Make changes to test if GHA adds correct labels.",
+   "language": "Ruby",
+   "repo": "fastlane/fastlane",
+   "revert_date": "2024-01-10",
+   "revert_sha": "8a58765ef2d051c3f60616c5e9e7b9eecb061af6",
+   "revert_subject": "[ci] add GitHub Action workflow to label PRs based on tools they touch (#21751)"
+  },
+  "rev-fastlane_fastlane-97aa800a": {
+   "bad_date": "2020-07-08",
+   "bad_sha": "5237514037b2b074a0d1d49337b566e9df7950a7",
+   "bad_subject": "Make individualMetadataItems optional in Swift project. - This commit contains auto-generated content generated by running `fastlane generate_swift_api`.",
+   "language": "Ruby",
+   "repo": "fastlane/fastlane",
+   "revert_date": "2020-07-09",
+   "revert_sha": "97aa800a9cfdb9fe084f055d7d9c56a8c5914c4e",
+   "revert_subject": "Make individual_metadata_items optional to fix deprecation warning (#16805)"
+  },
+  "rev-prometheus_prometheus-2fbbfc3d": {
+   "bad_date": "2024-10-11",
+   "bad_sha": "50ef0dc954592666a13ff92ef20811f0127c3b49",
+   "bad_subject": "Fix `MemPostings.Add` and `MemPostings.Get` data race (#15141)",
+   "language": "Go",
+   "repo": "prometheus/prometheus",
+   "revert_date": "2024-11-03",
+   "revert_sha": "2fbbfc3da800d3b33c7f7b430e403f66b781b962",
+   "revert_subject": "Revert \"Fix `MemPostings.Add` and `MemPostings.Get` data race (#15141)\""
+  },
+  "rev-prometheus_prometheus-5449af70": {
+   "bad_date": "2025-09-29",
+   "bad_sha": "93887a9b82a71613067ff0706248c18fe131c5b0",
+   "bad_subject": "UI: fix redirect when web.routePrefix configured",
+   "language": "Go",
+   "repo": "prometheus/prometheus",
+   "revert_date": "2025-10-23",
+   "revert_sha": "5449af70af51db980ecc4575b579fceb7f8c8a69",
+   "revert_subject": "Revert \"UI: fix redirect when web.routePrefix configured\""
+  },
+  "rev-prometheus_prometheus-7083ae82": {
+   "bad_date": "2024-02-21",
+   "bad_sha": "0c71230784368da829f1f02d412d181d7a06aee6",
+   "bad_subject": "fix bug that would cause us to endlessly fall behind (#13583)",
+   "language": "Go",
+   "repo": "prometheus/prometheus",
+   "revert_date": "2024-07-10",
+   "revert_sha": "7083ae8267ceead89b27621c165230cb0fd239ec",
+   "revert_subject": "[release 2.53] Revert 13583 to stop dropping samples in remote-write catch-up (#14446)"
+  },
+  "rev-pytest-dev_pytest-00d9640a": {
+   "bad_date": "2024-01-03",
+   "bad_sha": "12b9bd580198edf88a795b692cbd6a1a05fe408a",
+   "bad_subject": "Fix teardown error reporting when `--maxfail=1` (#11721)",
+   "language": "Python",
+   "repo": "pytest-dev/pytest",
+   "revert_date": "2024-02-23",
+   "revert_sha": "00d9640abc783e714881a2380af22ed77462ab21",
+   "revert_subject": "Revert \"Fix teardown error reporting when `--maxfail=1` (#11721)\""
+  },
+  "rev-pytest-dev_pytest-049eec84": {
+   "bad_date": "2023-08-10",
+   "bad_sha": "e938580257e8120dabbea789d5b7a3dd3354d0a3",
+   "bad_subject": "check for user-generated exceptions",
+   "language": "Python",
+   "repo": "pytest-dev/pytest",
+   "revert_date": "2023-08-20",
+   "revert_sha": "049eec8474d3238b056a42fa07558c4293a97f05",
+   "revert_subject": "Revert iter raises checks"
+  },
+  "rev-pytest-dev_pytest-6a47389c": {
+   "bad_date": "2025-06-17",
+   "bad_sha": "a620d24376eb2c4bc964f2b6efcc694a4adbbe21",
+   "bad_subject": "Remove unused code related to `nose` (#13528)",
+   "language": "Python",
+   "repo": "pytest-dev/pytest",
+   "revert_date": "2025-11-10",
+   "revert_sha": "6a47389c7813ec7ed395c0279c4b7685fde9f95a",
+   "revert_subject": "Restore skipping tests via `raise unittest.SkipTest` (#13912)"
+  },
+  "rev-pytest-dev_pytest-7b6e477e": {
+   "bad_date": "2021-01-14",
+   "bad_sha": "25e657bfc15aecd8fa8787a028ffc10fc9ac96d5",
+   "bad_subject": "Deprecate raising unittest.SkipTest to skip tests during collection",
+   "language": "Python",
+   "repo": "pytest-dev/pytest",
+   "revert_date": "2022-02-23",
+   "revert_sha": "7b6e477e2f55f143a490c7d206eac5a7e005b392",
+   "revert_subject": "Revert \"Deprecate raising unittest.SkipTest to skip tests during collection\" (#9710)"
+  },
+  "rev-pytest-dev_pytest-90412827": {
+   "bad_date": "2023-03-15",
+   "bad_sha": "431ec6d34ef99d80f90b330876ed6231144a3ce7",
+   "bad_subject": "Correctly handle tracebackhide for chained exceptions (#10772)",
+   "language": "Python",
+   "repo": "pytest-dev/pytest",
+   "revert_date": "2023-04-12",
+   "revert_sha": "90412827c3c87ceb1a903743110f0b892f13feec",
+   "revert_subject": "Revert \"Correctly handle tracebackhide for chained exceptions (#10772)\""
+  },
+  "rev-pytest-dev_pytest-ef112fd7": {
+   "bad_date": "2020-01-20",
+   "bad_sha": "fb99b5c66ee06ad0bd3336d8599448d1d3da4f7f",
+   "bad_subject": "Revert \"Fix type errors after adding types to the `py` dependency\"",
+   "language": "Python",
+   "repo": "pytest-dev/pytest",
+   "revert_date": "2020-01-21",
+   "revert_sha": "ef112fd7dd8ee220865f7569c0ecc4fa5eb24464",
+   "revert_subject": "Revert \"Revert \"Fix type errors after adding types to the `py` dependency\"\""
+  },
+  "rev-pytest-dev_pytest-fb99b5c6": {
+   "bad_date": "2020-01-18",
+   "bad_sha": "930a158a6a4d58ceb37aff97fa476215a68c915e",
+   "bad_subject": "Fix type errors after adding types to the `py` dependency",
+   "language": "Python",
+   "repo": "pytest-dev/pytest",
+   "revert_date": "2020-01-20",
+   "revert_sha": "fb99b5c66ee06ad0bd3336d8599448d1d3da4f7f",
+   "revert_subject": "Revert \"Fix type errors after adding types to the `py` dependency\""
+  },
+  "rev-rails_rails-0e901308": {
+   "bad_date": "2022-10-14",
+   "bad_sha": "67a4ac6c5651a00e613de298631d460116bba38c",
+   "bad_subject": "Focus editor after calling `fill_in_rich_text_area`",
+   "language": "Ruby",
+   "repo": "rails/rails",
+   "revert_date": "2022-12-23",
+   "revert_sha": "0e9013081e1398f09a3420536317d9c176688709",
+   "revert_subject": "Revert \"Focus editor after calling `fill_in_rich_text_area`\""
+  },
+  "rev-rails_rails-25bc1c01": {
+   "bad_date": "2020-05-10",
+   "bad_sha": "fbf1d82e0db55a60610b1df56f531e4200cf1e26",
+   "bad_subject": "Don\u2019t ignore X-Forwarded-For IPs with ports attached",
+   "language": "Ruby",
+   "repo": "rails/rails",
+   "revert_date": "2020-05-12",
+   "revert_sha": "25bc1c013472eb95120a5912345ea25c3cbf6f89",
+   "revert_subject": "Revert \"Don\u2019t ignore X-Forwarded-For IPs with ports attached\""
+  },
+  "rev-rails_rails-2872d55a": {
+   "bad_date": "2023-10-16",
+   "bad_sha": "e4e242685efc74e4bacccd5c5878bc671fd63fb7",
+   "bad_subject": "Add psych to the bug report template",
+   "language": "Ruby",
+   "repo": "rails/rails",
+   "revert_date": "2023-10-16",
+   "revert_sha": "2872d55a3be118525380afca3da312a930db51ee",
+   "revert_subject": "Revert \"Add psych to the bug report template\""
+  },
+  "rev-rails_rails-53928ebf": {
+   "bad_date": "2025-08-30",
+   "bad_sha": "1f8a0c06c163696618032d1001a0bdf9e2ac1ed1",
+   "bad_subject": "Optimize Active Job ObjectSerializer#serialize",
+   "language": "Ruby",
+   "repo": "rails/rails",
+   "revert_date": "2025-09-05",
+   "revert_sha": "53928ebf2f7528ff0f6685bf26ea69bce1728689",
+   "revert_subject": "Revert \"Optimize Active Job ObjectSerializer#serialize\""
+  },
+  "rev-rails_rails-60bfed90": {
+   "bad_date": "2020-05-02",
+   "bad_sha": "c1b8833edbc55cdbea34b572e8759a92ed9a4660",
+   "bad_subject": "Lock benchmark-ips version \"< 2.8\"",
+   "language": "Ruby",
+   "repo": "rails/rails",
+   "revert_date": "2020-06-05",
+   "revert_sha": "60bfed90ce03dbb826d1a8f1e50d3544c261cc0f",
+   "revert_subject": "Revert \"Lock benchmark-ips version \"< 2.8\"\""
+  },
+  "rev-rails_rails-640e3981": {
+   "bad_date": "2024-03-19",
+   "bad_sha": "6dd1929b04de42cdff1264bb5618c7f6abe77a9c",
+   "bad_subject": "Eliminate lease_connection call in TypeCaster::Connection",
+   "language": "Ruby",
+   "repo": "rails/rails",
+   "revert_date": "2024-03-26",
+   "revert_sha": "640e3981ca4f142c22ebc1f82f70f2275e5afd71",
+   "revert_subject": "Revert \"Eliminate lease_connection call in TypeCaster::Connection\""
+  },
+  "rev-rails_rails-6f4e9ff1": {
+   "bad_date": "2023-01-05",
+   "bad_sha": "3ba079526ba0fb8732e459e3a4ff30b990dc5ba4",
+   "bad_subject": "Use cached instance of ruby_version inside RubyGems",
+   "language": "Ruby",
+   "repo": "rails/rails",
+   "revert_date": "2023-01-05",
+   "revert_sha": "6f4e9ff1209edb5af1318698c1e623bd124d4562",
+   "revert_subject": "Revert \"Use cached instance of ruby_version inside RubyGems\""
+  },
+  "rev-rails_rails-964d789d": {
+   "bad_date": "2022-03-20",
+   "bad_sha": "2d80591f11b19bfc06fb712993648212ba5926df",
+   "bad_subject": "Add a couple of missing requires in AR",
+   "language": "Ruby",
+   "repo": "rails/rails",
+   "revert_date": "2022-03-20",
+   "revert_sha": "964d789d5af38ecb7eb5b53a0d9d22f838cf5b4d",
+   "revert_subject": "Revert \"Add a couple of missing requires in AR\""
+  },
+  "rev-rails_rails-9d253320": {
+   "bad_date": "2021-12-23",
+   "bad_sha": "20e20d56ab520e85a42df28c9ac9ebf80c8300e7",
+   "bad_subject": "Update the deprecation message for `Enumerable#sum` and `Array#sum`",
+   "language": "Ruby",
+   "repo": "rails/rails",
+   "revert_date": "2021-12-23",
+   "revert_sha": "9d2533203cb21ddc3d40c9a1331111e93c376326",
+   "revert_subject": "Revert \"Update the deprecation message for `Enumerable#sum` and `Array#sum`\""
+  },
+  "rev-rails_rails-a0320046": {
+   "bad_date": "2023-01-25",
+   "bad_sha": "c5ace249e742eeb5f5aee4b4464b9c6f7a4af3eb",
+   "bad_subject": "Freeze rack in 2.0 for guides bug report templates",
+   "language": "Ruby",
+   "repo": "rails/rails",
+   "revert_date": "2023-10-14",
+   "revert_sha": "a03200460e8a54a3e6eee014a88f64e7fa7f603b",
+   "revert_subject": "Revert \"Freeze rack in 2.0 for guides bug report templates\""
+  },
+  "rev-rails_rails-b830aaca": {
+   "bad_date": "2024-01-06",
+   "bad_sha": "241f2a0b98aa85573335faf503d29e81f41df3dc",
+   "bad_subject": "Add default `#render_in` implementation to `ActiveModel::Conversion`",
+   "language": "Ruby",
+   "repo": "rails/rails",
+   "revert_date": "2026-05-15",
+   "revert_sha": "b830aacade396b408de1eed631dd04359959f5c8",
+   "revert_subject": "Revert \"Add default `#render_in` implementation to `ActiveModel::Conversion`\""
+  },
+  "rev-rails_rails-da022915": {
+   "bad_date": "2020-07-06",
+   "bad_sha": "b80645003796690b76aef5c289923db543d84673",
+   "bad_subject": "Merge pull request #39613 from kamipo/where_with_custom_operator",
+   "language": "Ruby",
+   "repo": "rails/rails",
+   "revert_date": "2020-07-17",
+   "revert_sha": "da022915d9a5ca29a11ea150f6d87fcedcff9b86",
+   "revert_subject": "Revert \"Merge pull request #39613 from kamipo/where_with_custom_operator\""
+  },
+  "rev-rails_rails-e14e78bf": {
+   "bad_date": "2020-10-28",
+   "bad_sha": "d93a5d385e5bc2392a1f47dc2885e353898b62e1",
+   "bad_subject": "Add test to make sure this method will not be removed again",
+   "language": "Ruby",
+   "repo": "rails/rails",
+   "revert_date": "2020-10-30",
+   "revert_sha": "e14e78bf447fbe1420d87212e833535a72783cd2",
+   "revert_subject": "Revert \"Add test to make sure this method will not be removed again\""
+  },
+  "rev-rails_rails-f9d8dc9f": {
+   "bad_date": "2026-10-16",
+   "bad_sha": "fcbde9c239955afee9bec35c26fd5506b9169dcc",
+   "bad_subject": "Build Enumerable#index_with without a pair array per element",
+   "language": "Ruby",
+   "repo": "rails/rails",
+   "revert_date": "2026-10-20",
+   "revert_sha": "f9d8dc9f1c4e225505ae09b8e9a94c20be5b2996",
+   "revert_subject": "Revert \"Build Enumerable#index_with without a pair array per element\""
+  },
+  "rev-spring-projects_spring-boot-05db4695": {
+   "bad_date": "2020-03-19",
+   "bad_sha": "4b7ed5efefd1f5e5c9cfbc3a9b0c69ba65a9de6a",
+   "bad_subject": "Override CloudPlatform auto-detection with property",
+   "language": "Java",
+   "repo": "spring-projects/spring-boot",
+   "revert_date": "2020-03-23",
+   "revert_sha": "05db46951d0d4f74f982ed242a7bb0884c7eb9c9",
+   "revert_subject": "Revert \"Override CloudPlatform auto-detection with property\""
+  },
+  "rev-spring-projects_spring-boot-14703cba": {
+   "bad_date": "2025-09-19",
+   "bad_sha": "3b98af30f5f91ee56260f9e2d640dfd590876ff9",
+   "bad_subject": "Remove mentions of JUnit 4",
+   "language": "Java",
+   "repo": "spring-projects/spring-boot",
+   "revert_date": "2025-09-19",
+   "revert_sha": "14703cbafdd8849d30c41ff89b003e44f277566c",
+   "revert_subject": "Revert \"Remove mentions of JUnit 4\""
+  },
+  "rev-spring-projects_spring-boot-21a53193": {
+   "bad_date": "2025-02-24",
+   "bad_sha": "56c955158d76461e3c1434c4a3dc6c7cdde04191",
+   "bad_subject": "Use Framework's default class loader as default in ImportCandidates",
+   "language": "Java",
+   "repo": "spring-projects/spring-boot",
+   "revert_date": "2025-02-27",
+   "revert_sha": "21a531936236dee4dfcd220cde44d54d57796980",
+   "revert_subject": "Revert \"Use Framework's default class loader as default in ImportCandidates\""
+  },
+  "rev-spring-projects_spring-boot-30f29dea": {
+   "bad_date": "2023-02-22",
+   "bad_sha": "88de3cc0890e687217e5b673dc911965098b2bda",
+   "bad_subject": "Temporarily remove auto-config for Reactor context propagation",
+   "language": "Java",
+   "repo": "spring-projects/spring-boot",
+   "revert_date": "2023-10-04",
+   "revert_sha": "30f29dead81325ba196372f403cbfac1f83897bc",
+   "revert_subject": "Revert \"Temporarily remove auto-config for Reactor context propagation\""
+  },
+  "rev-spring-projects_spring-boot-6bdba8e6": {
+   "bad_date": "2024-01-31",
+   "bad_sha": "622c9ed8828ce26d166b0fb8f3c94c06bcb1d910",
+   "bad_subject": "Enable customization of properties used to create JCache CacheManager",
+   "language": "Java",
+   "repo": "spring-projects/spring-boot",
+   "revert_date": "2024-06-24",
+   "revert_sha": "6bdba8e69e208731f0155720b6747077e8905de5",
+   "revert_subject": "Revert \"Enable customization of properties used to create JCache CacheManager\""
+  },
+  "rev-spring-projects_spring-boot-8249929b": {
+   "bad_date": "2025-11-11",
+   "bad_sha": "5229ac7e5882cbfbdeb5aecbb9f199f770776cf1",
+   "bad_subject": "Stop throwing PortInUseException for unassignable address",
+   "language": "Java",
+   "repo": "spring-projects/spring-boot",
+   "revert_date": "2025-11-11",
+   "revert_sha": "8249929b6815e43e4096d9769062d8da4817b5ee",
+   "revert_subject": "Revert \"Stop throwing PortInUseException for unassignable address\""
+  },
+  "rev-spring-projects_spring-boot-85f3f385": {
+   "bad_date": "2025-12-29",
+   "bad_sha": "22d6f6a7de325ecc317a8bdb2bbfa3fcd10c27c6",
+   "bad_subject": "Allow a custom JsonFactory to be used with JsonMapper.Builder",
+   "language": "Java",
+   "repo": "spring-projects/spring-boot",
+   "revert_date": "2026-01-20",
+   "revert_sha": "85f3f3856dc139f1a200eb1cb7b458cf68a3c062",
+   "revert_subject": "Revert \"Allow a custom JsonFactory to be used with JsonMapper.Builder\""
+  },
+  "rev-spring-projects_spring-boot-971bdd36": {
+   "bad_date": "2021-10-14",
+   "bad_sha": "b32a38a8147ccc84cfdfe9edba3eface01fa1a04",
+   "bad_subject": "Work around unwanted static resource warnings from WebFlux and MVC",
+   "language": "Java",
+   "repo": "spring-projects/spring-boot",
+   "revert_date": "2021-10-19",
+   "revert_sha": "971bdd36fe6c3587e96b9d57f454c2d3cf10bc82",
+   "revert_subject": "Start building against Framework 5.3.12 snapshots"
+  },
+  "rev-spring-projects_spring-boot-9d6a0cfd": {
+   "bad_date": "2021-10-18",
+   "bad_sha": "3969e63ced8e349474c9de5ca2907583c1516d95",
+   "bad_subject": "Merge branch '2.5.x'",
+   "language": "Java",
+   "repo": "spring-projects/spring-boot",
+   "revert_date": "2021-10-19",
+   "revert_sha": "9d6a0cfd24b137ce18ad3f89be31f87eba2c6003",
+   "revert_subject": "Starting building against Spring Framework 5.3.12 snapshots"
+  },
+  "rev-spring-projects_spring-boot-ae16856b": {
+   "bad_date": "2025-02-19",
+   "bad_sha": "4f672b9588019093a99d27d507a682403d1a1138",
+   "bad_subject": "Use noble buildpacks instead of jammy",
+   "language": "Java",
+   "repo": "spring-projects/spring-boot",
+   "revert_date": "2025-02-19",
+   "revert_sha": "ae16856bda101700d2870b0164a28bff135775ee",
+   "revert_subject": "Revert \"Use noble buildpacks instead of jammy\""
+  },
+  "rev-spring-projects_spring-boot-aefe52e4": {
+   "bad_date": "2020-01-13",
+   "bad_sha": "b34a311d02fe60ac267493ccc7f2c6b816f3a15c",
+   "bad_subject": "Rework dep management to avoid consumers picking up strict constraints",
+   "language": "Java",
+   "repo": "spring-projects/spring-boot",
+   "revert_date": "2020-01-14",
+   "revert_sha": "aefe52e4d0f0b08bd1c4e2824fb37a0e1d65e5ea",
+   "revert_subject": "Revert \"Rework dep management to avoid consumers picking up strict constraints\""
+  },
+  "rev-spring-projects_spring-boot-dd74810c": {
+   "bad_date": "2020-10-14",
+   "bad_sha": "c4a5a347028b827ea53975d1ec80f52a14223c5c",
+   "bad_subject": "Fix detection logic for embedded databases",
+   "language": "Java",
+   "repo": "spring-projects/spring-boot",
+   "revert_date": "2020-10-19",
+   "revert_sha": "dd74810c8066dfc22987b76b515a198eddbb6fa7",
+   "revert_subject": "Revert \"Fix detection logic for embedded databases\""
+  },
+  "rev-spring-projects_spring-boot-f2ef8f92": {
+   "bad_date": "2021-10-18",
+   "bad_sha": "196013fc3929106e183241e6af9b9b534c9cdc2b",
+   "bad_subject": "Merge branch '2.4.x' into 2.5.x",
+   "language": "Java",
+   "repo": "spring-projects/spring-boot",
+   "revert_date": "2021-10-19",
+   "revert_sha": "f2ef8f92453299cfe071ea687c7d3b0efe7dd82f",
+   "revert_subject": "Start building against Spring Framework 5.3.12 snapshots"
+  },
+  "rev-tokio-rs_tokio-cdb132d3": {
+   "bad_date": "2022-05-14",
+   "bad_sha": "b24df49a9d26057b44a869c6effce494ec10dd35",
+   "bad_subject": "chore: disable warnings in old CI (#4691)",
+   "language": "Rust",
+   "repo": "tokio-rs/tokio",
+   "revert_date": "2022-05-14",
+   "revert_sha": "cdb132d333c9f8d20f6f4daef0bd72a67ce83f5b",
+   "revert_subject": "Revert \"chore: disable warnings in old CI (#4691)\""
+  },
+  "rev-vuejs_core-11ec51aa": {
+   "bad_date": "2025-11-05",
+   "bad_sha": "e6544ac292b5b473274f87cdb83ebeac3e7e61a4",
+   "bad_subject": "fix(compiler-core): correctly handle ts type assertions in expressions (#13397)",
+   "language": "TypeScript",
+   "repo": "vuejs/core",
+   "revert_date": "2025-11-07",
+   "revert_sha": "11ec51aa5a7914745fee10ed2b9f9464fab4d02c",
+   "revert_subject": "Revert \"fix(compiler-core): correctly handle ts type assertions in expression\u2026\" (#14062)"
+  },
+  "rev-vuejs_core-219d83bd": {
+   "bad_date": "2026-03-25",
+   "bad_sha": "862f11ee017d51cb9573a8c0642055b3b17cace8",
+   "bad_subject": "fix(server-renderer): cleanup component effect scopes after SSR render (#14548)",
+   "language": "TypeScript",
+   "repo": "vuejs/core",
+   "revert_date": "2026-04-03",
+   "revert_sha": "219d83bd305ce6fc052941acaaf02e7bc70616a4",
+   "revert_subject": "Revert \"fix(server-renderer): cleanup component effect scopes after SSR render\" (#14674)"
+  },
+  "rev-vuejs_core-7e3b3bb2": {
+   "bad_date": "2024-09-05",
+   "bad_sha": "311655352931863dfcf520b8cf29cebc5b7e1e00",
+   "bad_subject": "fix(Transition): handle KeepAlive child unmount in Transition out-in mode (#11778)",
+   "language": "TypeScript",
+   "repo": "vuejs/core",
+   "revert_date": "2024-09-06",
+   "revert_sha": "7e3b3bb2a136cc5ebac70e9da1a8866463f4d7f1",
+   "revert_subject": "fix: Revert \"fix(Transition): handle KeepAlive child unmount in Transition out-in mode (#11778)\""
+  },
+  "rev-vuejs_core-eb1b9116": {
+   "bad_date": "2024-01-18",
+   "bad_sha": "de4d2e2143ea8397cebeb1c7a57a60007b283c9f",
+   "bad_subject": "perf(templateRef): avoid double render when using template ref on v-for",
+   "language": "TypeScript",
+   "repo": "vuejs/core",
+   "revert_date": "2024-02-07",
+   "revert_sha": "eb1b9116d7cd4a5747e8dadcdc5ba921df011f64",
+   "revert_subject": "revert: perf(templateRef): avoid double render when using template ref on v-for"
+  }
+ },
+ "dropped_before_draw": [
+  {
+   "case": "rev-spring-projects_spring-boot-a48c98b4",
+   "same_change_as": "rev-spring-projects_spring-boot-e766c8b3",
+   "why": "same reverted commit, later revert kept the earlier one"
+  },
+  {
+   "case": "rev-prometheus_prometheus-9198952f",
+   "same_change_as": "rev-prometheus_prometheus-78c5ce31",
+   "why": "same reverted commit, later revert kept the earlier one"
+  }
+ ],
+ "frame": 179,
+ "queue": [
+  {
+   "case": "rev-spring-projects_spring-boot-aefe52e4",
+   "repeat": false
+  },
+  {
+   "case": "rev-clap-rs_clap-26bbe606",
+   "repeat": false
+  },
+  {
+   "case": "rev-django_django-2f3b1ef1",
+   "repeat": false
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-f2ef8f92",
+   "repeat": false
+  },
+  {
+   "case": "rev-django_django-280ca147",
+   "repeat": false
+  },
+  {
+   "case": "rev-fastlane_fastlane-8a58765e",
+   "repeat": false
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-9d6a0cfd",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-964d789d",
+   "repeat": false
+  },
+  {
+   "case": "rev-Homebrew_brew-9cb36f85",
+   "repeat": false
+  },
+  {
+   "case": "rev-pytest-dev_pytest-ef112fd7",
+   "repeat": false
+  },
+  {
+   "case": "rev-pytest-dev_pytest-7b6e477e",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-2872d55a",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-9d253320",
+   "repeat": false
+  },
+  {
+   "case": "rev-vuejs_core-7e3b3bb2",
+   "repeat": false
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-14703cba",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-a0320046",
+   "repeat": false
+  },
+  {
+   "case": "rev-Homebrew_brew-ffd6c1f5",
+   "repeat": false
+  },
+  {
+   "case": "rev-django_django-fb32a564",
+   "repeat": false
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-21a53193",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-e14e78bf",
+   "repeat": false
+  },
+  {
+   "case": "rev-django_django-280ca147",
+   "repeat": true
+  },
+  {
+   "case": "rev-Homebrew_brew-c42b6e2c",
+   "repeat": false
+  },
+  {
+   "case": "rev-pytest-dev_pytest-049eec84",
+   "repeat": false
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-9d6a0cfd",
+   "repeat": true
+  },
+  {
+   "case": "rev-pytest-dev_pytest-6a47389c",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-964d789d",
+   "repeat": true
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-dd74810c",
+   "repeat": false
+  },
+  {
+   "case": "rev-django_django-43933a1d",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-6f4e9ff1",
+   "repeat": false
+  },
+  {
+   "case": "rev-pytest-dev_pytest-7b6e477e",
+   "repeat": true
+  },
+  {
+   "case": "rev-prometheus_prometheus-5449af70",
+   "repeat": false
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-8249929b",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-53928ebf",
+   "repeat": false
+  },
+  {
+   "case": "rev-Homebrew_brew-8cb5350d",
+   "repeat": false
+  },
+  {
+   "case": "rev-vuejs_core-eb1b9116",
+   "repeat": false
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-ae16856b",
+   "repeat": false
+  },
+  {
+   "case": "rev-fastlane_fastlane-97aa800a",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-0e901308",
+   "repeat": false
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-6bdba8e6",
+   "repeat": false
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-971bdd36",
+   "repeat": false
+  },
+  {
+   "case": "rev-django_django-3dac3271",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-25bc1c01",
+   "repeat": false
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-30f29dea",
+   "repeat": false
+  },
+  {
+   "case": "rev-vuejs_core-219d83bd",
+   "repeat": false
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-05db4695",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-60bfed90",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-b830aaca",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-f9d8dc9f",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-640e3981",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-da022915",
+   "repeat": false
+  },
+  {
+   "case": "rev-clap-rs_clap-7a59dc3d",
+   "repeat": false
+  },
+  {
+   "case": "rev-pytest-dev_pytest-00d9640a",
+   "repeat": false
+  },
+  {
+   "case": "rev-fastlane_fastlane-97aa800a",
+   "repeat": true
+  },
+  {
+   "case": "rev-pytest-dev_pytest-90412827",
+   "repeat": false
+  },
+  {
+   "case": "rev-vuejs_core-11ec51aa",
+   "repeat": false
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-85f3f385",
+   "repeat": false
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-971bdd36",
+   "repeat": true
+  },
+  {
+   "case": "rev-clap-rs_clap-ecb28249",
+   "repeat": false
+  },
+  {
+   "case": "rev-Homebrew_brew-57b2660c",
+   "repeat": false
+  },
+  {
+   "case": "rev-tokio-rs_tokio-cdb132d3",
+   "repeat": false
+  },
+  {
+   "case": "rev-Homebrew_brew-de6fe2ed",
+   "repeat": false
+  },
+  {
+   "case": "rev-django_django-903aaa35",
+   "repeat": false
+  },
+  {
+   "case": "rev-django_django-173034b0",
+   "repeat": false
+  },
+  {
+   "case": "rev-pytest-dev_pytest-fb99b5c6",
+   "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-b830aaca",
+   "repeat": true
+  },
+  {
+   "case": "rev-prometheus_prometheus-7083ae82",
+   "repeat": false
+  },
+  {
+   "case": "rev-prometheus_prometheus-2fbbfc3d",
+   "repeat": false
+  },
+  {
+   "case": "rev-clap-rs_clap-7a59dc3d",
+   "repeat": true
+  },
+  {
+   "case": "rev-clap-rs_clap-ecb28249",
+   "repeat": true
+  },
+  {
+   "case": "rev-prometheus_prometheus-2fbbfc3d",
+   "repeat": true
+  },
+  {
+   "case": "rev-prometheus_prometheus-7083ae82",
+   "repeat": true
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-85f3f385",
+   "repeat": true
+  }
+ ],
+ "repeats": [
+  "rev-clap-rs_clap-7a59dc3d",
+  "rev-clap-rs_clap-ecb28249",
+  "rev-django_django-280ca147",
+  "rev-fastlane_fastlane-97aa800a",
+  "rev-prometheus_prometheus-2fbbfc3d",
+  "rev-prometheus_prometheus-7083ae82",
+  "rev-pytest-dev_pytest-7b6e477e",
+  "rev-rails_rails-964d789d",
+  "rev-rails_rails-b830aaca",
+  "rev-spring-projects_spring-boot-85f3f385",
+  "rev-spring-projects_spring-boot-971bdd36",
+  "rev-spring-projects_spring-boot-9d6a0cfd"
+ ],
+ "replacements": [
+  "rev-pytest-dev_pytest-7e93d83d",
+  "rev-Homebrew_brew-cdb9d0fb",
+  "rev-rails_rails-01001028",
+  "rev-spring-projects_spring-boot-68e5a107",
+  "rev-spring-projects_spring-boot-27ada029",
+  "rev-rails_rails-154ee7b4",
+  "rev-django_django-eb70aafd",
+  "rev-django_django-0e444e84",
+  "rev-tokio-rs_tokio-56aaa43e",
+  "rev-spring-projects_spring-boot-8b5f914b",
+  "rev-rails_rails-6f79f253",
+  "rev-rails_rails-aaa64687",
+  "rev-cli_cli-2cefb9fa",
+  "rev-rails_rails-200058b0",
+  "rev-rails_rails-46339b26",
+  "rev-rails_rails-b2c53f8f",
+  "rev-spring-projects_spring-boot-ae2ff784",
+  "rev-django_django-3a932558",
+  "rev-spring-projects_spring-boot-6d50e655",
+  "rev-spring-projects_spring-boot-b1d26fe9",
+  "rev-rails_rails-561fa1e1",
+  "rev-spring-projects_spring-boot-ab21b55d",
+  "rev-rails_rails-acfa0454",
+  "rev-spring-projects_spring-boot-24d14743",
+  "rev-rails_rails-5c0b7496",
+  "rev-prometheus_prometheus-6806b68f",
+  "rev-spring-projects_spring-boot-964ccbb0",
+  "rev-rails_rails-4ace047c",
+  "rev-tokio-rs_tokio-5ed619bb",
+  "rev-rails_rails-c14cb915",
+  "rev-fastlane_fastlane-d62e590d",
+  "rev-tokio-rs_tokio-85a6d138",
+  "rev-rails_rails-e0936d99",
+  "rev-vuejs_core-b1abac06",
+  "rev-spring-projects_spring-boot-446a9613",
+  "rev-spring-projects_spring-boot-a5b17865",
+  "rev-fastlane_fastlane-e89cb142",
+  "rev-spring-projects_spring-boot-e39d9434",
+  "rev-prometheus_prometheus-73e2ce1b",
+  "rev-Homebrew_brew-0d40f48e",
+  "rev-pytest-dev_pytest-1eb2b45d",
+  "rev-spring-projects_spring-boot-9210b3b8",
+  "rev-vuejs_core-83a79a82",
+  "rev-rails_rails-69bc2019",
+  "rev-spring-projects_spring-boot-6c4fedb4",
+  "rev-Homebrew_brew-6b436309",
+  "rev-spring-projects_spring-boot-541a5e67",
+  "rev-rails_rails-d60a2345",
+  "rev-Homebrew_brew-a4ebb96f",
+  "rev-spring-projects_spring-boot-ed4e419b",
+  "rev-rails_rails-685cf03f",
+  "rev-rails_rails-6ab985da",
+  "rev-rails_rails-0f7fe4ab",
+  "rev-rails_rails-3726030c",
+  "rev-spring-projects_spring-boot-630bb335",
+  "rev-prometheus_prometheus-d8ca9aa6",
+  "rev-pytest-dev_pytest-5165bf97",
+  "rev-spring-projects_spring-boot-e9ce20db",
+  "rev-tokio-rs_tokio-d7865533",
+  "rev-spring-projects_spring-boot-ee83ff5f",
+  "rev-pytest-dev_pytest-3a85b5ea",
+  "rev-pytest-dev_pytest-4b8e1a17",
+  "rev-spring-projects_spring-boot-109e731c",
+  "rev-rails_rails-5b226840",
+  "rev-spring-projects_spring-boot-06e36b6b",
+  "rev-rails_rails-fee2bf3f",
+  "rev-Homebrew_brew-6d5f6ce9",
+  "rev-Homebrew_brew-5280c6df",
+  "rev-tokio-rs_tokio-5c71268b",
+  "rev-Homebrew_brew-7bd5374d",
+  "rev-Homebrew_brew-e4e3b8ad",
+  "rev-spring-projects_spring-boot-e766c8b3",
+  "rev-rails_rails-c89632ab",
+  "rev-prometheus_prometheus-252031c8",
+  "rev-rails_rails-79911133",
+  "rev-spring-projects_spring-boot-dd082c6c",
+  "rev-rails_rails-c8c44724",
+  "rev-spring-projects_spring-boot-156c0e1f",
+  "rev-spring-projects_spring-boot-5296a5bb",
+  "rev-clap-rs_clap-002d4421",
+  "rev-spring-projects_spring-boot-b35d1ec6",
+  "rev-cli_cli-052d6588",
+  "rev-spring-projects_spring-boot-33ecfd7c",
+  "rev-Homebrew_brew-504dfa84",
+  "rev-Homebrew_brew-84cb8a42",
+  "rev-Homebrew_brew-2b60a99d",
+  "rev-spring-projects_spring-boot-93a3511f",
+  "rev-Homebrew_brew-7ba0f34f",
+  "rev-Homebrew_brew-f68b6355",
+  "rev-clap-rs_clap-e5fbdc9b",
+  "rev-pytest-dev_pytest-77235e27",
+  "rev-rails_rails-336a07b9",
+  "rev-spring-projects_spring-boot-1706e747",
+  "rev-django_django-974942a7",
+  "rev-cli_cli-f4382d13",
+  "rev-django_django-fac662f4",
+  "rev-prometheus_prometheus-78c5ce31",
+  "rev-clap-rs_clap-9ee7fa2b",
+  "rev-rails_rails-cf01d8e3",
+  "rev-Homebrew_brew-93020904",
+  "rev-vuejs_core-8b184817",
+  "rev-prometheus_prometheus-93dcc3c7",
+  "rev-vuejs_core-2cd5b05c",
+  "rev-django_django-ba9ced3e",
+  "rev-spring-projects_spring-boot-c7c0d33b",
+  "rev-rails_rails-5699122a",
+  "rev-django_django-d569c1dc",
+  "rev-clap-rs_clap-9753f68a",
+  "rev-rails_rails-9259af65",
+  "rev-spring-projects_spring-boot-f61c87c3",
+  "rev-django_django-51faf4bd",
+  "rev-spring-projects_spring-boot-6d8a1c90",
+  "rev-spring-projects_spring-boot-5ffe4598",
+  "rev-spring-projects_spring-boot-211bf95f",
+  "rev-prometheus_prometheus-6b247c50",
+  "rev-spring-projects_spring-boot-5ad4d627",
+  "rev-clap-rs_clap-928ded9d",
+  "rev-fastlane_fastlane-ac889875",
+  "rev-spring-projects_spring-boot-2f99c19f"
+ ],
+ "sample": [
+  "rev-spring-projects_spring-boot-aefe52e4",
+  "rev-clap-rs_clap-26bbe606",
+  "rev-django_django-2f3b1ef1",
+  "rev-spring-projects_spring-boot-f2ef8f92",
+  "rev-django_django-280ca147",
+  "rev-fastlane_fastlane-8a58765e",
+  "rev-spring-projects_spring-boot-9d6a0cfd",
+  "rev-rails_rails-964d789d",
+  "rev-Homebrew_brew-9cb36f85",
+  "rev-pytest-dev_pytest-ef112fd7",
+  "rev-pytest-dev_pytest-7b6e477e",
+  "rev-rails_rails-2872d55a",
+  "rev-rails_rails-9d253320",
+  "rev-vuejs_core-7e3b3bb2",
+  "rev-spring-projects_spring-boot-14703cba",
+  "rev-rails_rails-a0320046",
+  "rev-Homebrew_brew-ffd6c1f5",
+  "rev-django_django-fb32a564",
+  "rev-spring-projects_spring-boot-21a53193",
+  "rev-rails_rails-e14e78bf",
+  "rev-Homebrew_brew-c42b6e2c",
+  "rev-pytest-dev_pytest-049eec84",
+  "rev-pytest-dev_pytest-6a47389c",
+  "rev-spring-projects_spring-boot-dd74810c",
+  "rev-django_django-43933a1d",
+  "rev-rails_rails-6f4e9ff1",
+  "rev-prometheus_prometheus-5449af70",
+  "rev-spring-projects_spring-boot-8249929b",
+  "rev-rails_rails-53928ebf",
+  "rev-Homebrew_brew-8cb5350d",
+  "rev-vuejs_core-eb1b9116",
+  "rev-spring-projects_spring-boot-ae16856b",
+  "rev-fastlane_fastlane-97aa800a",
+  "rev-rails_rails-0e901308",
+  "rev-spring-projects_spring-boot-6bdba8e6",
+  "rev-spring-projects_spring-boot-971bdd36",
+  "rev-django_django-3dac3271",
+  "rev-rails_rails-25bc1c01",
+  "rev-spring-projects_spring-boot-30f29dea",
+  "rev-vuejs_core-219d83bd",
+  "rev-spring-projects_spring-boot-05db4695",
+  "rev-rails_rails-60bfed90",
+  "rev-rails_rails-b830aaca",
+  "rev-rails_rails-f9d8dc9f",
+  "rev-rails_rails-640e3981",
+  "rev-rails_rails-da022915",
+  "rev-clap-rs_clap-7a59dc3d",
+  "rev-pytest-dev_pytest-00d9640a",
+  "rev-pytest-dev_pytest-90412827",
+  "rev-vuejs_core-11ec51aa",
+  "rev-spring-projects_spring-boot-85f3f385",
+  "rev-clap-rs_clap-ecb28249",
+  "rev-Homebrew_brew-57b2660c",
+  "rev-tokio-rs_tokio-cdb132d3",
+  "rev-Homebrew_brew-de6fe2ed",
+  "rev-django_django-903aaa35",
+  "rev-django_django-173034b0",
+  "rev-pytest-dev_pytest-fb99b5c6",
+  "rev-prometheus_prometheus-7083ae82",
+  "rev-prometheus_prometheus-2fbbfc3d"
+ ],
+ "seed_overlap": 20261223,
+ "seed_sample": 20261222
+}
