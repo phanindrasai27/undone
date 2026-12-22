@@ -26,8 +26,24 @@ Coverage travels with every rate above because the denominator is not the corpus
 29 of the 68 reverted changes; run 2 saw the other 38 plus the rest of the clean set. A rate
 over 21 of 64 is a rate over the changes this run actually read.
 
-One fixture could not be reviewed: `rev-EleutherAI_lm-evaluation-harness-29ea6832`. Its
-commit is not fetchable from the remote, so no diff exists to send.
+One fixture could not be reviewed: `rev-EleutherAI_lm-evaluation-harness-29ea6832`. The state
+file records `{"error": "no clone"}` four times for it, and an earlier version of this paragraph
+said the commit could not be fetched from the remote. That was wrong, and it sent a reader
+looking for a broken repository. GitHub serves commit `4dbd5ec9` (the API answers 200 and it is
+an ancestor of the default branch), and a fresh `--filter=blob:none` clone produces its
+5,798-byte diff in about five seconds. The cause was that the clone for that repository was not
+on the machine when the run reached it. The harness now records which of the three it was (`no
+clone at ...`, `git show ... exited N: ...`, or `an empty diff`) instead of `no clone` for every
+cause, and its dry run now builds all 122 prompts.
+
+Two of the 121 verdicts were produced from an empty diff, which is worse than a missing one
+because the model answered anyway. `rev-pytest-dev_pytest-176c7771` and
+`rev-pytest-dev_pytest-1b381d52` are merge commits, and `git show --patch` on a clean merge
+prints nothing: the model said "PASS - Likely a targeted bug fix" and "FLAG - Unrolling calls
+likely introduces breaking API changes" about changes it never saw. Neither verdict is evidence
+about the model in either direction, so the counts above are 119 usable verdicts until those two
+are re-run. The harness now diffs a merge against its first parent, which is the change as
+merged, and treats an empty diff as a reason to record rather than something to send.
 
 ## Where the denominators come from
 

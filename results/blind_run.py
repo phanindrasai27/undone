@@ -50,12 +50,29 @@ def subj(r):
 
 
 def diff_of(r):
+    """(diff, None) or (None, why). The why is recorded, because "no clone" in a state file
+    sent a reader looking for a repository that cannot be fetched when the truth was that the
+    clone was not on this machine."""
     clone = os.path.join(REPO, "repos", r["repo"].replace("/", "_", 1))
     if not os.path.isdir(os.path.join(clone, ".git")):
-        return None
-    p = subprocess.run(["git", "-C", clone, "show", "--format=", "--patch", sha(r)],
-                       capture_output=True, text=True)
-    return p.stdout if p.returncode == 0 else None
+        return None, "no clone at repos/%s" % r["repo"].replace("/", "_", 1)
+    # A clean merge has an empty combined diff, so `git show --patch` on one prints nothing and
+    # the model was handed no diff at all while still answering. Two fixtures in this corpus are
+    # merges. For those, the change as merged is the first parent against the merge.
+    parents = subprocess.run(["git", "-C", clone, "rev-list", "--parents", "-n", "1", sha(r)],
+                             capture_output=True, text=True).stdout.split()
+    if len(parents) > 2:
+        p = subprocess.run(["git", "-C", clone, "diff", parents[1], parents[0]],
+                           capture_output=True, text=True)
+    else:
+        p = subprocess.run(["git", "-C", clone, "show", "--format=", "--patch", sha(r)],
+                           capture_output=True, text=True)
+    if p.returncode != 0:
+        return None, "git show %s exited %d: %s" % (sha(r)[:12], p.returncode,
+                                                    (p.stderr or "").strip().splitlines()[:1])
+    if not p.stdout.strip():
+        return None, "git show %s produced an empty diff" % sha(r)[:12]
+    return p.stdout, None
 
 
 def done_ids():
@@ -101,15 +118,15 @@ def run(rest, dry, budget):
     if dry:
         missing = 0
         for r in todo:
-            d = diff_of(r)
+            d, why = diff_of(r)
             if d is None:
                 missing += 1
-                print("  no clone for", r["repo"], "-", r["id"])
+                print("  %s - %s: %s" % (r["repo"], r["id"], why))
                 continue
             p = PROMPT.format(repo=r["repo"], subject=subj(r), diff=d[:DIFF_CAP])
             if len(p) > 12000:
                 print("  long prompt", len(p), r["id"])
-        print("dry run: %d prompts buildable, %d without a clone" % (len(todo) - missing, missing))
+        print("dry run: %d prompts buildable, %d without a diff" % (len(todo) - missing, missing))
         return 0
     key = os.environ.get("GROQ_API_KEY")
     if not key:
@@ -120,9 +137,9 @@ def run(rest, dry, budget):
         if calls >= budget:
             print("budget reached at %d calls; state saved" % calls)
             break
-        d = diff_of(r)
+        d, why = diff_of(r)
         if d is None:
-            out.write(json.dumps({"id": r["id"], "error": "no clone"}) + "\n")
+            out.write(json.dumps({"id": r["id"], "error": why}) + "\n")
             out.flush()
             continue
         prompt = PROMPT.format(repo=r["repo"], subject=subj(r), diff=d[:DIFF_CAP])
