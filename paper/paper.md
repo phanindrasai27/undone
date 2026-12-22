@@ -317,11 +317,13 @@ It cannot say whether any stated reason is an accurate description of what was w
 question Section 3 designs an audit for, and the audit has not been run. No number in this section
 changes if every stated reason turns out to be true, or if every one is wrong.
 
-It cannot say what share of *all* reverts state a reason, because the harness only sees reverts whose
-message names the target commit in the form git writes by default. A revert with a hand-written message
-that does not include that line never enters the denominator. Which way that biases the share is not
-known: hand-written messages may be more likely to explain themselves, and they may also be more likely
-to be one line.
+It cannot say what share of *all* reverts state a reason. The harness sees only reverts whose message
+names the target commit in the form git writes by default, and one in three commits whose subject says
+`Revert` does not carry that line. Section 5.4 measures what that costs: over the wider population of
+959 subject-reverts the shares are 26.7% of all and 39.1% of those touching source, against 25.0% and
+44.0% over the harness's own set. The wider population is the better denominator and the difference is
+small, so the finding survives, but any future use of these numbers should quote the population it
+belongs to.
 
 It cannot say what a different set of projects would show. The twelve were chosen for use and for
 language coverage, not sampled. The Wilson intervals cover variation inside these projects; they do not
@@ -331,6 +333,128 @@ The corpus and the blind run remain as supporting material: 68 fixtures with rep
 verifier, deterministic scorers, and one blind run whose verdicts were re-derived on real diffs. They
 demonstrate that a revert's stated reason and its verifiable cause can be recorded separately and
 compared. They are not evidence about how often the two differ, and the paper does not claim that.
+
+### 5.4 What the harness does not see
+
+`corpus/build.py` finds a revert by searching commit messages for the line git writes when you run
+`git revert`: `This reverts commit <sha>`. A revert written by hand without that line is invisible to
+it, and so is a revert whose named target no longer exists in the clone. The counting result above is
+therefore a count over the reverts the harness can see, and how much it misses had never been measured.
+
+It is measured now, by `sampling/coverage.py`, over the population the counting result describes:
+commits on each repository's default branch whose subject begins with `Revert`, dated on or after
+2020-01-01, in clones made on 22 December 2026. Each clone's branch, HEAD and commit count are printed
+with its row so the population is checkable.
+
+The three ways a revert can fall out fail differently, so they are counted separately.
+
+| | count | share |
+|---|---|---|
+| commits whose subject begins with `Revert` | 959 | |
+| carry the `This reverts commit` line, so the harness sees them | 747 | 77.9% of the 959 |
+| subject says `Revert`, no such line, invisible to the harness | 335 | 34.9% of the 959 |
+| the line names nothing that parses as a sha | 0 | |
+| the line names a target that is not in the clone | 3 | 0.4% of the 747 |
+| resolve to a candidate, which is what the harness keeps | 744 | 99.6% of the 747 |
+| of those, a revert a later commit undoes | 36 | 4.8% of the 744, flagged not dropped |
+
+One in three commits whose subject says `Revert` does not carry the line, and the harness never sees
+it. The other two losses are negligible: nothing failed to parse, and three named targets were absent.
+
+The lost third is not a random third. It touches source files more often than the seen set (237 of
+335, 70.7%) and states a reason far less often: 43 of those 237 (18.1%), against 44.0% among the
+source-touching reverts the harness keeps. Most of the loss is a one-line `Revert "..."` with no body,
+which is the same shape as the mechanical-only reverts the screen already counts.
+
+That matters for the headline, and the answer is that it barely moves. Over all 959 subject-reverts,
+256 touch a source file and state a reason: 26.7% of the 959, and 39.1% of the 654 that touch source.
+The harness-only figures in Section 5.1 were 25.0% and 44.0%. The wider population states a reason
+slightly more often overall and slightly less often among the source-touching, because it holds more
+reverts that touch source and say nothing.
+
+<!-- coverage:tables -->
+
+Window: reverts dated on or after 2020-01-01.
+
+| repository | branch | HEAD | commits | subject says revert | carries the line | subject revert, no line | line, no sha | line, target not in clone | candidates | revert of a revert |
+|---|---|---|---|---|---|---|---|---|---|---|
+| prometheus/prometheus | main | 1eaafd77 | 19631 | 48 | 37 | 24 | 0 | 0 | 37 | 2 |
+| cli/cli | trunk | 6fa5b58f | 12844 | 47 | 26 | 25 | 0 | 0 | 26 | 1 |
+| gin-gonic/gin | master | fb80bbdc | 2030 | 4 | 7 | 1 | 0 | 0 | 7 | 0 |
+| tokio-rs/tokio | master | 5fb19a83 | 4958 | 12 | 24 | 1 | 0 | 1 | 23 | 0 |
+| clap-rs/clap | main | 275db34e | 9269 | 47 | 38 | 10 | 0 | 0 | 38 | 10 |
+| fastlane/fastlane | master | 423191d7 | 17487 | 10 | 22 | 0 | 0 | 0 | 22 | 0 |
+| Homebrew/brew | main | a0c65db7 | 54759 | 221 | 98 | 133 | 0 | 1 | 97 | 6 |
+| django/django | main | 75c35645 | 35209 | 24 | 45 | 4 | 0 | 0 | 45 | 1 |
+| pytest-dev/pytest | main | a320d0b1 | 18092 | 34 | 26 | 12 | 0 | 0 | 26 | 1 |
+| vuejs/core | main | 13245929 | 7376 | 25 | 31 | 1 | 0 | 0 | 31 | 1 |
+| spring-projects/spring-boot | main | 4f153f06 | 64677 | 256 | 223 | 52 | 0 | 0 | 223 | 10 |
+| rails/rails | main | 40a55097 | 102603 | 231 | 170 | 72 | 0 | 1 | 169 | 4 |
+| **all** | | | 348935 | 959 | 747 | 335 | 0 | 3 | 744 | 36 |
+
+Over every commit whose subject says Revert, seen or not:
+
+| repository | subject reverts | touch source | state a reason | touch source and state a reason | of those touching source, state a reason |
+|---|---|---|---|---|---|
+| prometheus/prometheus | 48 | 34 | 10 | 8 | 23.5% |
+| cli/cli | 47 | 36 | 3 | 3 | 8.3% |
+| gin-gonic/gin | 4 | 3 | 0 | 0 | 0.0% |
+| tokio-rs/tokio | 12 | 8 | 4 | 3 | 37.5% |
+| clap-rs/clap | 47 | 44 | 13 | 13 | 29.5% |
+| fastlane/fastlane | 10 | 10 | 0 | 0 | 0.0% |
+| Homebrew/brew | 221 | 171 | 33 | 29 | 17.0% |
+| django/django | 24 | 13 | 12 | 6 | 46.2% |
+| pytest-dev/pytest | 34 | 21 | 21 | 15 | 71.4% |
+| vuejs/core | 25 | 23 | 7 | 7 | 30.4% |
+| spring-projects/spring-boot | 256 | 112 | 174 | 72 | 64.3% |
+| rails/rails | 231 | 179 | 127 | 100 | 55.9% |
+| **all** | 959 | 654 | 404 | 256 | 39.1% |
+
+<!-- coverage:end -->
+
+### 5.5 What a follow-up study would need
+
+### 5.5 What a follow-up study would need
+
+The accuracy question this paper does not answer is answerable. It needs a design of the following
+shape, and nothing in it is novel: the difficulty is that every part has to be fixed before the first
+case is read.
+
+**Population and sample.** Reverts that touch a source file and state a reason, drawn from a frame
+large enough to satisfy the per-repository cap, with the sample generated by the registered algorithm
+from a recorded seed. The frame for this paper is 654 such reverts across twelve projects, and the cap
+is what stops it: the twelve supply 959 subject-reverts in total, and a 20% per-repository cap binds
+long before 150 cases unless more projects are added.
+
+**Two stages, separated in time.** Stage one records the stated reason verbatim from the revert
+message and its linked discussion, by a person, with the diff in front of them. Stage two establishes
+the verified cause without seeing stage one: check out the reverted commit and its parent, run the
+project's suite at both, run the static checks, read the follow-up history, and assign a cause from a
+codebook fixed in advance. The packet for stage two must not contain the revert message, and the two
+record files must not be readable in the same session.
+
+**Reliability before interpretation.** Twenty percent of cases double-coded by a second person working
+from the same packets, Cohen's kappa per field with the threshold fixed in advance, disagreements
+adjudicated by a third reading and the adjudication log published. If kappa lands below the threshold,
+the codebook goes back for revision and the cases are recoded; a low kappa is a result about the
+codebook, not a footnote.
+
+**Power, stated before the data.** At 150 cases a share near 30% carries an interval of about plus or
+minus 7 points, which separates a share from 50% but not 30% from 37%. A claim that two causes differ
+by ten points needs roughly 350 cases. The minimum detectable effect belongs in the registration, not
+in the discussion.
+
+**Cost.** A 60-minute time box per case, 150 cases, one person: about 150 hours, which is the actual
+reason this study is not in this paper.
+
+Three things the retired design for this audit got wrong, kept here so the next one does not repeat
+them. It existed in three documents that stated three sample sizes, so there was no single
+registration. Its sample was drawn by an algorithm that did not match the one its documentation
+described, and the check could not catch that because it compared the sample against the file rather
+than re-running the algorithm. And five of its cases were fixtures the same coder had already
+labelled, so the labeller was not blind for those. One registration, a sample regenerated from the
+registered seed by the registered code, and a frame that excludes anything the labeller has already
+seen.
 
 ## 6. Threats to validity
 
