@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""The counting result: what 723 reverted changes in twelve projects actually say.
+
+Reads sampling/screened.jsonl (written by sampling/screen.py) and prints the tables the paper
+uses. Nothing here reads a label: every number is a property of a commit message or a diff, so
+the result stands whether or not anybody ever audits the reasons for accuracy.
+
+    python3 sampling/counting.py            # markdown tables on stdout
+    python3 sampling/counting.py --json     # the same numbers as JSON
+
+Wilson intervals are the 95% interval for a binomial proportion. They describe how much the
+share could move if a different set of reverts of the same size were drawn from the same
+projects; they say nothing about whether another set of projects would behave the same way,
+because the projects were chosen, not sampled.
+"""
+import argparse
+import json
+import math
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCREENED = os.path.join(ROOT, "sampling", "screened.jsonl")
+Z = 1.959963984540054
+
+
+def wilson(k, n, z=Z):
+    if n == 0:
+        return (float("nan"), float("nan"))
+    p = k / n
+    d = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / d
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return (max(0.0, centre - half), min(1.0, centre + half))
+
+
+def pct(x):
+    return "%.1f%%" % (100 * x)
+
+
+def cell(k, n):
+    lo, hi = wilson(k, n)
+    return "%s; %s-%s" % (pct(k / n) if n else "-", pct(lo) if n else "-", pct(hi) if n else "-")
+
+
+def load():
+    rows = [json.loads(line) for line in open(SCREENED, encoding="utf-8") if line.strip()]
+    for r in rows:
+        rule = r["screen_rule"]
+        r["touches_source"] = bool(r.get("src_paths")) and rule != "X6"
+        r["stated_reason"] = rule == "" and r["touches_source"]
+        r["silent"] = rule == "X5"
+        r["no_source"] = rule == "X4"
+        r["bot"] = rule == "X6"
+    return rows
+
+
+def group(rows, key):
+    out = {}
+    for r in rows:
+        out.setdefault(r[key], []).append(r)
+    return out
+
+
+def tally(group_rows):
+    n = len(group_rows)
+    return {
+        "reverted_changes": n,
+        "stated_reason": sum(1 for r in group_rows if r["stated_reason"]),
+        "no_reason": sum(1 for r in group_rows if r["silent"]),
+        "no_source_file": sum(1 for r in group_rows if r["no_source"]),
+        "bot": sum(1 for r in group_rows if r["bot"]),
+        "touches_source": sum(1 for r in group_rows if r["touches_source"]),
+        "flagged_revert_of_revert": sum(1 for r in group_rows if r.get("revert_itself_reverted")),
+    }
+
+
+def table(rows, key, label):
+    groups = sorted(group(rows, key).items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    lines = ["| %s | reverted changes | state a reason | no reason beyond the mechanical line | touch no source file | say why, of those touching source |" % label,
+             "|---|---|---|---|---|---|"]
+    for name, g in groups:
+        t = tally(g)
+        lines.append("| %s | %d | %d (%s) | %d (%s) | %d (%s) | %s |" % (
+            name, t["reverted_changes"],
+            t["stated_reason"], cell(t["stated_reason"], t["reverted_changes"]),
+            t["no_reason"], cell(t["no_reason"], t["reverted_changes"]),
+            t["no_source_file"], cell(t["no_source_file"], t["reverted_changes"]),
+            cell(t["stated_reason"], t["touches_source"])))
+    t = tally(rows)
+    lines.append("| **all** | %d | %d (%s) | %d (%s) | %d (%s) | %s |" % (
+        t["reverted_changes"],
+        t["stated_reason"], cell(t["stated_reason"], t["reverted_changes"]),
+        t["no_reason"], cell(t["no_reason"], t["reverted_changes"]),
+        t["no_source_file"], cell(t["no_source_file"], t["reverted_changes"]),
+        cell(t["stated_reason"], t["touches_source"])))
+    return "\n".join(lines)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--paper", action="store_true",
+                    help="rewrite the tables in paper/paper.md between the counting markers")
+    args = ap.parse_args()
+    rows = load()
+    t = tally(rows)
+    langs = sorted({r["language"] for r in rows})
+    payload = {
+        "overall": t,
+        "by_repository": {k: tally(v) for k, v in sorted(group(rows, "repo").items())},
+        "by_language": {k: tally(v) for k, v in sorted(group(rows, "language").items())},
+        "languages": langs,
+        "source_touching": t["touches_source"],
+    }
+    if args.json:
+        print(json.dumps(payload, indent=1, sort_keys=True))
+        return
+    if args.paper:
+        paper = os.path.join(ROOT, "paper", "paper.md")
+        text = open(paper, encoding="utf-8").read()
+        start, end = "<!-- counting:tables -->", "<!-- counting:end -->"
+        i, j = text.index(start) + len(start), text.index(end)
+        tables = table(rows, "repo", "repository") + "\n\n" + table(rows, "language", "language")
+        text = text[:i] + "\n\n" + tables + "\n\n" + text[j:]
+        open(paper, "w", encoding="utf-8").write(text)
+        print("rewrote the tables in %s" % paper)
+        return
+    print("## The counting result\n")
+    print("%d reverted changes across %d repositories and %d languages.\n"
+          % (t["reverted_changes"], len(group(rows, "repo")), len(langs)))
+    print("- %d state a reason **and** touch a source file: %s of all reverted changes."
+          % (t["stated_reason"], cell(t["stated_reason"], t["reverted_changes"])))
+    print("- %d give no reason beyond the mechanical line: %s."
+          % (t["no_reason"], cell(t["no_reason"], t["reverted_changes"])))
+    print("- %d touch no source file at all: %s."
+          % (t["no_source_file"], cell(t["no_source_file"], t["reverted_changes"])))
+    print("- %d are a bot's: %s." % (t["bot"], cell(t["bot"], t["reverted_changes"])))
+    print("- Of the %d that touch source, %d state a reason: %s.\n"
+          % (t["touches_source"], t["stated_reason"],
+             cell(t["stated_reason"], t["touches_source"])))
+    print("Wilson 95% intervals. A cell reads `count (share; low-high)`. The interval is over "
+          "reverted changes, so it covers sampling variation inside these projects and not the "
+          "choice of projects.\n")
+    print(table(rows, "repo", "repository") + "\n")
+    print(table(rows, "language", "language") + "\n")
+    reasons = [r["revert_reason"].strip() for r in rows if r["stated_reason"]]
+    lengths = sorted(len(x) for x in reasons)
+    short = sum(1 for x in reasons if len(x) < 60)
+    pointer = re.compile(r"^\W*(see|refs?|fixes|close[sd]?|part of|follow-?up|gh-|#\d|https?://)", re.I)
+    pointed = sum(1 for x in reasons if pointer.match(x) and len(x) < 160)
+    print("\n### What a stated reason looks like\n")
+    print("Of the %d, %d are under 60 characters (median %d, first quartile %d, third quartile %d), "
+          "and %d state the reason only by pointing at one: `See gh-48929`, `Close #14669`, a URL. "
+          "The other %d carry prose. The pointer/prose split is a mechanical reading of the text, "
+          "not a judgement about whether the prose is correct."
+          % (len(reasons), short, lengths[len(lengths) // 2],
+             lengths[len(lengths) // 4], lengths[3 * len(lengths) // 4],
+             pointed, len(reasons) - pointed))
+    flagged = t["flagged_revert_of_revert"]
+    print("%d of the %d are themselves reverted later; they are flagged, not excluded (SOP-1 X3)."
+          % (flagged, t["reverted_changes"]))
+
+
+if __name__ == "__main__":
+    main()

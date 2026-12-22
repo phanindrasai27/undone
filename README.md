@@ -18,6 +18,16 @@ Every fixture is a commit that passed review, passed CI, landed on the default b
 
 **Status: 0.3.0.** 68 reverted changes and 54 controls from 11 repositories. The scorers, the verifier and an MCP server run, and [docs/guide.md](docs/guide.md) walks through how to use them to find out whether a review catches anything.
 
+## The counting result
+
+The most citable thing in this repository needs no labels:
+
+    make counting
+
+723 reverted changes in twelve repositories, each sorted by three mechanical questions. 181 (25.0%, Wilson 95% CI 22.0-28.3) touch a source file and state a reason. 230 (31.8%, 28.5-35.3) touch a source file and say nothing beyond the mechanical line git writes. 312 (43.2%, 39.6-46.8) touch no source file at all. Among the 411 that touch source, 44.0% state a reason.
+
+That is the filter rate a revert-derived defect dataset applies and does not report: a dataset built from source-touching reverts that state a reason keeps a quarter of the changes its authors started from. The command prints the same tables broken down by repository and by language, with a Wilson interval on every cell, and rewrites the copies in `paper/paper.md`. It cannot say whether a stated reason is accurate; nothing here reads a label.
+
 ## What it is for
 
 A fixture answers one question: **would your grader have stopped this change at merge time?**
