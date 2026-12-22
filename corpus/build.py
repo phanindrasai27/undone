@@ -26,6 +26,12 @@ SRC = re.compile(r"\.(py|ts|tsx|js|mjs|go|rs|java|rb|c|h|cpp|cs|swift|kt)$", re.
 TEST = re.compile(r"(^|/)(tests?|__tests__|spec)(/|$)|(^|/)test_[^/]*\.py$|\.(test|spec)\.", re.I)
 TRAILER = re.compile(r"^(Signed-off-by|Co-authored-by|Change-Id|Reviewed-by|"
                      r"Fixes|Closes|Refs|Bug|https?://)", re.I)
+# git revert writes "This reverts commit <sha>." and wraps it when the subject is long:
+#     This reverts commit <sha>, reversing
+#     changes made to <sha>.
+# The second line is part of the mechanical message, not a reason, and it was being kept as one.
+MECHANICAL = re.compile(r"^(changes made to [0-9a-f]{7,40}\.?|"
+                        r"\(cherry picked from commit [0-9a-f]{7,40}\))$", re.I)
 
 
 def git(repo, args, check=False):
@@ -56,7 +62,8 @@ def revert_reason(body):
     """Verbatim lines from the revert body that are not trailers or links."""
     lines = [l.rstrip() for l in body.strip().splitlines()[1:]]
     keep = [l for l in lines
-            if l.strip() and not REVERT.search(l) and not TRAILER.match(l.strip())]
+            if l.strip() and not REVERT.search(l) and not TRAILER.match(l.strip())
+            and not MECHANICAL.match(l.strip())]
     return "\n".join(keep).strip()
 
 
@@ -69,7 +76,18 @@ def commit_meta(repo, sha):
 
 
 def changed_paths(repo, sha):
-    rc, out = git(repo, ["show", "--format=", "--name-only", sha])
+    """Paths the commit changed.
+
+    `git show` prints no diff for a merge commit, so a merge would look like a commit that touched
+    nothing. A merge is diffed against its first parent instead, which is what the merge brought to
+    the branch it landed on.
+    """
+    rc, out = git(repo, ["rev-list", "--parents", "-n", "1", sha])
+    parents = out.split()[1:] if rc == 0 else []
+    if len(parents) > 1:
+        rc, out = git(repo, ["diff", "--name-only", parents[0], sha])
+    else:
+        rc, out = git(repo, ["show", "--format=", "--name-only", sha])
     return [p for p in out.split() if p] if rc == 0 else []
 
 
@@ -122,6 +140,10 @@ def main():
     ap.add_argument("--since", help="only reverts on or after this date (YYYY-MM-DD)")
     ap.add_argument("--out", help="write JSONL here instead of stdout")
     ap.add_argument("--limit", type=int, default=0, help="stop after N candidates per repo")
+    ap.add_argument("--refresh", metavar="FILE",
+                    help="recompute bad_paths, src_paths and revert_reason for the rows already in "
+                         "FILE, against the clones, and rewrite it in place")
+    ap.add_argument("--repos", default=REPOS, help="directory holding the clones")
     args = ap.parse_args()
 
     names = list(args.repo)
@@ -141,8 +163,29 @@ def main():
             pinned[r["repo"]] = r.get("head_sha")
         names += [r["repo"] for r in manifest["repos"]]
 
-    if not names:
-        ap.error("give --repo, --from-file or --from-manifest")
+    if not names and not args.refresh:
+        ap.error("give --repo, --from-file, --from-manifest or --refresh")
+
+    if args.refresh:
+        rows = [json.loads(line) for line in open(args.refresh, encoding="utf-8") if line.strip()]
+        changed = 0
+        for r in rows:
+            path = os.path.join(args.repos, r["repo"].replace("/", "_", 1))
+            if not os.path.isdir(os.path.join(path, ".git")):
+                raise SystemExit("no clone for %s at %s" % (r["repo"], path))
+            paths = changed_paths(path, r["bad_sha"])
+            rc, body = git(path, ["show", "-s", "--format=%B", r["revert_sha"]])
+            reason = revert_reason(body)
+            src = [p for p in paths if SRC.search(p) and not TEST.search(p)]
+            if paths != r["bad_paths"] or reason != r["revert_reason"] or src != r["src_paths"]:
+                changed += 1
+            r["bad_paths"], r["src_paths"], r["revert_reason"] = paths, src, reason
+        with open(args.refresh, "w", encoding="utf-8") as fh:
+            for r in rows:
+                fh.write(json.dumps(r, sort_keys=False) + "\n")
+        print("# refreshed %d rows, %d changed, in %s" % (len(rows), changed, args.refresh),
+              file=sys.stderr)
+        return
 
     rows = []
     for name in dict.fromkeys(names):

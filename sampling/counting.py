@@ -154,6 +154,20 @@ def main():
     short = sum(1 for x in reasons if len(x) < 60)
     pointer = re.compile(r"^\W*(see|refs?|fixes|close[sd]?|part of|follow-?up|gh-|#\d|https?://)", re.I)
     pointed = sum(1 for x in reasons if pointer.match(x) and len(x) < 160)
+    print("\n### Pooled against per-repository\n")
+    groups = [g for _, g in sorted(group(rows, "repo").items())]
+    per_all = [tally(g) for g in groups]
+    per_src = [(t["stated_reason"] / t["touches_source"]) for t in per_all if t["touches_source"]]
+    per_each = [(t["stated_reason"] / t["reverted_changes"]) for t in per_all]
+    print("The pooled share weights a repository by how many reverts it has, so spring-boot and "
+          "rails decide most of it. Taking each repository as one observation instead: the "
+          "unweighted mean is %s of all reverted changes and %s of those touching source, against "
+          "%s and %s pooled. The per-repository figures above range from %s to %s, which is the "
+          "honest spread behind one pooled number."
+          % (pct(sum(per_each) / len(per_each)), pct(sum(per_src) / len(per_src)),
+             pct(t["stated_reason"] / t["reverted_changes"]),
+             pct(t["stated_reason"] / t["touches_source"]),
+             pct(min(per_src)), pct(max(per_src))))
     print("\n### What a stated reason looks like\n")
     print("Of the %d, %d are under 60 characters (median %d, first quartile %d, third quartile %d), "
           "and %d state the reason only by pointing at one: `See gh-48929`, `Close #14669`, a URL. "

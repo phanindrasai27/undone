@@ -58,15 +58,9 @@ def screen_missed(repo_path, shas):
     if not shas:
         return {"screened": 0, "touching_source": 0, "stating_reason": 0, "both": 0}
     b = harness()
-    rc, out = git(repo_path, ["log", "--no-walk", "--name-only", "--format=%x01%H"]
-                  + sorted(shas))
-    paths, current = {}, None
-    for line in out.splitlines():
-        if line.startswith("\x01"):
-            current = line[1:].strip()
-            paths[current] = []
-        elif line.strip() and current:
-            paths[current].append(line.strip())
+    # build.py's own path rule, so a merge commit is diffed against its first parent here too:
+    # `git log --name-only` prints nothing for a merge and would count it as touching no file.
+    paths = {sha: b.changed_paths(repo_path, sha) for sha in shas}
     rc, bodies = git(repo_path, ["log", "--no-walk", "--format=%x01%H%x00%B", "--no-patch"]
                      + sorted(shas))
     reason = {}
@@ -157,6 +151,11 @@ def scan(repo_path, name, since=None):
     # over a population that does not depend on the harness's reach
     whole = screen_missed(repo_path, sorted(universe))
     extra.update({"universe_" + k: v for k, v in whole.items()})
+    # The population the counting result can honestly claim is the union: every commit whose
+    # subject says Revert, plus every commit that carries the line under another subject.
+    union = sorted(universe | seen)
+    both = screen_missed(repo_path, union)
+    extra.update({"union_" + k: v for k, v in both.items()})
     return {
         **extra,
         "repo": name, "branch": branch, "head": head, "commits": commits, "since": since,
@@ -177,10 +176,20 @@ def main():
     ap.add_argument("--only", help="comma-separated owner/name to scan, instead of all twelve")
     ap.add_argument("--out", help="merge these rows into this JSON file")
     ap.add_argument("--since", help="only reverts on or after this date, as build.py takes it")
+    ap.add_argument("--manifest", default=os.path.join(ROOT, "sampling", "clones-counting.json"),
+                    help="the pinned clones this measurement was made on")
+    ap.add_argument("--allow-other-heads", action="store_true",
+                    help="scan even if a clone is not at the pinned HEAD")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--paper", action="store_true",
                     help="rewrite the coverage tables in paper/paper.md between the markers")
     args = ap.parse_args()
+    pinned = {}
+    try:
+        manifest = json.load(open(args.manifest, encoding="utf-8"))
+        pinned = {r["repo"]: r["head_sha"] for r in manifest["repos"]}
+    except (OSError, ValueError, KeyError):
+        print("# no usable manifest at %s: HEADs are not pinned" % args.manifest, file=sys.stderr)
     rows = []
     names = args.only.split(",") if args.only else REPOS
     for name in names:
@@ -188,6 +197,12 @@ def main():
         if not os.path.isdir(os.path.join(path, ".git")):
             print("# missing clone: %s" % path, file=sys.stderr)
             continue
+        rc, head = git(path, ["rev-parse", "HEAD"])
+        head = head.strip()
+        if pinned.get(name) and head != pinned[name] and not args.allow_other_heads:
+            raise SystemExit("%s is at %s but the manifest pins %s: check out the pinned commit, or "
+                             "pass --allow-other-heads to measure a different clone"
+                             % (name, head[:12], pinned[name][:12]))
         row = scan(path, name, args.since)
         rows.append(row)
         print("# %s at %s: %d candidates" % (name, row["head"][:12], row["candidates"]),
@@ -244,19 +259,33 @@ def _print_tables(rows):
     print("| **all** | | | %d | %d | %d | %d | %d | %d | %d | %d |" % (
         total["commits"], total["universe"], total["seen"], total["subject_revert_without_line"],
         total["unparsed"], total["unresolved"], total["candidates"], total["revert_of_revert"]))
-    print("\nOver every commit whose subject says Revert, seen or not:\n")
-    print("| repository | subject reverts | touch source | state a reason | touch source and state a reason | of those touching source, state a reason |")
+    print("\nThe union population, with coverage as rows:\n")
+    print("| | commits | touch source | state a reason | touch source and state a reason | share of all | share of those touching source |")
+    print("|---|---|---|---|---|---|---|")
+    U = sum(r["union_screened"] for r in rows)
+    T = sum(r["union_touching_source"] for r in rows)
+    B = sum(r["union_both"] for r in rows)
+    print("| **union** | %d | %d | %d | %d | %.1f%% | %.1f%% |" % (
+        U, T, sum(r["union_stating_reason"] for r in rows), B,
+        100.0 * B / U, 100.0 * B / T))
+    print("| the harness sees (carries the line) | %d | | | | %.1f%% of the union | |" % (
+        sum(r["seen"] for r in rows), 100.0 * sum(r["seen"] for r in rows) / U))
+    print("| it does not see (no line) | %d | | | | %.1f%% of the union | |" % (
+        sum(r["missed"] for r in rows), 100.0 * sum(r["missed"] for r in rows) / U))
+    print("| of those it sees: subject does not start with Revert | %d | | | | | |" % (
+        sum(r["seen_without_revert_subject"] for r in rows)))
+    print("| of those it sees: target not in the clone | %d | | | | | |" % (
+        sum(r["unresolved"] for r in rows)))
+    print("| of those it keeps: themselves reverted later | %d | | | | | |" % (
+        sum(r["revert_of_revert"] for r in rows)))
+    print("\nPer repository, over the union:\n")
+    print("| repository | union | touch source | state a reason | both | share of those touching source |")
     print("|---|---|---|---|---|---|")
     for r in rows:
-        t = r["universe_touching_source"]
+        t = r["union_touching_source"]
         print("| %s | %d | %d | %d | %d | %s |" % (
-            r["repo"], r["universe_screened"], t, r["universe_stating_reason"],
-            r["universe_both"], ("%.1f%%" % (100.0 * r["universe_both"] / t)) if t else "-"))
-    T = sum(r["universe_touching_source"] for r in rows)
-    B = sum(r["universe_both"] for r in rows)
-    print("| **all** | %d | %d | %d | %d | %.1f%% |" % (
-        sum(r["universe_screened"] for r in rows), T,
-        sum(r["universe_stating_reason"] for r in rows), B, 100.0 * B / T))
+            r["repo"], r["union_screened"], t, r["union_stating_reason"], r["union_both"],
+            ("%.1f%%" % (100.0 * r["union_both"] / t)) if t else "-"))
 
 
 if __name__ == "__main__":

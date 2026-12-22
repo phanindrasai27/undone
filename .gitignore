@@ -6,3 +6,4 @@ dist/
 build/
 *.egg-info/
 .undone-acceptance/
+.counting-clones/
