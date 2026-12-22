@@ -106,10 +106,16 @@ def parse(text):
     return (m.group(1).upper() == "FLAG") if m else None
 
 
-def run(rest, dry, budget):
+def run(rest, dry, budget, ids=None):
     rows = fixtures()
     have = done_ids()
-    if rest:
+    if ids:
+        wanted = set(ids)
+        unknown = sorted(wanted - {r["id"] for r in rows})
+        if unknown:
+            sys.exit("no such fixture: " + ", ".join(unknown))
+        todo = [r for r in sorted(rows, key=lambda r: r["id"]) if r["id"] in wanted]
+    elif rest:
         todo = [r for r in sorted(rows, key=lambda r: r["id"]) if r["id"] not in have]
     else:
         todo = [r for r in random.Random(SEED).sample(sorted(rows, key=lambda r: r["id"]), SAMPLE)
@@ -174,9 +180,25 @@ def run(rest, dry, budget):
             calls += 1
             continue
         msg = resp["choices"][0]["message"]
-        content = msg.get("content") or ""
-        out.write(json.dumps({"id": r["id"], "class": r["class"], "flagged": parse(content),
+        content = (msg.get("content") or "").strip()
+        if not content:
+            # An empty answer is a missing input, not a verdict: scoring it would count the
+            # model's silence as a PASS, which is the same defect as sending an empty diff.
+            out.write(json.dumps({"id": r["id"], "error": "empty answer from the model"}) + "\n")
+            out.flush()
+            calls += 1
+            continue
+        flagged = parse(content)
+        if flagged is None:
+            # No FLAG and no PASS is not a verdict either. Recorded as an error so the count of
+            # reviewed fixtures and the count of scored ones cannot drift apart.
+            out.write(json.dumps({"id": r["id"], "error": "answer said neither FLAG nor PASS"}) + "\n")
+            out.flush()
+            calls += 1
+            continue
+        out.write(json.dumps({"id": r["id"], "class": r["class"], "flagged": flagged,
                               "answer": content[:200], "reasoning": (msg.get("reasoning") or "")[:200],
+                              "diff_chars": len(d), "truncated": len(d) > DIFF_CAP,
                               "tokens": resp.get("usage", {}).get("total_tokens", 0)}) + "\n")
         out.flush()
         calls += 1
@@ -195,7 +217,8 @@ def score():
     payload = mcp_server.tool_score_submission(corpus, {"verdicts": verdicts})
     print(json.dumps({k: payload[k] for k in ("scored", "coverage", "catches", "false_alarms",
                                               "precision", "tier_A_catches")}, indent=1))
-    json.dump(payload, open("/workspace/blind/score_all.json", "w"), indent=1)
+    json.dump(payload, open(os.path.join(os.path.dirname(os.path.abspath(STATE)),
+                                        "score_all.json"), "w"), indent=1)
     return 0
 
 
@@ -207,4 +230,9 @@ if __name__ == "__main__":
     for a in args:
         if a.startswith("--budget="):
             budget = int(a.split("=", 1)[1])
-    sys.exit(run("--rest" in args, "--dry-run" in args, budget))
+    ids = []
+    if "--ids" in args:
+        i = args.index("--ids")
+        ids = [a for a in args[i + 1:] if not a.startswith("--")]
+        budget = max(budget, len(ids))
+    sys.exit(run("--rest" in args, "--dry-run" in args, budget, ids))
