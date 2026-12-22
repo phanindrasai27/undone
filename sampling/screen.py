@@ -12,12 +12,14 @@ Rules, in order, first one that excludes a case is recorded as `screen_rule`:
 
 `screen_rule` is empty for a case that survives screening.
 """
+import argparse
 import csv
 import datetime
 import json
 import os
 import re
 import subprocess
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPOS = os.path.join(ROOT, "repos")
@@ -57,14 +59,29 @@ def prefetch(repo):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repos", default=REPOS, help="directory holding the clones")
+    ap.add_argument("--candidates", default=CANDIDATES)
+    ap.add_argument("--out", default=OUT)
+    args = ap.parse_args()
     lang = languages()
-    rows = [json.loads(line) for line in open(CANDIDATES, encoding="utf-8") if line.strip()]
+    rows = [json.loads(line) for line in open(args.candidates, encoding="utf-8") if line.strip()]
+    # A missing clone used to be survivable: prefetch returned nothing, every revert-of-revert flag
+    # came out empty, and screened.jsonl was rewritten with a silent lie in it. Refuse instead.
+    missing = sorted({r["repo"] for r in rows
+                      if not os.path.isdir(os.path.join(args.repos, r["repo"].replace("/", "_", 1),
+                                                        ".git"))})
+    if missing:
+        raise SystemExit("no clone for %d of %d repositories under %s: %s\n"
+                         "refusing to write %s with empty revert-of-revert flags"
+                         % (len(missing), len({r["repo"] for r in rows}), args.repos,
+                            ", ".join(missing), args.out))
     by_repo = {}
     for r in rows:
         by_repo.setdefault(r["repo"], []).append(r)
     out, counts = [], {}
     for repo_name, group in by_repo.items():
-        repo = os.path.join(REPOS, repo_name.replace("/", "_", 1))
+        repo = os.path.join(args.repos, repo_name.replace("/", "_", 1))
         authors, reverted = prefetch(repo)
         for r in group:
             rule, note = "", ""
@@ -94,11 +111,15 @@ def main():
                 "revert_itself_reverted": later, "screen_date": TODAY,
             })
             counts[rule or "eligible"] = counts.get(rule or "eligible", 0) + 1
-    with open(OUT, "w", encoding="utf-8") as fh:
+    if rows and not any(r["revert_itself_reverted"] for r in out):
+        raise SystemExit("no revert-of-revert flags found in %d rows: the clones under %s do not "
+                         "cover the candidates, refusing to write %s"
+                         % (len(out), args.repos, args.out))
+    with open(args.out, "w", encoding="utf-8") as fh:
         for row in out:
             fh.write(json.dumps(row, sort_keys=True) + "\n")
     print(json.dumps(counts, indent=1, sort_keys=True))
-    print("wrote %d rows to %s" % (len(out), OUT))
+    print("wrote %d rows to %s" % (len(out), args.out))
 
 
 if __name__ == "__main__":

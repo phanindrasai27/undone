@@ -24,11 +24,11 @@ The most citable thing in this repository needs no labels:
 
     make counting
 
-723 reverted changes in twelve repositories, each sorted by three mechanical questions. 181 (25.0%, Wilson 95% CI 22.0-28.3) touch a source file and state a reason. 230 (31.8%, 28.5-35.3) touch a source file and say nothing beyond the mechanical line git writes. 312 (43.2%, 39.6-46.8) touch no source file at all. Among the 411 that touch source, 44.0% state a reason.
+723 reverted changes in twelve repositories, each sorted by three mechanical questions. 207 (28.6%, Wilson 95% CI 25.5-32.0) touch a source file and state a reason. 275 (38.0%, 34.6-41.6) touch a source file and say nothing beyond the mechanical line git writes. 241 (33.3%, 30.0-36.8) touch no source file at all. Among the 482 that touch source, 42.9% state a reason.
 
-`make coverage` measures what the harness misses: one in three commits whose subject says `Revert` carries no `This reverts commit` line and is invisible to it. Over all 959 subject-reverts the shares are 26.7% of all and 39.1% of those touching source, against 25.0% and 44.0% over the harness's own set.
+`make coverage` measures what the harness misses: three in ten commits in the population carry no `This reverts commit` line and are invisible to it. Over the whole population of 1,082 reverted changes the shares are 25.7% of all and 36.9% of those touching source, against 28.6% and 42.9% over the harness's own set.
 
-That is the filter rate a revert-derived defect dataset applies and does not report: a dataset built from source-touching reverts that state a reason keeps a quarter of the changes its authors started from. The command prints the same tables broken down by repository and by language, with a Wilson interval on every cell, and rewrites the copies in `paper/paper.md`. It cannot say whether a stated reason is accurate; nothing here reads a label.
+That is the filter rate a revert-derived defect dataset applies and does not report: a dataset built from source-touching reverts that state a reason keeps a bit over a quarter of the changes its authors started from. The command prints the same tables broken down by repository and by language, with a Wilson interval on every cell, and rewrites the copies in `paper/paper.md`. It cannot say whether a stated reason is accurate; nothing here reads a label.
 
 ## What it is for
 

@@ -1,0 +1,79 @@
+{
+ "scanned": "2026-12-22",
+ "window_since": "2020-01-01",
+ "how": "git clone --filter=blob:none of each repository, read at its default branch. These are the clones the counting result and the coverage table were derived from; checkout each head_sha to reproduce them.",
+ "repos": [
+  {
+   "repo": "prometheus/prometheus",
+   "branch": "main",
+   "head_sha": "1eaafd77dd4d30929f079f7313cd52d01a7a805a",
+   "commits": 19631
+  },
+  {
+   "repo": "cli/cli",
+   "branch": "trunk",
+   "head_sha": "6fa5b58fbc9b54cb7fd57e63ad6315864467598b",
+   "commits": 12844
+  },
+  {
+   "repo": "gin-gonic/gin",
+   "branch": "master",
+   "head_sha": "fb80bbdcf8d22f4e2fdc49adaae49ea2b58509f7",
+   "commits": 2030
+  },
+  {
+   "repo": "tokio-rs/tokio",
+   "branch": "master",
+   "head_sha": "5fb19a83dcd29e63fbd1c185c3a478607b67bd67",
+   "commits": 4958
+  },
+  {
+   "repo": "clap-rs/clap",
+   "branch": "main",
+   "head_sha": "275db34ea9ac56b0f07bba784ab77a535bb492cc",
+   "commits": 9269
+  },
+  {
+   "repo": "fastlane/fastlane",
+   "branch": "master",
+   "head_sha": "423191d7a0ebf05ca56d9d5236a1813ce8c788cf",
+   "commits": 17487
+  },
+  {
+   "repo": "Homebrew/brew",
+   "branch": "main",
+   "head_sha": "a0c65db78a9a8fdb84afa16e505c76196969d644",
+   "commits": 54759
+  },
+  {
+   "repo": "django/django",
+   "branch": "main",
+   "head_sha": "75c356457b9c742933124e6dc2eb7422135c5c30",
+   "commits": 35209
+  },
+  {
+   "repo": "pytest-dev/pytest",
+   "branch": "main",
+   "head_sha": "a320d0b195683c90a69a17f7b18e332825a77e51",
+   "commits": 18092
+  },
+  {
+   "repo": "vuejs/core",
+   "branch": "main",
+   "head_sha": "132459294e814399d3e9e9f8f0fb8cc5bd30a4e2",
+   "commits": 7376
+  },
+  {
+   "repo": "spring-projects/spring-boot",
+   "branch": "main",
+   "head_sha": "4f153f065644f55e201867b43911c63b482cc8ea",
+   "commits": 64677
+  },
+  {
+   "repo": "rails/rails",
+   "branch": "main",
+   "head_sha": "40a55097585fdf594989cda82651e22eae882e51",
+   "commits": 102603
+  }
+ ]
+}
