@@ -54,9 +54,9 @@ Applied blind to anything the labels will say, and reported case by case in the 
 
 ## The overlap, and what it measures
 
-12 of the 60 (20%) are drawn with `random.Random(20261223)` and appear a second time, each
-placed at least fifteen positions after its first appearance so the repeat is not obviously the
-same case. This study has **one labeller**, so the statistic is **intra-rater stability**, not
+12 of the 60 (20%) are drawn with `random.Random(20261223)` from the cases that sit early
+enough in the queue to be repeated at least fifteen screens later, and each appears a second
+time exactly fifteen positions after its first, so the repeat is not obviously the same case. This study has **one labeller**, so the statistic is **intra-rater stability**, not
 inter-rater agreement: the same person answering the same case twice, separated by other work.
 It measures whether the scheme is stable, not whether it is right. The paper says so where it
 reports the number, and the absence of a second labeller is listed as a limitation.
@@ -105,4 +105,8 @@ at any screen and the next one resumes there.
 
 ## Deviations
 
-None yet.
+- **2026-12-22, before any label existed.** The overlap draw is restricted to cases in the first
+  45 of the queue, because a repeat has to sit at least fifteen screens after its first
+  appearance and a case near the end has no room. The first version of the draw placed three
+  repeats four to eleven screens later instead; no labels existed, so the rule was fixed rather
+  than the placement excused.

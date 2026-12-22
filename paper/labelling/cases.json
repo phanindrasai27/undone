@@ -712,19 +712,11 @@
    "repeat": false
   },
   {
-   "case": "rev-rails_rails-e14e78bf",
-   "repeat": false
-  },
-  {
    "case": "rev-django_django-280ca147",
    "repeat": true
   },
   {
-   "case": "rev-Homebrew_brew-c42b6e2c",
-   "repeat": false
-  },
-  {
-   "case": "rev-pytest-dev_pytest-049eec84",
+   "case": "rev-rails_rails-e14e78bf",
    "repeat": false
   },
   {
@@ -732,7 +724,7 @@
    "repeat": true
   },
   {
-   "case": "rev-pytest-dev_pytest-6a47389c",
+   "case": "rev-Homebrew_brew-c42b6e2c",
    "repeat": false
   },
   {
@@ -740,8 +732,20 @@
    "repeat": true
   },
   {
+   "case": "rev-pytest-dev_pytest-049eec84",
+   "repeat": false
+  },
+  {
+   "case": "rev-pytest-dev_pytest-6a47389c",
+   "repeat": false
+  },
+  {
    "case": "rev-spring-projects_spring-boot-dd74810c",
    "repeat": false
+  },
+  {
+   "case": "rev-pytest-dev_pytest-7b6e477e",
+   "repeat": true
   },
   {
    "case": "rev-django_django-43933a1d",
@@ -750,10 +754,6 @@
   {
    "case": "rev-rails_rails-6f4e9ff1",
    "repeat": false
-  },
-  {
-   "case": "rev-pytest-dev_pytest-7b6e477e",
-   "repeat": true
   },
   {
    "case": "rev-prometheus_prometheus-5449af70",
@@ -774,6 +774,10 @@
   {
    "case": "rev-vuejs_core-eb1b9116",
    "repeat": false
+  },
+  {
+   "case": "rev-django_django-fb32a564",
+   "repeat": true
   },
   {
    "case": "rev-spring-projects_spring-boot-ae16856b",
@@ -840,16 +844,20 @@
    "repeat": false
   },
   {
-   "case": "rev-pytest-dev_pytest-00d9640a",
-   "repeat": false
-  },
-  {
    "case": "rev-fastlane_fastlane-97aa800a",
    "repeat": true
   },
   {
+   "case": "rev-pytest-dev_pytest-00d9640a",
+   "repeat": false
+  },
+  {
    "case": "rev-pytest-dev_pytest-90412827",
    "repeat": false
+  },
+  {
+   "case": "rev-spring-projects_spring-boot-971bdd36",
+   "repeat": true
   },
   {
    "case": "rev-vuejs_core-11ec51aa",
@@ -860,12 +868,12 @@
    "repeat": false
   },
   {
-   "case": "rev-spring-projects_spring-boot-971bdd36",
-   "repeat": true
-  },
-  {
    "case": "rev-clap-rs_clap-ecb28249",
    "repeat": false
+  },
+  {
+   "case": "rev-vuejs_core-219d83bd",
+   "repeat": true
   },
   {
    "case": "rev-Homebrew_brew-57b2660c",
@@ -876,12 +884,24 @@
    "repeat": false
   },
   {
+   "case": "rev-spring-projects_spring-boot-05db4695",
+   "repeat": true
+  },
+  {
    "case": "rev-Homebrew_brew-de6fe2ed",
    "repeat": false
   },
   {
    "case": "rev-django_django-903aaa35",
    "repeat": false
+  },
+  {
+   "case": "rev-rails_rails-b830aaca",
+   "repeat": true
+  },
+  {
+   "case": "rev-rails_rails-f9d8dc9f",
+   "repeat": true
   },
   {
    "case": "rev-django_django-173034b0",
@@ -892,7 +912,7 @@
    "repeat": false
   },
   {
-   "case": "rev-rails_rails-b830aaca",
+   "case": "rev-rails_rails-640e3981",
    "repeat": true
   },
   {
@@ -902,41 +922,21 @@
   {
    "case": "rev-prometheus_prometheus-2fbbfc3d",
    "repeat": false
-  },
-  {
-   "case": "rev-clap-rs_clap-7a59dc3d",
-   "repeat": true
-  },
-  {
-   "case": "rev-clap-rs_clap-ecb28249",
-   "repeat": true
-  },
-  {
-   "case": "rev-prometheus_prometheus-2fbbfc3d",
-   "repeat": true
-  },
-  {
-   "case": "rev-prometheus_prometheus-7083ae82",
-   "repeat": true
-  },
-  {
-   "case": "rev-spring-projects_spring-boot-85f3f385",
-   "repeat": true
   }
  ],
  "repeats": [
-  "rev-clap-rs_clap-7a59dc3d",
-  "rev-clap-rs_clap-ecb28249",
   "rev-django_django-280ca147",
+  "rev-django_django-fb32a564",
   "rev-fastlane_fastlane-97aa800a",
-  "rev-prometheus_prometheus-2fbbfc3d",
-  "rev-prometheus_prometheus-7083ae82",
   "rev-pytest-dev_pytest-7b6e477e",
+  "rev-rails_rails-640e3981",
   "rev-rails_rails-964d789d",
   "rev-rails_rails-b830aaca",
-  "rev-spring-projects_spring-boot-85f3f385",
+  "rev-rails_rails-f9d8dc9f",
+  "rev-spring-projects_spring-boot-05db4695",
   "rev-spring-projects_spring-boot-971bdd36",
-  "rev-spring-projects_spring-boot-9d6a0cfd"
+  "rev-spring-projects_spring-boot-9d6a0cfd",
+  "rev-vuejs_core-219d83bd"
  ],
  "replacements": [
   "rev-pytest-dev_pytest-7e93d83d",

@@ -26,6 +26,7 @@ SAMPLE = 60
 SEED_SAMPLE = 20261222
 SEED_OVERLAP = 20261223
 OVERLAP = 12
+MIN_GAP = 15
 
 
 def frame():
@@ -54,23 +55,20 @@ def draw(cases):
     order = list(cases)
     random.Random(SEED_SAMPLE).shuffle(order)          # sample() and shuffle() share the stream
     sample, replacements = order[:SAMPLE], order[SAMPLE:]
-    repeats = sorted(random.Random(SEED_OVERLAP).sample([c["case"] for c in sample], OVERLAP))
+    # A repeat has to sit at least fifteen screens after its first appearance, so only cases
+    # early enough in the queue can be repeated at all. That is decided before the draw, not
+    # after seeing which cases would be convenient.
+    eligible = [c["case"] for c in sample[:len(sample) - MIN_GAP]]
+    repeats = sorted(random.Random(SEED_OVERLAP).sample(eligible, OVERLAP))
     return sample, replacements, repeats
 
 
 def queue(sample, repeats):
-    """The order a labeller meets the cases: the draw order, repeats at least 15 later."""
-    ids = [c["case"] for c in sample]
-    out = []
-    pending = list(repeats)
-    for i, case in enumerate(ids):
-        out.append({"case": case, "repeat": False})
-        due = [r for r in pending if ids.index(r) + 15 <= i]
-        for r in due[:1]:
-            out.append({"case": r, "repeat": True})
-            pending.remove(r)
-    for r in pending:                                   # anything that could not be placed later
-        out.append({"case": r, "repeat": True})
+    """The order a labeller meets the cases: the draw order, each repeat MIN_GAP screens later."""
+    out = [{"case": c["case"], "repeat": False} for c in sample]
+    for case in repeats:
+        first = next(i for i, row in enumerate(out) if row["case"] == case and not row["repeat"])
+        out.insert(first + MIN_GAP, {"case": case, "repeat": True})
     return out
 
 
