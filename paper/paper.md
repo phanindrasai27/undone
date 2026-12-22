@@ -414,8 +414,6 @@ Over every commit whose subject says Revert, seen or not:
 
 ### 5.5 What a follow-up study would need
 
-### 5.5 What a follow-up study would need
-
 The accuracy question this paper does not answer is answerable. It needs a design of the following
 shape, and nothing in it is novel: the difficulty is that every part has to be fixed before the first
 case is read.
