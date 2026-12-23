@@ -35,7 +35,9 @@ def repro_commands(row):
     without it falls back to git show, exactly as mcp_server.tool_get_fixture does: the CLI and
     the MCP path must not disagree about the same fixture.
     """
-    commands = row.get("repro") or ["git -C <repo> show " + (row.get("sha") or "")]
+    # a reverted-change row carries bad_sha, a control carries sha: the same fields mcp_server
+    # reads in its own fallback, so a revert does not come out with "git show" and no commit
+    commands = row.get("repro") or ["git -C <repo> show " + (row.get("bad_sha") or row.get("sha") or "")]
     clone = "repos/" + row["repo"].replace("/", "_", 1)
     return [cmd.replace("<repo>", clone) for cmd in commands]
 

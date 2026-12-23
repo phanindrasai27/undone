@@ -62,6 +62,14 @@ class ShowTest(unittest.TestCase):
             self.assertNotIn("Traceback", result.stderr)
             self.assertIn("git -C repos/" + control["repo"].replace("/", "_", 1)
                           + " show " + control["sha"], result.stdout)
+            # and the row whose sha lives in bad_sha, which is every reverted change
+            revert = json.loads((ROOT / "fixtures/reverts.jsonl").read_text().splitlines()[0])
+            revert_result = subprocess.run([sys.executable, str(root / "corpus/show.py"), revert["id"]],
+                                           capture_output=True, text=True)
+            self.assertEqual(revert_result.returncode, 0, revert_result.stderr)
+            command = "git -C repos/" + revert["repo"].replace("/", "_", 1) + " show " + revert["bad_sha"]
+            self.assertIn(command, revert_result.stdout)
+            self.assertNotIn("show \n", revert_result.stdout)
 
     def test_an_index_past_the_last_revert_is_still_an_error(self):
         reverts = (ROOT / "fixtures/reverts.jsonl").read_text().splitlines()
