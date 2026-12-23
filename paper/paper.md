@@ -18,7 +18,7 @@ Author: Phanindra Sai Bollarapu (independent). Corpus: https://github.com/phanin
 
 *Method.* Every revert in twelve widely used open-source repositories that names the commit it undoes is collected by the corpus harness: 723 changes across six languages. Each is sorted by a mechanical screen with three questions. Does the reverted commit touch a source file? Does the revert message say more than the line git generates? Is the author a bot? No label is written, no model reads a case, and nothing here depends on whether a stated reason is true.
 
-*Result.* Over 723 reverted changes in twelve repositories, 207 (28.6%, Wilson 95% CI 25.5-32.0) touch a source file and state a reason why; of the 482 that touch source, 42.9% (38.6-47.4) state one, and the other 275 say nothing beyond the line git wrote. The population is every commit in those repositories whose subject begins with `Revert` or whose message carries the line git writes when you run `git revert`, dated on or after 2020-01-01; the harness reaches 747 of the 1,082 such commits, and Section 5.4 says what it misses and what that measurement can and cannot support. The intervals describe variation among reverts inside these twelve projects. The projects were chosen, not sampled, so the intervals say nothing about another set of projects.
+*Result.* Over 723 reverted changes in twelve repositories, 207 (28.6%, Wilson 95% CI 25.5-32.0) touch a source file and state a reason why; of the 482 that touch source, 42.9% (38.6-47.4) state one, and the other 275 say nothing beyond the line git wrote. The population is every commit in those repositories whose subject begins with `Revert` or whose message carries the line git writes when you run `git revert`, dated on or after 2020-01-01: 1,082 commits, of which the harness reaches 747 and keeps 722 in that window. Over the union, 278 both touch source and state a reason, 25.7% of all 1,082 (23.2-28.4) and 36.9% of the 754 that touch source (33.5-40.4), against 28.6% and 42.9% over the set the harness keeps. The intervals describe variation among reverts inside these twelve projects. The projects were chosen, not sampled, so the intervals say nothing about another set of projects.
 
 *Contribution.* The composition of what such a filter discards, split by the reason the revert gave. ReDef reports the size of its own loss; it does not report what the loss is made of. A dataset that keeps source-touching reverts stating a reason keeps 207 of 723 reverted changes, and of the 516 it drops, 275 are source-touching reverts that say nothing at all: they are discarded as unlabelled, not as non-defects, and no description of such a dataset tells a reader that. Every number is printed by one command over public commits, so it can be re-run against any set of repositories.
 
@@ -361,46 +361,51 @@ while counting in nothing that the harness misses.
 | of those it sees: the line names a target not in the clone | 3 | 0.4% of the 747 |
 | of those it keeps: themselves reverted later | 36 | flagged, not dropped |
 
-**What this table is, and what it is not.** The coverage table below was produced by
-`sampling/coverage.py` on the clones pinned in `sampling/clones-counting.json`, in a run made before
-the harness fix that produced the counts in 5.1, and that run's output was not committed. It is printed
-as a coverage measurement, not as a second count of the same population. Its candidates column totals
-744 against the 723 the committed counting run keeps, eleven more in rails and eight more in django, so
-its screening cells describe that earlier candidate set and cannot be read beside 5.1's.
+Over the union, 754 touch a source file and 278 both touch source and state a reason: 25.7% of
+all 1,082 and 36.9% of the 754 that touch source. The harness-only set in 5.1 gives 28.6% and
+42.9%. The wider population states a reason slightly less often, because the reverts the harness misses
+are mostly one-line `Revert "..."` messages with no body: 240 of
+the 335 missed touch source, and only 45 of those state a reason.
 
-Two shares that an earlier draft of this section quoted from that run are therefore withdrawn rather
-than reconciled: 25.7% of 1,082 and 36.9% of 754. The first implies 514 source-touching changes where
-5.1 counts 482, and the second implies 233 source-touching reverts with a stated reason where 5.1
-counts 207. Both gaps come from the same pre-fix candidate set, and no combination of the two tables
-reproduces the other. Until this measurement is re-run on the current harness and its output committed,
-the shares this paper claims are the ones in 5.1, re-derivable from `sampling/screened.jsonl` by one
-command.
+**How these numbers were produced.** The table below is printed by `sampling/coverage.py` from the
+clones pinned in `sampling/clones-counting.json`, and its output is committed at
+`sampling/coverage.json`, so `python3 sampling/coverage.py --tables-from sampling/coverage.json --paper`
+reprints it without a clone. The script reads the harness's own candidates from
+`sampling/candidates.jsonl` instead of discovering reverts a second time. An earlier version carried its
+own copy of the discovery rule; the two copies drifted, and the earlier coverage table kept 744
+candidates where the harness keeps 723, which is why its candidates column disagreed with 5.1 and why
+the shares over the union could not be added up against it.
 
-What the coverage run does establish is the shape of the loss, and that part is definitional rather
-than statistical: a revert the harness misses is a commit whose subject says `Revert` and whose message
-carries no line, 335 of them, against 123 commits the harness sees under a subject that does not begin
-with `Revert`. Nothing in the 747 it sees failed to parse as a sha, and three named targets were absent
-from the clone. What the harness loses is the hand-written revert, not the broken one.
+The union figures are not the sum of the counted set and the missed set, and are not meant to be. The
+harness sees 747 and keeps 722 inside this window: 25 reverts name a target that is not in the clone,
+and one rails revert carries a 2019-12-20 author date, so this table's candidates column totals 722
+against the 723 in 5.1. The union is screened directly, by one pass over the union, rather than
+assembled from the other two tables.
+
+One number here is a property of the clone, not of the repository. The targets absent from the clone
+were 3 in the earlier run and 25 in this one, because the clones differ in which objects they hold. A
+reader who re-runs this will get whichever number their own clone produces, and that is the honest
+status of a coverage measurement of this kind: what the harness loses in principle is the hand-written
+revert, and what it loses in practice also depends on how the clone was made.
 
 <!-- coverage:tables -->
-
 Window: reverts dated on or after 2020-01-01.
 
 | repository | branch | HEAD | commits | subject says revert | carries the line | subject revert, no line | line, no sha | line, target not in clone | candidates | revert of a revert |
 |---|---|---|---|---|---|---|---|---|---|---|
-| prometheus/prometheus | main | 1eaafd77 | 19631 | 48 | 37 | 24 | 0 | 0 | 37 | 2 |
-| cli/cli | trunk | 6fa5b58f | 12844 | 47 | 26 | 25 | 0 | 0 | 26 | 1 |
-| gin-gonic/gin | master | fb80bbdc | 2030 | 4 | 7 | 1 | 0 | 0 | 7 | 0 |
-| tokio-rs/tokio | master | 5fb19a83 | 4958 | 12 | 24 | 1 | 0 | 1 | 23 | 0 |
+| Homebrew/brew | main | a0c65db7 | 54759 | 221 | 98 | 133 | 0 | 2 | 96 | 6 |
 | clap-rs/clap | main | 275db34e | 9269 | 47 | 38 | 10 | 0 | 0 | 38 | 10 |
+| cli/cli | trunk | 6fa5b58f | 12844 | 47 | 26 | 25 | 0 | 0 | 26 | 1 |
+| django/django | main | 75c35645 | 35209 | 24 | 45 | 4 | 0 | 8 | 37 | 1 |
 | fastlane/fastlane | master | 423191d7 | 17487 | 10 | 22 | 0 | 0 | 0 | 22 | 0 |
-| Homebrew/brew | main | a0c65db7 | 54759 | 221 | 98 | 133 | 0 | 1 | 97 | 6 |
-| django/django | main | 75c35645 | 35209 | 24 | 45 | 4 | 0 | 0 | 45 | 1 |
+| gin-gonic/gin | master | fb80bbdc | 2030 | 4 | 7 | 1 | 0 | 0 | 7 | 0 |
+| prometheus/prometheus | main | 1eaafd77 | 19631 | 48 | 37 | 24 | 0 | 0 | 37 | 2 |
 | pytest-dev/pytest | main | a320d0b1 | 18092 | 34 | 26 | 12 | 0 | 0 | 26 | 1 |
+| rails/rails | main | 40a55097 | 102603 | 231 | 170 | 72 | 0 | 13 | 157 | 4 |
+| spring-projects/spring-boot | main | 4f153f06 | 64677 | 256 | 223 | 52 | 0 | 1 | 222 | 10 |
+| tokio-rs/tokio | master | 5fb19a83 | 4958 | 12 | 24 | 1 | 0 | 1 | 23 | 0 |
 | vuejs/core | main | 13245929 | 7376 | 25 | 31 | 1 | 0 | 0 | 31 | 1 |
-| spring-projects/spring-boot | main | 4f153f06 | 64677 | 256 | 223 | 52 | 0 | 0 | 223 | 10 |
-| rails/rails | HEAD | 40a55097 | 102603 | 231 | 170 | 72 | 0 | 1 | 169 | 4 |
-| **all** | | | 348935 | 959 | 747 | 335 | 0 | 3 | 744 | 36 |
+| **all** | | | 348935 | 959 | 747 | 335 | 0 | 25 | 722 | 36 |
 
 The union population, with coverage as rows:
 
@@ -410,25 +415,25 @@ The union population, with coverage as rows:
 | the harness sees (carries the line) | 747 | | | | 69.0% of the union | |
 | it does not see (no line) | 335 | | | | 31.0% of the union | |
 | of those it sees: subject does not start with Revert | 123 | | | | | |
-| of those it sees: target not in the clone | 3 | | | | | |
+| of those it sees: target not in the clone | 25 | | | | | |
 | of those it keeps: themselves reverted later | 36 | | | | | |
 
 Per repository, over the union:
 
 | repository | union | touch source | state a reason | both | share of those touching source |
 |---|---|---|---|---|---|
-| prometheus/prometheus | 61 | 45 | 20 | 16 | 35.6% |
-| cli/cli | 51 | 39 | 4 | 4 | 10.3% |
-| gin-gonic/gin | 8 | 6 | 4 | 3 | 50.0% |
-| tokio-rs/tokio | 25 | 20 | 8 | 7 | 35.0% |
-| clap-rs/clap | 48 | 45 | 14 | 14 | 31.1% |
-| fastlane/fastlane | 22 | 20 | 12 | 10 | 50.0% |
 | Homebrew/brew | 231 | 180 | 21 | 18 | 10.0% |
+| clap-rs/clap | 48 | 45 | 14 | 14 | 31.1% |
+| cli/cli | 51 | 39 | 4 | 4 | 10.3% |
 | django/django | 49 | 33 | 27 | 19 | 57.6% |
+| fastlane/fastlane | 22 | 20 | 12 | 10 | 50.0% |
+| gin-gonic/gin | 8 | 6 | 4 | 3 | 50.0% |
+| prometheus/prometheus | 61 | 45 | 20 | 16 | 35.6% |
 | pytest-dev/pytest | 38 | 25 | 24 | 18 | 72.0% |
-| vuejs/core | 32 | 29 | 10 | 9 | 31.0% |
-| spring-projects/spring-boot | 275 | 125 | 180 | 75 | 60.0% |
 | rails/rails | 242 | 187 | 107 | 85 | 45.5% |
+| spring-projects/spring-boot | 275 | 125 | 180 | 75 | 60.0% |
+| tokio-rs/tokio | 25 | 20 | 8 | 7 | 35.0% |
+| vuejs/core | 32 | 29 | 10 | 9 | 31.0% |
 
 <!-- coverage:end -->
 
