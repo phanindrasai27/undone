@@ -109,12 +109,19 @@ def check_row(row, base_index, gh, offline):
     # duplicates, by id and by either commit, against the rows already on the base branch.
     # An id is compared whole; a sha is compared on its first twelve characters, which is what
     # every fixture in the corpus records.
-    for field in ("id", "bad_sha", "revert_sha", "sha"):
-        k = row.get(field) or ""
-        k = k if field == "id" else k[:12]
-        if k and k in base_index.get(field, {}):
-            problems.append(("duplicate", "this %s is already a fixture as %s"
-                             % (field, base_index[field][k])))
+    #
+    # A row whose id is already on the base branch is an edit of that fixture, so every field of
+    # it collides with itself. Only a row with a new id can be a duplicate, which is the rule a
+    # contribution needs; applying it to edits reported every corrected fixture as a copy of
+    # itself and failed the check on any change to an existing row.
+    row_id = (row.get("id") or "").strip()
+    if not (row_id and row_id in base_index.get("id", {})):
+        for field in ("id", "bad_sha", "revert_sha", "sha"):
+            k = row.get(field) or ""
+            k = k if field == "id" else k[:12]
+            if k and k in base_index.get(field, {}):
+                problems.append(("duplicate", "this %s is already a fixture as %s"
+                                 % (field, base_index[field][k])))
 
     reason = (row.get("revert_reason") or "").strip()
     cb = row.get("catchable_by")
