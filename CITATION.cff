@@ -4,10 +4,13 @@ title: "undone: a corpus of changes projects merged and then undid"
 abstract: >-
   A set of commits that passed review and CI, landed on a project's default branch, and were
   later reverted by a commit naming them, published with 54 control changes so that a grader
-  can be measured against known-bad changes without hand-written opinions about what bad code
-  looks like. 68 reverted changes and 54 controls from 11 repositories; 8 of the reverted
-  changes carry a stated reason. Ships an MCP server so an agent can list fixtures, pull one
-  with the commands that reproduce it, and score a grader against the corpus.
+  can be scored on changes a project undid without hand-written opinions about what bad code
+  looks like. 68 reverted changes and 54 controls from 11 repositories. Eight of the reverted
+  changes carry a stated reason and a hand-written label, of which five were catchable by a
+  check; the other 60 are published unclassified, so the corpus does not assert that they were
+  defects. Ships an MCP server so an agent can list fixtures, pull one with the commands that
+  reproduce it, and score a grader against the corpus. docs/datasheet.md states what the
+  corpus may and may not be used to claim.
 type: software
 authors:
   - family-names: "Bollarapu"
@@ -17,7 +20,11 @@ repository-code: "https://github.com/phanindrasai27/undone"
 url: "https://github.com/phanindrasai27/undone"
 license: MIT
 version: "0.3.0"
-date-released: "2026-12-21"
+# 0.3.0 is the version in this repository and is not released yet. The latest release is
+# v0.2.0 (20 December 2026), and that tag is the one to cite until 0.3.0 is released.
+notes: >-
+  Version 0.3.0 in this file describes the repository, not a release. The latest
+  release is v0.2.0, tagged on 20 December 2026; cite that tag until 0.3.0 is released.
 keywords:
   - software engineering
   - reverted commits

@@ -77,8 +77,9 @@ false-alarm figure is unaffected: 0 flagged of 3 either way.
 
 So the catch rate is over 64 reverted changes that were defects, the false-alarm rate over 54
 clean changes, and coverage is over 121 reviewed of 122. The one fixture never reviewed,
-`rev-EleutherAI_lm-evaluation-harness-29ea6832`, has a commit that cannot be fetched from the
-remote, so there is no diff to send.
+`rev-EleutherAI_lm-evaluation-harness-29ea6832`, was skipped because its clone was not on the
+machine when the run reached it. The commit itself fetches, and its diff is 5,798 bytes, as the
+paragraph above records.
 
 ## What the numbers say
 
