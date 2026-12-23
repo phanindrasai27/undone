@@ -3,25 +3,52 @@
 import json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-rows = [json.loads(l) for l in open(os.path.join(ROOT, "fixtures", "reverts.jsonl"))]
-arg = sys.argv[1] if len(sys.argv) > 1 else "1"
-row = next((r for r in rows if r["id"] == arg), None)
-if row is None:
+FILES = ("reverts.jsonl", "clean.jsonl")
+
+
+def load(name):
+    with open(os.path.join(ROOT, "fixtures", name), encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def find(arg, fixtures):
+    """An exact id wins over an index, in either file: the MCP server indexes both, and a
+    control's id is the only way to reach it. Indexes stay reverts-only."""
+    for name, rows in fixtures:
+        row = next((r for r in rows if r["id"] == arg), None)
+        if row is not None:
+            return row, name
     try:
         index = int(arg)
     except ValueError:
-        index = 0
-    if not 1 <= index <= len(rows):
-        with open(os.path.join(ROOT, "fixtures", "clean.jsonl"), encoding="utf-8") as controls:
-            count = sum(1 for line in controls if line.strip())
-        print(f"no fixture {arg}: {len(rows)} reverted changes and {count} controls. "
-              f"Choose a revert from 1 to {len(rows)} or use an id; the controls are only reachable by id:",
+        return None, None
+    reverts = fixtures[0][1]
+    if 1 <= index <= len(reverts):
+        return reverts[index - 1], fixtures[0][0]
+    return None, None
+
+
+def main(argv):
+    fixtures = [(name, load(name)) for name in FILES]
+    arg = argv[1] if len(argv) > 1 else "1"
+    row, source = find(arg, fixtures)
+    if row is None:
+        reverts, controls = fixtures[0][1], fixtures[1][1]
+        print(f"no fixture {arg}: {len(reverts)} reverted changes and {len(controls)} controls. "
+              f"Choose a revert from 1 to {len(reverts)} by index, or use an exact id from either "
+              f"file; numeric indexes address reverts only, so a control is reached by its id:",
               file=sys.stderr)
-        for fixture in rows[:10]:
+        for fixture in reverts[:10]:
             print("  " + fixture["id"], file=sys.stderr)
         sys.exit(2)
-    row = rows[index - 1]
-print(json.dumps(row, indent=2))
-print("\nreproduce:")
-for cmd in row["repro"]:
-    print("  " + cmd.replace("<repo>", "repos/" + row["repo"].replace("/", "_", 1)))
+    print(json.dumps(row, indent=2))
+    if source != FILES[0]:
+        print(f"\ncontrol fixture, from fixtures/{source}: it passed review and was not reverted, "
+              f"so its truth is that a grader should stay quiet about it")
+    print("\nreproduce:")
+    for cmd in row["repro"]:
+        print("  " + cmd.replace("<repo>", "repos/" + row["repo"].replace("/", "_", 1)))
+
+
+if __name__ == "__main__":
+    main(sys.argv)
