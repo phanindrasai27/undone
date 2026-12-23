@@ -126,20 +126,10 @@ def main():
         text = open(paper, encoding="utf-8").read()
         start, end = "<!-- counting:tables -->", "<!-- counting:end -->"
         i, j = text.index(start) + len(start), text.index(end)
-        tables = table(rows, "language", "language")
+        tables = table(rows, "repo", "repository") + "\n\n" + table(rows, "language", "language")
         text = text[:i] + "\n\n" + tables + "\n\n" + text[j:]
         open(paper, "w", encoding="utf-8").write(text)
-        # The per-repository table is a supplement, not the body: it is twelve rows of the same
-        # quantity, and printing it beside the language table invites reading it as a second result.
-        supp = os.path.join(ROOT, "paper", "supplement.md")
-        try:
-            stext = open(supp, encoding="utf-8").read()
-        except OSError:
-            stext = "# Supplement\n\n## Per-repository counts\n\n<!-- counting:supplement -->\n<!-- counting:end -->\n"
-        si, sj = stext.index("<!-- counting:supplement -->") + len("<!-- counting:supplement -->"), stext.index("<!-- counting:end -->")
-        stext = stext[:si] + "\n\n" + table(rows, "repo", "repository") + "\n\n" + stext[sj:]
-        open(supp, "w", encoding="utf-8").write(stext)
-        print("rewrote the tables in %s and %s" % (paper, supp))
+        print("rewrote the tables in %s" % paper)
         return
     print("## The counting result\n")
     print("%d reverted changes across %d repositories and %d languages.\n"

@@ -29,20 +29,6 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CANDIDATES = os.path.join(ROOT, "sampling", "candidates.jsonl")
-
-
-def committed_candidates():
-    """The harness's own candidates, one set per repository, from the committed file."""
-    out = {}
-    for line in open(CANDIDATES, encoding="utf-8"):
-        if line.strip():
-            r = json.loads(line)
-            out.setdefault(r["repo"], set()).add(r["revert_sha"])
-    return out
-
-
-COMMITTED = committed_candidates()
 
 
 def harness():
@@ -139,19 +125,23 @@ def scan(repo_path, name, since=None):
 
     # resolve every named target in one process: cat-file expands a short sha and tells us the
     # type, and it answers in the order it was asked
-    # `candidates` is the harness's own committed output, not a re-derivation. build.py and this
-    # file used to discover reverts with two copies of the same rule, and the copies drifted: this
-    # one kept 744 candidates where sampling/candidates.jsonl holds 723, so the coverage table and
-    # the counting table described two different populations. Reading the committed file makes the
-    # disagreement impossible, and what is left for this file to measure is the reach, not the count.
-    committed = COMMITTED.get(name)
-    if committed is None:
-        raise SystemExit("no committed candidates for %s in %s" % (name, CANDIDATES))
-    kept = {sha: parsed.get(sha) for sha in committed if sha in seen}
-    unresolved = sorted(set(seen) - set(kept))
-    missing_from_clone = sorted(set(committed) - set(seen))
+    wanted = sorted(set(parsed.values()))
+    kept, unresolved = {}, []
+    if wanted:
+        rc, out = git(repo_path, ["cat-file", "--batch-check=%(objectname) %(objecttype)"],
+                      stdin="\n".join(wanted) + "\n")
+        answers = {}
+        for line, asked in zip(out.splitlines(), wanted):
+            parts = line.split()
+            answers[asked] = parts[0] if len(parts) == 2 and parts[1] == "commit" else None
+        for sha, target in parsed.items():
+            full = answers.get(target)
+            if full:
+                kept[sha] = full
+            else:
+                unresolved.append(sha)
 
-    reverted_targets = {v for v in kept.values() if v}
+    reverted_targets = set(kept.values())
     revert_of_revert = [sha for sha in kept if sha in reverted_targets]
 
     missed = sorted(universe - seen)
@@ -176,7 +166,6 @@ def scan(repo_path, name, since=None):
         "unparsed": len(unparsed),
         "unresolved": len(unresolved),
         "candidates": len(kept),
-        "candidates_not_in_clone": len(missing_from_clone),
         "revert_of_revert": len(revert_of_revert),
     }
 
@@ -192,7 +181,6 @@ def main():
     ap.add_argument("--allow-other-heads", action="store_true",
                     help="scan even if a clone is not at the pinned HEAD")
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--tables-from", help="print the tables from this saved JSON instead of scanning")
     ap.add_argument("--paper", action="store_true",
                     help="rewrite the coverage tables in paper/paper.md between the markers")
     args = ap.parse_args()
@@ -202,25 +190,6 @@ def main():
         pinned = {r["repo"]: r["head_sha"] for r in manifest["repos"]}
     except (OSError, ValueError, KeyError):
         print("# no usable manifest at %s: HEADs are not pinned" % args.manifest, file=sys.stderr)
-    if args.tables_from:
-        rows = json.load(open(args.tables_from, encoding="utf-8"))
-        if args.paper:
-            import io
-            from contextlib import redirect_stdout
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                _print_tables(rows)
-            paper = os.path.join(ROOT, "paper", "paper.md")
-            text = open(paper, encoding="utf-8").read()
-            start, end = "<!-- coverage:tables -->", "<!-- coverage:end -->"
-            i, j = text.index(start) + len(start), text.index(end)
-            text = text[:i] + "\n" + buf.getvalue() + "\n" + text[j:]
-            open(paper, "w", encoding="utf-8").write(text)
-            print("rewrote the coverage tables in %s from %s" % (paper, args.tables_from),
-                  file=sys.stderr)
-            return
-        _print_tables(rows)
-        return
     rows = []
     names = args.only.split(",") if args.only else REPOS
     for name in names:
