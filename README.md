@@ -240,8 +240,12 @@ the copy tools like GitHub and Zenodo read:
 
 ```
 Bollarapu, Phanindra Sai. undone: a corpus of changes projects merged and then undid.
-Version 0.3.0. 2026. https://github.com/phanindrasai27/undone
+Version 0.2.0. 2026. https://github.com/phanindrasai27/undone
 ```
+
+`CITATION.cff` carries `version: 0.3.0` because that is the version in the repository, and says
+in the same file that 0.3.0 is not released: the latest release is v0.2.0, tagged on 20 December
+2026. Cite the tag you used.
 
 A release is citable by its tag: `https://github.com/phanindrasai27/undone/releases` lists them, and the tag for the version you used is the one to name.
 Zenodo archives each release and mints a DOI once the repository's Zenodo integration is

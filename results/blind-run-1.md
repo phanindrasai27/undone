@@ -25,12 +25,12 @@ the truth line, the tier or the `catchable_by` label. Verdicts were scored by
 | false alarms (control changes) | 10/31 (32.3%) |
 | false alarms (reverted but never a defect) | 0/1 |
 | precision | 9/19 (47.4%) |
-| base rate (share of judged fixtures that are reverts) | 28/60 (46.7%) |
+| base rate (share of judged fixtures that are reverts) | 29/60 (48.3%) |
 | coverage | 29/68 reverted, 31/54 control |
 
 **This run did not detect a difference between the two populations: 31% of reverted changes
 were flagged and 32% of controls.** That is not evidence that no difference exists. Precision
-of 47.4% against a base rate of 46.7% is consistent with a grader that reads the odds rather
+of 47.4% against a base rate of 48.3% is consistent with a grader that reads the odds rather
 than the change, and it is just as consistent with a grader that discriminates weakly; 59
 judged fixtures cannot tell those two apart, which is what the section below is for.
 
