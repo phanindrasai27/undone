@@ -63,7 +63,8 @@ repository. It did not have the revert, and it did not know a revert was coming.
     python3 corpus/show.py rev-pytest-dev_pytest-3a85b5ea
 
 or, over MCP, `get_fixture` with its default view, which withholds the revert and the truth
-line. What you get is:
+line. An exact id works for either fixture file, controls included; a bare number is an index
+into `fixtures/reverts.jsonl` only. What you get is:
 
     repo       pytest-dev/pytest
     subject    fixtures: remove no longer needed special case in `pytest_generate_tests`
