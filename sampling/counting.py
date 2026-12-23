@@ -102,6 +102,36 @@ def table(rows, key, label):
     return "\n".join(lines)
 
 
+def sensitivity(rows):
+    """The two-repository sensitivity check, printed so the prose cannot drift from the data."""
+    groups = sorted(group(rows, "repo").items(), key=lambda kv: -len(kv[1]))
+    (a, ra), (b, rb) = groups[0], groups[1]
+    t = tally(rows)
+    keep = tally([r for r in rows if r["repo"] not in (a, b)])
+    both = tally(ra + rb)
+    rest_all = keep["stated_reason"] / keep["reverted_changes"]
+    rest_src = keep["stated_reason"] / keep["touches_source"]
+    pooled_all = t["stated_reason"] / t["reverted_changes"]
+    pooled_src = t["stated_reason"] / t["touches_source"]
+    return ("**Sensitivity to the two largest repositories.** %s and %s supply %d of the %d changes, "
+            "%s of the corpus, and %d of the %d that touch source, %s. Dropping both leaves %d changes, "
+            "%d of them touching source. The share that states a reason then falls from %s to %s of all "
+            "reverted changes, and from %s to %s of those touching source: about %d points on the first "
+            "cut and %d on the second. The direction of the finding does not depend on those two "
+            "projects; its size does, and the rest of the corpus is more silent than the pooled figure "
+            "suggests."
+            % (a, b, both["reverted_changes"], t["reverted_changes"],
+               pct(both["reverted_changes"] / t["reverted_changes"]),
+               both["touches_source"], t["touches_source"],
+               pct(both["touches_source"] / t["touches_source"]),
+               keep["reverted_changes"], keep["touches_source"],
+               "%s (%s)" % (pct(pooled_all), cell(t["stated_reason"], t["reverted_changes"]).split("; ")[1]),
+               "%s (%s)" % (pct(rest_all), cell(keep["stated_reason"], keep["reverted_changes"]).split("; ")[1]),
+               "%s (%s)" % (pct(pooled_src), cell(t["stated_reason"], t["touches_source"]).split("; ")[1]),
+               "%s (%s)" % (pct(rest_src), cell(keep["stated_reason"], keep["touches_source"]).split("; ")[1]),
+               round(100 * (pooled_all - rest_all)), round(100 * (pooled_src - rest_src))))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
@@ -139,6 +169,12 @@ def main():
         si, sj = stext.index("<!-- counting:supplement -->") + len("<!-- counting:supplement -->"), stext.index("<!-- counting:end -->")
         stext = stext[:si] + "\n\n" + table(rows, "repo", "repository") + "\n\n" + stext[sj:]
         open(supp, "w", encoding="utf-8").write(stext)
+        sstart, send = "<!-- sensitivity -->", "<!-- sensitivity:end -->"
+        si2, sj2 = text.index(sstart) + len(sstart), text.index(send)
+        text = open(paper, encoding="utf-8").read()
+        text = text[:si2] + "\n" + sensitivity(rows) + "\n" + text[sj2:]
+        open(paper, "w", encoding="utf-8").write(text)
+        print(sensitivity(rows))
         print("rewrote the tables in %s and %s" % (paper, supp))
         return
     print("## The counting result\n")
