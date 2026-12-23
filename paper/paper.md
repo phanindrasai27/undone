@@ -12,15 +12,15 @@ Author: Phanindra Sai Bollarapu (independent). Corpus: https://github.com/phanin
 
 ## Abstract
 
-*Context.* A change that passes review, passes CI, lands on the default branch, and is later reverted is a change the project itself declared wrong. Studies of why commits are reverted have built taxonomies of reasons from revert messages and review threads (Shimagaki et al., ICSME 2016; MSR 2026 for agent-authored code). Those taxonomies code what the project said, not what was true: the reason is read from the commit message, the pull request, or the issue, and is taken at face value. Revert-anchored defect datasets do the opposite, using the revert as a label and filtering out non-defects without reporting how often that happens (ReDef, FSE 2026).
+*Context.* A change that passes review, passes CI, lands on the default branch, and is later reverted is a change the project itself declared wrong. Studies of why commits are reverted have built taxonomies of reasons from revert messages and review threads (Shimagaki et al., ICSME 2016; MSR 2026 for agent-authored code). Those taxonomies code what the project said, not what was true: the reason is read from the commit message, the pull request, or the issue, and is taken at face value. Revert-anchored defect datasets do the opposite, using the revert as a label and filtering out non-defects. ReDef (arXiv:2509.09192) reports how large that filter is, as one number with one reason: its defective pool fell from 6,257 revert-anchored commits to 3,164, which it describes as about half discarded because the revert did not specify enough. It does not report what the discarded half is made of, and it does not split the discard by the reason a revert gave.
 
 *Question.* When a project merges a change and later reverts it, how often does the revert say anything about why, and how much of that population survives the filtering that a revert-derived defect dataset applies?
 
 *Method.* Every revert in twelve widely used open-source repositories that names the commit it undoes is collected by the corpus harness: 723 changes across six languages. Each is sorted by a mechanical screen with three questions. Does the reverted commit touch a source file? Does the revert message say more than the line git generates? Is the author a bot? No label is written, no model reads a case, and nothing here depends on whether a stated reason is true.
 
-*Result.* Over 1,082 reverted changes, 278 (25.7%, Wilson 95% CI 23.2-28.4) touch a source file and state a reason why; of the 754 that touch source, 36.9% (33.5-40.4) state one. The population is every commit in twelve repositories whose subject begins with `Revert` or whose message carries the line git writes when you run `git revert`, dated on or after 2020-01-01. Restricted to the 723 reverts the corpus harness can see, the shares are 28.6% and 42.9%, which is how the detailed tables in Section 5.1 are cut.
+*Result.* Over 723 reverted changes in twelve repositories, 207 (28.6%, Wilson 95% CI 25.5-32.0) touch a source file and state a reason why; of the 482 that touch source, 42.9% (38.6-47.4) state one, and the other 275 say nothing beyond the line git wrote. The population is every commit in those repositories whose subject begins with `Revert` or whose message carries the line git writes when you run `git revert`, dated on or after 2020-01-01; the harness reaches 747 of the 1,082 such commits, and Section 5.4 says what it misses and what that measurement can and cannot support. The intervals describe variation among reverts inside these twelve projects. The projects were chosen, not sampled, so the intervals say nothing about another set of projects.
 
-*Contribution.* The filter rate that revert-derived defect datasets apply and do not report. A dataset built by keeping source-touching reverts that state a reason keeps a quarter of the reverted changes its authors started from, and its description of itself does not say what happened to the other three quarters. Every number is printed by one command over public commits, so it can be re-run against any set of repositories.
+*Contribution.* The composition of what such a filter discards, split by the reason the revert gave. ReDef reports the size of its own loss; it does not report what the loss is made of. A dataset that keeps source-touching reverts stating a reason keeps 207 of 723 reverted changes, and of the 516 it drops, 275 are source-touching reverts that say nothing at all: they are discarded as unlabelled, not as non-defects, and no description of such a dataset tells a reader that. Every number is printed by one command over public commits, so it can be re-run against any set of repositories.
 
 *What this does not measure.* Whether the stated reasons are accurate. That needs the hand audit Section 3 designs, which has not been run; nothing above depends on it.
 
@@ -32,7 +32,7 @@ Software projects undo their own work constantly. Between 1% and 5% of commits i
 
 The literature asks why. Shimagaki et al. manually classified 1,473 reverting commits into 13 reasons, and the categories include several that are not defects at all: wrong direction, temporary workaround, obsolete solution, unnecessary feature, refactoring, delivery process, and investigation. Their input was the revert message and the surrounding discussion, which means the taxonomy describes what developers wrote, not what the code did. The same is true of the newer taxonomy for agent-authored code (MSR 2026), which codes 500 reverting commits into 8 categories and 25 themes from commit messages, diffs and pull-request discussion.
 
-Meanwhile a separate line of work treats the revert as ground truth and builds defect datasets from it (ReDef, FSE 2026), where non-defect reverts are removed by a filtering step so the remaining labels are clean. The filter is a means, not a finding: nobody reports what share of reverts it removes, or on what evidence.
+Meanwhile a separate line of work treats the revert as ground truth and builds defect datasets from it (ReDef, arXiv:2509.09192), where non-defect reverts are removed by a filtering step so the remaining labels are clean. That work does report the size of the loss: ReDef's defective pool fell from 6,257 revert-anchored commits to 3,164, about half discarded because the revert did not specify enough. What it does not report is the composition of the discarded half, or how the discard splits by the reason a revert gave. This paper measures that split.
 
 This paper measures the gap directly. The question is not what developers say, or which reverts are usable as defect labels, but how far the two diverge.
 
@@ -56,11 +56,11 @@ Yan, Xia, Lo, Hassan and Li, *Characterizing and identifying reverted commits*, 
 
 Souza, Chavez, Ferreira and Figueiredo, *Rapid Releases and Patch Backouts: A Software Analytics Approach*, IEEE Software 2015. Maps Mozilla backouts to bug reports across Firefox 3.6 to 27: 9.4% of bug fixes were backed out in the rapid-release period, and backouts are split into early (build or test failure) and late (discovered afterwards). This is the closest prior work to separating mechanical from discovered failure, and it does so for one project's backout workflow. https://rodrigorgs.github.io/files/souza2015.pdf
 
-*When AI Code Doesn't Stick: An Empirical Study on Reverted Changes Introduced by AI Coding Agents*, MSR 2026. 33,580 agent pull requests across five agents, 1,141 reverting commits in 893 pull requests, 500 commits coded by hand into 8 categories and 25 themes (overengineering side effects 22.33%, functional incorrectness 22.13%, code quality 17.71%, ambiguous 2.21%). Replication package public. The taxonomy again comes from the revert's own materials. https://dl.acm.org/doi/full/10.1145/3793302.3793587 and https://figshare.com/s/bbd010fbfc71a63781f5
+*When AI Code Doesn't Stick: An Empirical Study on Reverted Changes Introduced by AI Coding Agents*, MSR 2026. 33,580 agent pull requests across five agents, 1,141 reverting commits in 893 pull requests, 500 commits coded by hand into 8 categories and 25 themes. The four most frequent are unintended side effects (22.33%), overengineering (22.13%), functional incorrectness (17.71%) and dependency management (12.47%); ambiguous is one of the eight categories, not a share of its own. Replication package public. The taxonomy again comes from the revert's own materials. https://dl.acm.org/doi/full/10.1145/3793302.3793587 and https://figshare.com/s/bbd010fbfc71a63781f5
 
 ### 2.2 Reverts used as labels
 
-*ReDef: Do Code Language Models Truly Understand Code Changes for Just-in-Time Software Defect Prediction?*, FSE 2026. Builds a function-level defect corpus anchored on revert commits whose messages name the target hash, from 22 C/C++ projects: 3,164 defective and 10,268 clean modifications. Ambiguous and non-defect reverts are removed by a GPT-assisted triage with a three-vote rubric, and a 100-case manual audit reports 92 correct, 5 ambiguous, 3 wrong. The removal of non-defect reverts is documented as a step, without a reported rate over the population. https://arxiv.org/abs/2509.09192 and https://github.com/waroad/ReDef
+*ReDef: Do Code Language Models Truly Understand Code Changes for Just-in-Time Software Defect Prediction?*, arXiv:2509.09192. Builds a function-level defect corpus anchored on revert commits whose messages name the target hash, from 22 C/C++ projects: 3,164 defective and 10,268 clean modifications. Ambiguous and non-defect reverts are removed by a GPT-assisted triage with a three-vote rubric, and a 100-case manual audit reports 92 correct, 5 ambiguous, 3 wrong. The size of that removal is reported: the defective pool falls from 6,257 to 3,164, described as about half of revert-anchored commits discarded because the revert did not specify enough. What is not reported is the composition of the discarded half, or how the discard splits by the reason a revert gave. The gap this paper measures is that composition, not the absence of a rate. https://arxiv.org/abs/2509.09192 and https://github.com/waroad/ReDef
 
 Śliwerski, Zimmermann and Zeller, *When Do Changes Induce Fixes?*, MSR 2005. The origin of fix-inducing-change analysis, which links a change to the fix that later undoes it. https://www.st.cs.uni-saarland.de/papers/msr2005/msr2005.pdf
 
@@ -68,7 +68,7 @@ Herbold, Trautsch, Trautsch and Grabowski, *Problems with SZZ and Features*, EMS
 
 ### 2.3 What is rejected before merge
 
-Tao, Han and Kim, *Writing Acceptable Patches: An Empirical Study of Open Source Project Patches*, ICSME 2014. Codes the reasons patches are rejected before merge, the taxonomy that Shimagaki et al. later extended to reverts. https://hunkim.cse.ust.hk/papers/tao-icsme2014.pdf
+Tao, Han and Kim, *Writing Acceptable Patches: An Empirical Study of Open Source Project Patches*, ICSME 2014. Codes the reasons patches are rejected before merge. Shimagaki et al. note that their two most frequent revert reasons are also the most frequent patch-rejection reasons in that prior work; they do not extend its taxonomy to reverts. https://hunkim.cse.ust.hk/papers/tao-icsme2014.pdf
 
 The pull-request rejection literature (for example *Qualitatively Analyzing PR Rejection Reasons from Conversations in Open-Source Projects*, CHASE 2021, and later large-sample category studies) covers why a contribution is never merged. It is the mirror image of this study and shares its weakness: the reason is read from what people wrote.
 
@@ -220,7 +220,7 @@ What is fixed here and would stay fixed: the primary outcome, the two codebooks,
 
 ## 4. Data availability
 
-The corpus is public at https://github.com/phanindrasai27/undone under MIT: fixture metadata (commit hashes, subjects, paths, reproduction commands), the control set, the verifier, the deterministic scorers, and the harness that finds candidates. Code is not copied; only facts about public commits are stored. The audited sample, the two label files, the adjudication log and the analysis scripts will be released with the paper, and archived with a DOI at submission.
+The corpus is public at https://github.com/phanindrasai27/undone under MIT: fixture metadata (commit hashes, subjects, paths, reproduction commands), the control set, the verifier, the deterministic scorers, and the harness that finds candidates. Code is not copied; only facts about public commits are stored. No audit has been run, so there is no audited sample, no label file and no adjudication log to release. The counting inputs are: `sampling/screened.jsonl`, the candidates it was screened from, the clones pinned in `sampling/clones-counting.json`, and the scripts that produce every table in Section 5. Those are in the repository and will be archived with a DOI at submission. The follow-up study sketched in Section 5.5 would release its own sample, both label files, its adjudication log and its analysis scripts with its own paper.
 
 Ethics: public repositories only, no human subjects, no private data. Quoted revert messages are attributed to their public commit.
 
@@ -238,6 +238,13 @@ named in `sampling/repos.csv` are not in the count: microsoft/TypeScript did not
 box and laravel/framework's candidate scan did not finish. The screen asks three questions of each
 change, all answerable from the commit and its diff.
 
+The intervals below are Wilson 95% intervals for a binomial proportion, printed so that a cell can be
+compared with another cell of the same kind. They are not evidence that these 723 changes are a sample
+from a frame: the twelve repositories were chosen by hand, and there is no sampling frame behind them.
+An interval here says how far a share could move under another draw of the same size from these same
+twelve projects. It says nothing about another set of projects, and Section 5.3 states what that
+leaves uncovered.
+
 | | count | share of 723 (Wilson 95%) |
 |---|---|---|
 | touch a source file and state a reason | 207 | 28.6% (25.5-32.0) |
@@ -247,10 +254,12 @@ change, all answerable from the commit and its diff.
 
 **The filter rate.** More than a quarter of reverted changes say why they were undone, and more than
 a third say nothing at all. Among the 482 that touch a source file, the group a
-revert-derived defect dataset has to draw from, 42.9% (38.6-47.4) state a reason and 57.1% do not. This is the
-quantity that ReDef's filtering step removes and its write-up does not report: a dataset built from
-source-touching reverts that state a reason keeps 207 of 723 changes,
-and nothing in its description tells a reader what happened to the other 516.
+revert-derived defect dataset has to draw from, 42.9% (38.6-47.4) state a reason and 57.1% do not. ReDef reports the size of its own filter, about half its revert-anchored commits, with one reason
+attached: the revert did not specify enough. What it does not report, and what this measurement
+supplies, is the composition of the loss. A dataset built from source-touching reverts that state a
+reason keeps 207 of 723 changes. Of the 516 it drops, 275 are source-touching reverts whose message
+says nothing beyond the line git wrote: the filter discards them without evidence either way, and no
+description of such a dataset tells a reader that.
 
 The 241 that touch no source file are not silent, and that is worth separating. 134 of
 them (55.6%) do carry reason text; they leave the accuracy frame because there is no source
@@ -263,30 +272,22 @@ reverted merge looked like a change that touched no file at all: 90 of the first
 cases were merges, and 71 of them bring source files when diffed against their first parent, which is
 what the harness now does.
 
-The repositories differ by more than the intervals overlap. In clap 71.1% of reverts say nothing beyond the mechanical line, in vue 64.5% and in cli/cli 65.4%; in spring-boot the same group is 18.5%. Python states a reason most often (42.9% of all reverts, 64.3% of those touching source) and Rust least (23.0% of all, 25.9% of those touching source). Whether that is a difference between projects, between languages, or between the commit conventions each project enforces is not something this design can separate, and it should not be read as a claim about language.
+The repositories differ by more than the intervals overlap. In clap 71.1% of reverts say nothing beyond the mechanical line, in vue 64.5% and in cli/cli 65.4%; in spring-boot the same group is 18.5%. Python states a reason most often (42.9% of all reverts, 64.3% of those touching source) and Go least (17.1% of all, 24.5% of those touching source), with Rust next at 23.0% and 25.9%. Whether that is a difference between projects, between languages, or between the commit conventions each project enforces is not something this design can separate, and it should not be read as a claim about language.
 
 The pooled figure weights a repository by how many reverts it has, so spring-boot and rails decide most of it.
 Taking each repository as one observation instead, the unweighted mean is 25.2% of all reverted changes and
 35.7% of those touching source, against 28.6% and 42.9% pooled. Per-repository
 source-touching shares run from 0.0% to 66.7%. One number should be read with that spread beside it.
+The per-repository table is in the supplement.
+
+**Sensitivity to the two largest repositories.** spring-boot and rails supply 380 of the 723 changes,
+52.6% of the corpus, and 225 of the 482 that touch source, 46.7%. Dropping both leaves 343 changes, 257
+of them touching source. The share that states a reason then falls from 28.6% to 23.9% (19.7-28.7) of
+all reverted changes, and from 42.9% to 31.9% (26.5-37.8) of those touching source. The direction of
+the finding does not depend on those two projects; its size does, by about five points on the
+source-touching cut, and the rest of the corpus is more silent than the pooled figure suggests.
 
 <!-- counting:tables -->
-
-| repository | reverted changes | state a reason | no reason beyond the mechanical line | touch no source file | say why, of those touching source |
-|---|---|---|---|---|---|
-| spring-projects/spring-boot | 222 | 55 (24.8%; 19.6%-30.9%) | 41 (18.5%; 13.9%-24.1%) | 126 (56.8%; 50.2%-63.1%) | 57.3%; 47.3%-66.7% |
-| rails/rails | 158 | 70 (44.3%; 36.8%-52.1%) | 59 (37.3%; 30.2%-45.1%) | 29 (18.4%; 13.1%-25.1%) | 54.3%; 45.7%-62.6% |
-| Homebrew/brew | 96 | 16 (16.7%; 10.5%-25.4%) | 53 (55.2%; 45.3%-64.8%) | 27 (28.1%; 20.1%-37.8%) | 23.2%; 14.8%-34.4% |
-| clap-rs/clap | 38 | 8 (21.1%; 11.1%-36.3%) | 27 (71.1%; 55.2%-83.0%) | 3 (7.9%; 2.7%-20.8%) | 22.9%; 12.1%-39.0% |
-| django/django | 37 | 15 (40.5%; 26.3%-56.5%) | 9 (24.3%; 13.4%-40.1%) | 13 (35.1%; 21.8%-51.2%) | 62.5%; 42.7%-78.8% |
-| prometheus/prometheus | 37 | 10 (27.0%; 15.4%-43.0%) | 17 (45.9%; 31.0%-61.6%) | 10 (27.0%; 15.4%-43.0%) | 37.0%; 21.5%-55.8% |
-| vuejs/core | 31 | 8 (25.8%; 13.7%-43.2%) | 20 (64.5%; 46.9%-78.9%) | 3 (9.7%; 3.3%-24.9%) | 28.6%; 15.3%-47.1% |
-| cli/cli | 26 | 2 (7.7%; 2.1%-24.1%) | 17 (65.4%; 46.2%-80.6%) | 7 (26.9%; 13.7%-46.1%) | 10.5%; 2.9%-31.4% |
-| pytest-dev/pytest | 26 | 12 (46.2%; 28.8%-64.5%) | 6 (23.1%; 11.0%-42.1%) | 8 (30.8%; 16.5%-50.0%) | 66.7%; 43.7%-83.7% |
-| tokio-rs/tokio | 23 | 6 (26.1%; 12.5%-46.5%) | 13 (56.5%; 36.8%-74.4%) | 4 (17.4%; 7.0%-37.1%) | 31.6%; 15.4%-54.0% |
-| fastlane/fastlane | 22 | 5 (22.7%; 10.1%-43.4%) | 10 (45.5%; 26.9%-65.3%) | 7 (31.8%; 16.4%-52.7%) | 33.3%; 15.2%-58.3% |
-| gin-gonic/gin | 7 | 0 (0.0%; 0.0%-35.4%) | 3 (42.9%; 15.8%-75.0%) | 4 (57.1%; 25.0%-84.2%) | 0.0%; 0.0%-56.1% |
-| **all** | 723 | 207 (28.6%; 25.5%-32.0%) | 275 (38.0%; 34.6%-41.6%) | 241 (33.3%; 30.0%-36.8%) | 42.9%; 38.6%-47.4% |
 
 | language | reverted changes | state a reason | no reason beyond the mechanical line | touch no source file | say why, of those touching source |
 |---|---|---|---|---|---|
@@ -322,11 +323,9 @@ question Section 3 designs an audit for, and the audit has not been run. No numb
 changes if every stated reason turns out to be true, or if every one is wrong.
 
 It cannot say what share of *all* reverts state a reason. The harness sees only reverts whose message
-names the target commit in the form git writes by default, and 34.9% of the reverts in
-this population do not carry that line. Section 5.4 measures the population both ways: over all 1,082 reverted
-changes, 278 touch source and state a reason (23.2-28.4), 25.7% of all and 36.9% of the 754 that touch
-source, against 28.6% and 42.9% over the harness's own set. The wider
-population is the better denominator, and the difference is small enough that the finding survives it.
+names the target commit in the form git writes by default, and Section 5.4 measures how much of the
+subject-level population that reaches and what the measurement can support. The shares this paper
+claims are the harness's own set, which one command re-derives from the committed screen.
 
 It cannot say what a different set of projects would show. The twelve were chosen for use and for
 language coverage, not sampled. The Wilson intervals cover variation inside these projects; they do not
@@ -348,7 +347,7 @@ gap costs.
 
 The population is the union of two sets, over each repository's default branch, for reverts dated on or
 after 2020-01-01, in clones made on 22 December 2026: every commit whose subject begins with `Revert`,
-plus every commit whose message carries the line under a subject that does not. That is 1,082 commits.
+plus every commit whose message carries the line under a subject that does not. That is 1,082 commits in the coverage run reported below.
 It is a union rather than the subject set because 123 of the commits the harness sees do not start
 their subject with `Revert`, and calling the subject set the population would have counted them out
 while counting in nothing that the harness misses.
@@ -362,15 +361,26 @@ while counting in nothing that the harness misses.
 | of those it sees: the line names a target not in the clone | 3 | 0.4% of the 747 |
 | of those it keeps: themselves reverted later | 36 | flagged, not dropped |
 
-Over the union, 754 touch a source file and 278 both touch source and state a reason: 25.7% of
-all 1,082 and 36.9% of the 754 that touch source. The harness-only set in 5.1 gives 28.6% and
-42.9%. The wider population states a reason slightly less often, because the reverts the harness misses
-are mostly one-line `Revert "..."` messages with no body: 240 of
-the 335 missed touch source, and only 45 of those state a reason.
+**What this table is, and what it is not.** The coverage table below was produced by
+`sampling/coverage.py` on the clones pinned in `sampling/clones-counting.json`, in a run made before
+the harness fix that produced the counts in 5.1, and that run's output was not committed. It is printed
+as a coverage measurement, not as a second count of the same population. Its candidates column totals
+744 against the 723 the committed counting run keeps, eleven more in rails and eight more in django, so
+its screening cells describe that earlier candidate set and cannot be read beside 5.1's.
 
-The other two losses are negligible. Nothing in the 747 failed to parse as a sha, and three named
-targets were absent from the clone. What the harness loses is the hand-written revert, not the broken
-one.
+Two shares that an earlier draft of this section quoted from that run are therefore withdrawn rather
+than reconciled: 25.7% of 1,082 and 36.9% of 754. The first implies 514 source-touching changes where
+5.1 counts 482, and the second implies 233 source-touching reverts with a stated reason where 5.1
+counts 207. Both gaps come from the same pre-fix candidate set, and no combination of the two tables
+reproduces the other. Until this measurement is re-run on the current harness and its output committed,
+the shares this paper claims are the ones in 5.1, re-derivable from `sampling/screened.jsonl` by one
+command.
+
+What the coverage run does establish is the shape of the loss, and that part is definitional rather
+than statistical: a revert the harness misses is a commit whose subject says `Revert` and whose message
+carries no line, 335 of them, against 123 commits the harness sees under a subject that does not begin
+with `Revert`. Nothing in the 747 it sees failed to parse as a sha, and three named targets were absent
+from the clone. What the harness loses is the hand-written revert, not the broken one.
 
 <!-- coverage:tables -->
 
@@ -502,7 +512,7 @@ direction in which a bias in this study is safe.
 
 | venue | fit | timing |
 |---|---|---|
-| MSR Registered Reports (with EMSE) | Stage 1 protocol, then Stage 2 paper; the natural home for a hand-built corpus and an audit | MSR 2027 cycle closed in October 2026; the next cycle is expected in the same window in 2027 for MSR 2028 |
+| MSR Registered Reports (with EMSE) | Stage 1 protocol, then Stage 2 paper; the natural home for a hand-built corpus and an audit | MSR 2027 registered-reports cycle closed 20 November 2026; Stage 1 notification 4 February 2027; next cycle expected in the same window in 2027 for MSR 2028 (https://2027.msrconf.org/track/msr-2027-registered-reports) |
 | MSR technical track | corpus and audit as a full or short paper | MSR 2027 papers were due 23 October 2026, notification 8 January 2027; next cycle expected late October 2027 (https://2027.msrconf.org/track/msr-2027-technical-papers) |
 | ASE research track | empirical study with a tool and dataset | abstract 4 March 2027, paper 10 March 2027 (https://conf.researchr.org/dates/ase-2027) |
 | ICSE research track | larger empirical claim, harder for a first solo paper | dates for ICSE 2028 not posted yet (https://conf.researchr.org/track/icse-2028/icse-2028-papers) |
@@ -519,22 +529,20 @@ direction in which a bias in this study is safe.
 1. Shimagaki, Kamei, McIntosh, Pursehouse, Ubayashi. Why are Commits Being Reverted? A Comparative Study of Industrial and Open Source Projects. ICSME 2016. https://posl.ait.kyushu-u.ac.jp/~kamei/publications/Shimagaki_ICSME2016.pdf
 2. Classification data for (1). https://github.com/yiu31802/icsme2016
 3. Yan, Xia, Lo, Hassan, Li. Characterizing and identifying reverted commits. EMSE 24:2171-2208, 2019. https://yanmeng.github.io/papers/EMSE19Meng.pdf
-4. Souza, Chavez, Ferreira, Figueiredo. Rapid Releases and Patch Backouts: A Software Analytics Approach. IEEE Software, 2015. https://rodrigorgs.github.io/files/souza2015.pdf
+4. Souza, Chavez, Bittencourt. Rapid Releases and Patch Backouts: A Software Analytics Approach. IEEE Software, 2015. DOI 10.1109/MS.2015.30. https://rodrigorgs.github.io/files/souza2015.pdf
 5. When AI Code Doesn't Stick: An Empirical Study on Reverted Changes Introduced by AI Coding Agents. MSR 2026. https://dl.acm.org/doi/full/10.1145/3793302.3793587
 6. Replication package for (5). https://figshare.com/s/bbd010fbfc71a63781f5
-7. ReDef: Do Code Language Models Truly Understand Code Changes for Just-in-Time Software Defect Prediction? FSE 2026; arXiv:2509.09192. https://arxiv.org/abs/2509.09192
+7. ReDef: Do Code Language Models Truly Understand Code Changes for Just-in-Time Software Defect Prediction? arXiv:2509.09192, v2 2 April 2026; no venue, journal reference or DOI is recorded for it. https://arxiv.org/abs/2509.09192
 8. ReDef code and corpus. https://github.com/waroad/ReDef
 9. Śliwerski, Zimmermann, Zeller. When Do Changes Induce Fixes? MSR 2005. https://www.st.cs.uni-saarland.de/papers/msr2005/msr2005.pdf
-10. Herbold, Trautsch, Trautsch, Grabowski. Problems with SZZ and Features. EMSE 2022; arXiv:1911.08938. https://arxiv.org/abs/1911.08938
+10. Herbold, Trautsch, Trautsch, Ledel. Problems with SZZ and Features. EMSE 2022, DOI 10.1007/s10664-021-10092-4; arXiv:1911.08938. https://arxiv.org/abs/1911.08938
 11. Tao, Han, Kim. Writing Acceptable Patches: An Empirical Study of Open Source Project Patches. ICSME 2014. https://hunkim.cse.ust.hk/papers/tao-icsme2014.pdf
 12. Qualitatively Analyzing PR Rejection Reasons from Conversations in Open-Source Projects. CHASE 2021. https://doi.org/10.1109/CHASE52884.2021.00021
 13. Khare, S. What happens after an agent pull request merges. December 2026, practitioner study, not peer reviewed. https://siddhantkhare.com/writing/what-happens-after-an-agent-pull-request-merges
-14. CR-Bench: Evaluating the Real-World Utility of AI Code Review Agents. arXiv:2603.11078, 2026. https://arxiv.org/abs/2603.11078
-15. Luo, Hariri, Eloussi, Marinov. An Empirical Analysis of Flaky Tests. FSE 2014. https://mir.cs.illinois.edu/lamyaa/publications/fse14.pdf
-16. MSR 2027 Registered Reports track. https://2027.msrconf.org/track/msr-2027-registered-reports
-17. MSR 2027 technical papers and dates. https://2027.msrconf.org/track/msr-2027-technical-papers
-18. ASE 2027 important dates. https://conf.researchr.org/dates/ase-2027
-19. ICSE 2028 research papers. https://conf.researchr.org/track/icse-2028/icse-2028-papers
-20. Empirical Software Engineering (journal). https://link.springer.com/journal/10664
-21. arXiv endorsement policy. https://info.arxiv.org/help/endorsement.html
-22. GitHub REST API documentation, for sampling and metadata. https://docs.github.com/en/rest
+14. MSR 2027 Registered Reports track. https://2027.msrconf.org/track/msr-2027-registered-reports
+15. MSR 2027 technical papers and dates. https://2027.msrconf.org/track/msr-2027-technical-papers
+16. ASE 2027 important dates. https://conf.researchr.org/dates/ase-2027
+17. ICSE 2028 research papers. https://conf.researchr.org/track/icse-2028/icse-2028-papers
+18. Empirical Software Engineering (journal). https://link.springer.com/journal/10664
+19. arXiv endorsement policy. https://info.arxiv.org/help/endorsement.html
+20. GitHub REST API documentation, for sampling and metadata. https://docs.github.com/en/rest
