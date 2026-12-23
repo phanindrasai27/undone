@@ -28,6 +28,20 @@ def find(arg, fixtures):
     return None, None
 
 
+def repro_commands(row):
+    """The commands that re-derive the change, with the clone path filled in.
+
+    repro is optional in this corpus - verify.py only checks it when a row has one - so a row
+    without it falls back to git show, exactly as mcp_server.tool_get_fixture does: the CLI and
+    the MCP path must not disagree about the same fixture.
+    """
+    # a reverted-change row carries bad_sha, a control carries sha: the same fields mcp_server
+    # reads in its own fallback, so a revert does not come out with "git show" and no commit
+    commands = row.get("repro") or ["git -C <repo> show " + (row.get("bad_sha") or row.get("sha") or "")]
+    clone = "repos/" + row["repo"].replace("/", "_", 1)
+    return [cmd.replace("<repo>", clone) for cmd in commands]
+
+
 def main(argv):
     fixtures = [(name, load(name)) for name in FILES]
     arg = argv[1] if len(argv) > 1 else "1"
@@ -46,8 +60,8 @@ def main(argv):
         print(f"\ncontrol fixture, from fixtures/{source}: it passed review and was not reverted, "
               f"so its truth is that a grader should stay quiet about it")
     print("\nreproduce:")
-    for cmd in row["repro"]:
-        print("  " + cmd.replace("<repo>", "repos/" + row["repo"].replace("/", "_", 1)))
+    for cmd in repro_commands(row):
+        print("  " + cmd)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,6 @@
 import json
+import shutil
+import tempfile
 from pathlib import Path
 import subprocess
 import sys
@@ -38,6 +40,36 @@ class ShowTest(unittest.TestCase):
         self.assertIn("control fixture", result.stdout)
         self.assertIn("reproduce:", result.stdout)
         self.assertEqual(result.stderr, "")
+
+    def test_a_fixture_without_repro_falls_back_to_git_show(self):
+        """repro is optional, so the first row without one must not turn the CLI into a traceback."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "corpus").mkdir()
+            shutil.copy(ROOT / "corpus/show.py", root / "corpus/show.py")
+            (root / "fixtures").mkdir()
+            for name in ("reverts.jsonl", "clean.jsonl"):
+                rows = [json.loads(line) for line in
+                        (ROOT / "fixtures" / name).read_text().splitlines() if line.strip()]
+                for row in rows:
+                    row.pop("repro", None)
+                (root / "fixtures" / name).write_text(
+                    "".join(json.dumps(row) + "\n" for row in rows))
+            control = json.loads((ROOT / "fixtures/clean.jsonl").read_text().splitlines()[0])
+            result = subprocess.run([sys.executable, str(root / "corpus/show.py"), control["id"]],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertIn("git -C repos/" + control["repo"].replace("/", "_", 1)
+                          + " show " + control["sha"], result.stdout)
+            # and the row whose sha lives in bad_sha, which is every reverted change
+            revert = json.loads((ROOT / "fixtures/reverts.jsonl").read_text().splitlines()[0])
+            revert_result = subprocess.run([sys.executable, str(root / "corpus/show.py"), revert["id"]],
+                                           capture_output=True, text=True)
+            self.assertEqual(revert_result.returncode, 0, revert_result.stderr)
+            command = "git -C repos/" + revert["repo"].replace("/", "_", 1) + " show " + revert["bad_sha"]
+            self.assertIn(command, revert_result.stdout)
+            self.assertNotIn("show \n", revert_result.stdout)
 
     def test_an_index_past_the_last_revert_is_still_an_error(self):
         reverts = (ROOT / "fixtures/reverts.jsonl").read_text().splitlines()
