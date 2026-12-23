@@ -349,14 +349,10 @@ It is a union rather than the subject set because 123 of the commits the harness
 their subject with `Revert`, and calling the subject set the population would have counted them out
 while counting in nothing that the harness misses.
 
-| | count | share |
-|---|---|---|
-| the union population | 1,082 | |
-| the harness sees: message carries the line | 747 | 69.0% of the union |
-| the harness does not see: no line | 335 | 31.0% of the union |
-| of those it sees: subject does not begin with `Revert` | 123 | |
-| of those it sees: the line names a target not in the clone | 3 | 0.4% of the 747 |
-| of those it keeps: themselves reverted later | 36 | flagged, not dropped |
+Those quantities are in the generated table at the end of this section, which is printed from
+`sampling/coverage.json` and not typed here: the union population, how much of it the harness sees,
+how many of the reverts it sees name a target that is not in the clone, and how many of the ones it
+keeps are themselves reverted later. Nothing in this section repeats a number the table prints.
 
 Over the union, 754 touch a source file and 278 both touch source and state a reason: 25.7% of
 all 1,082 and 36.9% of the 754 that touch source. The harness-only set in 5.1 gives 28.6% and
