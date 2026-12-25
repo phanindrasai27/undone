@@ -320,6 +320,19 @@ LANGUAGES = {
 }
 
 
+def _language(name):
+    """The language for a repository in the replication frame, or a refusal.
+
+    A hardcoded map feeding a published column should fail when it is missing an entry, not print a
+    question mark in a table a reader is meant to trust.
+    """
+    try:
+        return LANGUAGES[name]
+    except KeyError:
+        raise SystemExit("no language recorded for %s: add it to LANGUAGES in sampling/coverage.py, "
+                         "or the table would print a question mark" % name)
+
+
 def _frame2_table(rows):
     lines = ["| repository | language | branch | HEAD | commits | reverted changes | "
              "touch a source file | touch source and state a reason | share of those touching source |",
@@ -327,7 +340,7 @@ def _frame2_table(rows):
     for r in sorted(rows, key=lambda r: -r["union_screened"]):
         t = r["union_touching_source"]
         lines.append("| %s | %s | %s | %s | %d | %d | %d | %d | %s |" % (
-            r["repo"], LANGUAGES.get(r["repo"], "?"), r["branch"], r["head"][:12], r["commits"],
+            r["repo"], _language(r["repo"]), r["branch"], r["head"][:12], r["commits"],
             r["union_screened"], t, r["union_both"],
             ("%.0f%%" % (100.0 * r["union_both"] / t)) if t else "-"))
     return "\n".join(lines)

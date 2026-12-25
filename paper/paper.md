@@ -374,10 +374,10 @@ candidates where the harness keeps 723, which is why its candidates column disag
 the shares over the union could not be added up against it.
 
 The union figures are not the sum of the counted set and the missed set, and are not meant to be. The
-harness sees 747 and keeps 722 inside this window: 25 reverts name a target that is not in the clone,
-and one rails revert carries a 2019-12-20 author date, so this table's candidates column totals 722
-against the 723 in 5.1. The union is screened directly, by one pass over the union, rather than
-assembled from the other two tables.
+harness sees 747 and keeps 722 inside this window, so this table's candidates column totals 722
+against the 723 in 5.1. The 25 it does not keep are counted and explained in the next paragraph: they
+are not all of one kind, and calling them absent targets would be wrong for 22 of them. The union is
+screened directly, by one pass over the union, rather than assembled from the other two tables.
 
 The 25 reverts the harness sees and does not keep are not all of one kind. Three name a commit that
 is absent from the clone. The other 22 are reverts the committed candidate list does not contain.
@@ -386,8 +386,10 @@ on its rows, `sampling/screened.jsonl` carries `screen_date` 2026-12-22 for all 
 record `sampling/clones-counting.json` was written the same day, so there is no two-day gap to point
 at and no provenance to blame. What can be checked is that the documented command does not reproduce
 the file: `corpus/build.py` over these clones with `--since 2020-01-01` produces 744 candidates,
-including 22 reverts the list lacks, and the list holds one revert, rails `8ceb72f0` dated
-2019-12-20, that falls outside that window and that the command therefore does not produce. The 22
+including 22 reverts the list lacks, and the list holds one revert, rails `8ceb72f0`, whose revert date
+and committer date are both 2019-12-20 (checked with `git show -s --format=%cd`), so it falls outside
+the window the command filters on and the command cannot produce it. The arithmetic closes: 723 minus
+that one plus the 22 is 744. The 22
 are committed at `sampling/extra-candidates.jsonl` so each one can be checked against its repository.
 The paper's numbers are a count over the committed list; the rescan is the population Section 5.6
 reports a share over.

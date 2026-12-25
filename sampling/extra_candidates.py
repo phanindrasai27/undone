@@ -44,8 +44,10 @@ def main():
     for name in sorted(committed):
         path = os.path.join(args.repos, name.replace("/", "_", 1))
         if not os.path.isdir(os.path.join(path, ".git")):
-            print("# missing clone: %s" % path, file=sys.stderr)
-            continue
+            # a partial run would write a shorter extras file with nothing to notice, which is the
+            # same defect as a partial coverage scan republishing a frame
+            raise SystemExit("no clone for %s at %s: refusing to write %s from a partial scan"
+                             % (name, path, args.out))
         for row in b.candidates(path, name, args.since):
             if row["revert_sha"] in committed[name]:
                 continue
