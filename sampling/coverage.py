@@ -98,7 +98,7 @@ def screen_missed(repo_path, shas):
     }
 
 
-def scan(repo_path, name, since=None):
+def scan(repo_path, name, since=None, pinned_head=None):
     rc, out = git(repo_path, ["rev-parse", "--abbrev-ref", "HEAD"])
     branch = out.strip()
     rc, out = git(repo_path, ["rev-parse", "HEAD"])
@@ -146,7 +146,17 @@ def scan(repo_path, name, since=None):
     # disagreement impossible, and what is left for this file to measure is the reach, not the count.
     committed = COMMITTED.get(name)
     if committed is None:
-        raise SystemExit("no committed candidates for %s in %s" % (name, CANDIDATES))
+        if pinned_head:
+            # a repository the paper counts must have the harness's committed candidates, or the
+            # coverage table and the counting table would describe two populations again
+            raise SystemExit("no committed candidates for %s in %s, but the manifest pins it"
+                             % (name, CANDIDATES))
+        # a repository outside the paper's frame is being measured on its own. The union screen
+        # needs no committed candidates; the four baseline columns below stay null rather than
+        # pretending to a number this file never read.
+        print("# %s is not in %s: union screen only, baseline columns null"
+              % (name, CANDIDATES), file=sys.stderr)
+        committed = []
     kept = {sha: parsed.get(sha) for sha in committed if sha in seen}
     unresolved = sorted(set(seen) - set(kept))
     missing_from_clone = sorted(set(committed) - set(seen))
@@ -174,10 +184,13 @@ def scan(repo_path, name, since=None):
         "subject_revert_without_line": len(universe - seen),
         "seen_without_revert_subject": len(seen - universe),
         "unparsed": len(unparsed),
-        "unresolved": len(unresolved),
-        "candidates": len(kept),
-        "candidates_not_in_clone": len(missing_from_clone),
-        "revert_of_revert": len(revert_of_revert),
+        # measured against the harness's committed candidates. With no baseline these are not
+        # measurements but artefacts: every seen commit is unresolved by construction, so a zero or
+        # a count here would read like a finding. Null says "not measured".
+        "unresolved": len(unresolved) if committed else None,
+        "candidates": len(kept) if committed else None,
+        "candidates_not_in_clone": len(missing_from_clone) if committed else None,
+        "revert_of_revert": len(revert_of_revert) if committed else None,
     }
 
 
@@ -234,10 +247,11 @@ def main():
             raise SystemExit("%s is at %s but the manifest pins %s: check out the pinned commit, or "
                              "pass --allow-other-heads to measure a different clone"
                              % (name, head[:12], pinned[name][:12]))
-        row = scan(path, name, args.since)
+        row = scan(path, name, args.since, pinned.get(name))
         rows.append(row)
-        print("# %s at %s: %d candidates" % (name, row["head"][:12], row["candidates"]),
-              file=sys.stderr)
+        print("# %s at %s: %s candidates" % (
+            name, row["head"][:12],
+            "no baseline" if row["candidates"] is None else row["candidates"]), file=sys.stderr)
     if args.out:
         try:
             have = json.load(open(args.out))
