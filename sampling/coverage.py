@@ -98,7 +98,7 @@ def screen_missed(repo_path, shas):
     }
 
 
-def scan(repo_path, name, since=None):
+def scan(repo_path, name, since=None, pinned_head=None):
     rc, out = git(repo_path, ["rev-parse", "--abbrev-ref", "HEAD"])
     branch = out.strip()
     rc, out = git(repo_path, ["rev-parse", "HEAD"])
@@ -146,10 +146,39 @@ def scan(repo_path, name, since=None):
     # disagreement impossible, and what is left for this file to measure is the reach, not the count.
     committed = COMMITTED.get(name)
     if committed is None:
-        raise SystemExit("no committed candidates for %s in %s" % (name, CANDIDATES))
+        if pinned_head:
+            # a repository the paper counts must have the harness's committed candidates, or the
+            # coverage table and the counting table would describe two populations again
+            raise SystemExit("no committed candidates for %s in %s, but the manifest pins it"
+                             % (name, CANDIDATES))
+        # a repository outside the paper's frame is being measured on its own. The union screen
+        # needs no committed candidates; the four baseline columns below stay null rather than
+        # pretending to a number this file never read.
+        print("# %s is not in %s: union screen only, baseline columns null"
+              % (name, CANDIDATES), file=sys.stderr)
+        committed = []
     kept = {sha: parsed.get(sha) for sha in committed if sha in seen}
     unresolved = sorted(set(seen) - set(kept))
     missing_from_clone = sorted(set(committed) - set(seen))
+
+    # The quantity "the named target is not in the clone" is measurable without a baseline, by
+    # resolving each parsed sha directly. `unresolved` above is the baseline version (seen minus
+    # committed candidates) and stays null where there is no baseline; this one is always a number.
+    targets_absent = 0
+    if parsed:
+        # distinct targets: a count of absent commits, not of reverts, so it is not comparable with
+        # the unresolved column, which counts seen commits whose target the harness did not keep
+        wanted = sorted(set(parsed.values()))
+        rc, out = git(repo_path, ["cat-file", "--batch-check=%(objectname) %(objecttype)"],
+                      stdin="\n".join(wanted) + "\n")
+        if rc != 0:
+            # a wholesale git failure must not read as "no absent targets"
+            raise SystemExit("cat-file failed in %s, so absent targets cannot be counted: %s"
+                             % (repo_path, out.strip()[:200]))
+        for line in out.splitlines():
+            parts = line.split()
+            if len(parts) != 2 or parts[1] != "commit":
+                targets_absent += 1
 
     reverted_targets = {v for v in kept.values() if v}
     revert_of_revert = [sha for sha in kept if sha in reverted_targets]
@@ -174,10 +203,15 @@ def scan(repo_path, name, since=None):
         "subject_revert_without_line": len(universe - seen),
         "seen_without_revert_subject": len(seen - universe),
         "unparsed": len(unparsed),
-        "unresolved": len(unresolved),
-        "candidates": len(kept),
-        "candidates_not_in_clone": len(missing_from_clone),
-        "revert_of_revert": len(revert_of_revert),
+        # measured against the harness's committed candidates. With no baseline these are not
+        # measurements but artefacts: every seen commit is unresolved by construction, so a zero or
+        # a count here would read like a finding. Null says "not measured".
+        "unresolved": len(unresolved) if committed else None,
+        "candidates": len(kept) if committed else None,
+        "candidates_not_in_clone": len(missing_from_clone) if committed else None,
+        "revert_of_revert": len(revert_of_revert) if committed else None,
+        "targets_absent": targets_absent,
+        "targets_absent_distinct": True,
     }
 
 
@@ -205,19 +239,7 @@ def main():
     if args.tables_from:
         rows = json.load(open(args.tables_from, encoding="utf-8"))
         if args.paper:
-            import io
-            from contextlib import redirect_stdout
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                _print_tables(rows)
-            paper = os.path.join(ROOT, "paper", "paper.md")
-            text = open(paper, encoding="utf-8").read()
-            start, end = "<!-- coverage:tables -->", "<!-- coverage:end -->"
-            i, j = text.index(start) + len(start), text.index(end)
-            text = text[:i] + "\n" + buf.getvalue() + "\n" + text[j:]
-            open(paper, "w", encoding="utf-8").write(text)
-            print("rewrote the coverage tables in %s from %s" % (paper, args.tables_from),
-                  file=sys.stderr)
+            _write_paper(rows, args.tables_from)
             return
         _print_tables(rows)
         return
@@ -234,10 +256,11 @@ def main():
             raise SystemExit("%s is at %s but the manifest pins %s: check out the pinned commit, or "
                              "pass --allow-other-heads to measure a different clone"
                              % (name, head[:12], pinned[name][:12]))
-        row = scan(path, name, args.since)
+        row = scan(path, name, args.since, pinned.get(name))
         rows.append(row)
-        print("# %s at %s: %d candidates" % (name, row["head"][:12], row["candidates"]),
-              file=sys.stderr)
+        print("# %s at %s: %s candidates" % (
+            name, row["head"][:12],
+            "no baseline" if row["candidates"] is None else row["candidates"]), file=sys.stderr)
     if args.out:
         try:
             have = json.load(open(args.out))
@@ -245,30 +268,41 @@ def main():
             have = []
         by_repo = {r["repo"]: r for r in have}
         by_repo.update({r["repo"]: r for r in rows})
-        json.dump([by_repo[k] for k in sorted(by_repo)], open(args.out, "w"), indent=1)
+        # keep the frame's own order, so a table regenerated from this file is the same table the
+        # scan prints. Sorting alphabetically reordered the paper's rows and made --tables-from
+        # write a different paper from the one the scan writes.
+        def order(name):
+            return (REPOS.index(name), "") if name in REPOS else (len(REPOS), name)
+        json.dump([by_repo[k] for k in sorted(by_repo, key=order)], open(args.out, "w"), indent=1)
         print("# %d repositories in %s" % (len(by_repo), args.out), file=sys.stderr)
     if args.paper:
-        import io
-        from contextlib import redirect_stdout
-        buf = io.StringIO()
-        with redirect_stdout(buf):
-            print("")
-            _print_tables(rows)
-        text = open(os.path.join(ROOT, "paper", "paper.md"), encoding="utf-8").read()
-        start, end = "<!-- coverage:tables -->", "<!-- coverage:end -->"
-        i, j = text.index(start) + len(start), text.index(end)
-        text = text[:i] + "\n" + buf.getvalue() + "\n" + text[j:]
-        open(os.path.join(ROOT, "paper", "paper.md"), "w", encoding="utf-8").write(text)
-        print("rewrote the coverage tables in paper/paper.md", file=sys.stderr)
+        _write_paper(rows, "the clones")
         return
     if args.json:
         print(json.dumps(rows, indent=1))
         return
-    total = {k: sum(r[k] for r in rows) for k in
-             ("commits", "universe", "seen", "subject_revert_without_line",
-              "seen_without_revert_subject", "unparsed", "unresolved", "candidates",
-              "revert_of_revert")}
     _print_tables(rows)
+
+
+def _write_paper(rows, source):
+    """The one place a frame becomes the paper's coverage tables.
+
+    Both the scan path and --tables-from go through here. They used to carry their own copies and
+    drifted: one printed a blank line first and the other did not, and the rows arrived in a
+    different order, so the two wrote two different papers and "regenerates with zero diff" could
+    not hold for both.
+    """
+    import io
+    from contextlib import redirect_stdout
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        _print_tables(rows)
+    text = open(os.path.join(ROOT, "paper", "paper.md"), encoding="utf-8").read()
+    start, end = "<!-- coverage:tables -->", "<!-- coverage:end -->"
+    i, j = text.index(start) + len(start), text.index(end)
+    text = text[:i] + "\n" + buf.getvalue() + "\n" + text[j:]
+    open(os.path.join(ROOT, "paper", "paper.md"), "w", encoding="utf-8").write(text)
+    print("rewrote the coverage tables in paper/paper.md from %s" % source, file=sys.stderr)
 
 
 def _print_tables(rows):
@@ -277,19 +311,28 @@ def _print_tables(rows):
     keys = ("commits", "universe", "seen", "subject_revert_without_line",
             "seen_without_revert_subject", "unparsed", "unresolved", "candidates",
             "revert_of_revert")
-    total = {k: sum(r[k] for r in rows) for k in keys}
+    # a row outside the pinned manifest has no baseline, so those fields are null. Summing them
+    # would raise, and printing a null as zero would invent a measurement.
+    total = {k: sum(r[k] for r in rows if r.get(k) is not None) for k in keys}
+    has = {k: any(r.get(k) is not None for r in rows) for k in keys}
+
+    def cell(value):
+        return "-" if value is None else "%d" % value
     print("| repository | branch | HEAD | commits | subject says revert | carries the line | "
           "subject revert, no line | line, no sha | line, target not in clone | candidates | "
           "revert of a revert |")
     print("|---|---|---|---|---|---|---|---|---|---|---|")
     for r in rows:
-        print("| %s | %s | %s | %d | %d | %d | %d | %d | %d | %d | %d |" % (
+        print("| %s | %s | %s | %d | %d | %d | %d | %d | %s | %s | %s |" % (
             r["repo"], r["branch"], r["head"][:8], r["commits"], r["universe"], r["seen"],
-            r["subject_revert_without_line"], r["unparsed"], r["unresolved"],
-            r["candidates"], r["revert_of_revert"]))
-    print("| **all** | | | %d | %d | %d | %d | %d | %d | %d | %d |" % (
+            r["subject_revert_without_line"], r["unparsed"], cell(r["unresolved"]),
+            cell(r["candidates"]), cell(r["revert_of_revert"])))
+    print("| **all** | | | %d | %d | %d | %d | %d | %s | %s | %s |" % (
         total["commits"], total["universe"], total["seen"], total["subject_revert_without_line"],
-        total["unparsed"], total["unresolved"], total["candidates"], total["revert_of_revert"]))
+        total["unparsed"],
+        cell(total["unresolved"]) if has["unresolved"] else "-",
+        cell(total["candidates"]) if has["candidates"] else "-",
+        cell(total["revert_of_revert"]) if has["revert_of_revert"] else "-"))
     print("\nThe union population, with coverage as rows:\n")
     print("| | commits | touch source | state a reason | touch source and state a reason | share of all | share of those touching source |")
     print("|---|---|---|---|---|---|---|")
@@ -305,10 +348,12 @@ def _print_tables(rows):
         sum(r["missed"] for r in rows), 100.0 * sum(r["missed"] for r in rows) / U))
     print("| of those it sees: subject does not start with Revert | %d | | | | | |" % (
         sum(r["seen_without_revert_subject"] for r in rows)))
-    print("| of those it sees: target not in the clone | %d | | | | | |" % (
-        sum(r["unresolved"] for r in rows)))
-    print("| of those it keeps: themselves reverted later | %d | | | | | |" % (
-        sum(r["revert_of_revert"] for r in rows)))
+    print("| of those it sees: target not in the clone | %s | | | | | |" % (
+        cell(sum(r["unresolved"] for r in rows if r["unresolved"] is not None))
+        if has["unresolved"] else "-"))
+    print("| of those it keeps: themselves reverted later | %s | | | | | |" % (
+        cell(sum(r["revert_of_revert"] for r in rows if r["revert_of_revert"] is not None))
+        if has["revert_of_revert"] else "-"))
     print("\nPer repository, over the union:\n")
     print("| repository | union | touch source | state a reason | both | share of those touching source |")
     print("|---|---|---|---|---|---|")
