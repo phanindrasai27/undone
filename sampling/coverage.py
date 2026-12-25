@@ -229,6 +229,13 @@ def main():
     ap.add_argument("--tables-from", help="print the tables from this saved JSON instead of scanning")
     ap.add_argument("--paper", action="store_true",
                     help="rewrite the coverage tables in paper/paper.md between the markers")
+    ap.add_argument("--frame2-paper", action="store_true",
+                    help="write the 5.6 replication table into paper/paper.md from sampling/frame2.json")
+    ap.add_argument("--frame2-check", action="store_true",
+                    help="compare the 5.6 table against paper/paper.md and exit 1 if it differs")
+    ap.add_argument("--check-paper", action="store_true",
+                    help="compare the tables against paper/paper.md and exit 1 if they differ, "
+                         "writing nothing")
     args = ap.parse_args()
     pinned = {}
     try:
@@ -238,10 +245,18 @@ def main():
         print("# no usable manifest at %s: HEADs are not pinned" % args.manifest, file=sys.stderr)
     if args.tables_from:
         rows = json.load(open(args.tables_from, encoding="utf-8"))
+        if args.check_paper:
+            raise SystemExit(_check_paper(rows))
         if args.paper:
             _write_paper(rows, args.tables_from)
             return
         _print_tables(rows)
+        return
+    if args.frame2_paper or args.frame2_check:
+        rows = json.load(open(os.path.join(ROOT, "sampling", "frame2.json"), encoding="utf-8"))
+        if args.frame2_check:
+            raise SystemExit(_check_frame2(rows))
+        _write_frame2(rows)
         return
     rows = []
     names = args.only.split(",") if args.only else REPOS
@@ -261,6 +276,18 @@ def main():
         print("# %s at %s: %s candidates" % (
             name, row["head"][:12],
             "no baseline" if row["candidates"] is None else row["candidates"]), file=sys.stderr)
+    if args.out or args.paper:
+        # A missing clone used to drop its row, which showed. Merging into an existing frame keeps
+        # the old row instead, so a partial scan silently republishes stale numbers and the paper
+        # regenerates from them with no diff. Refuse a partial scan outright.
+        try:
+            have = json.load(open(args.out or os.path.join(ROOT, "sampling", "coverage.json")))
+            known = {r["repo"] for r in have}
+        except (OSError, ValueError, KeyError):
+            known = set()
+        problem = partial_scan_problem([r["repo"] for r in rows], known)
+        if problem:
+            raise SystemExit(problem)
     if args.out:
         try:
             have = json.load(open(args.out))
@@ -284,14 +311,76 @@ def main():
     _print_tables(rows)
 
 
-def _write_paper(rows, source):
-    """The one place a frame becomes the paper's coverage tables.
+LANGUAGES = {
+    "pallets/flask": "Python", "pydantic/pydantic": "Python", "encode/httpx": "Python",
+    "psf/black": "Python", "python-poetry/poetry": "Python", "jekyll/jekyll": "Ruby",
+    "rubocop/rubocop": "Ruby", "google/guava": "Java", "spf13/cobra": "Go", "go-gorm/gorm": "Go",
+    "serde-rs/serde": "Rust", "BurntSushi/ripgrep": "Rust", "axios/axios": "JavaScript",
+    "expressjs/express": "JavaScript",
+}
 
-    Both the scan path and --tables-from go through here. They used to carry their own copies and
-    drifted: one printed a blank line first and the other did not, and the rows arrived in a
-    different order, so the two wrote two different papers and "regenerates with zero diff" could
-    not hold for both.
+
+def _language(name):
+    """The language for a repository in the replication frame, or a refusal.
+
+    A hardcoded map feeding a published column should fail when it is missing an entry, not print a
+    question mark in a table a reader is meant to trust.
     """
+    try:
+        return LANGUAGES[name]
+    except KeyError:
+        raise SystemExit("no language recorded for %s: add it to LANGUAGES in sampling/coverage.py, "
+                         "or the table would print a question mark" % name)
+
+
+def _frame2_table(rows):
+    lines = ["| repository | language | branch | HEAD | commits | reverted changes | "
+             "touch a source file | touch source and state a reason | share of those touching source |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for r in sorted(rows, key=lambda r: -r["union_screened"]):
+        t = r["union_touching_source"]
+        lines.append("| %s | %s | %s | %s | %d | %d | %d | %d | %s |" % (
+            r["repo"], _language(r["repo"]), r["branch"], r["head"][:12], r["commits"],
+            r["union_screened"], t, r["union_both"],
+            ("%.0f%%" % (100.0 * r["union_both"] / t)) if t else "-"))
+    return "\n".join(lines)
+
+
+def _frame2_text(rows):
+    text = open(os.path.join(ROOT, "paper", "paper.md"), encoding="utf-8").read()
+    start, end = "<!-- frame2:tables -->", "<!-- frame2:end -->"
+    i, j = text.index(start) + len(start), text.index(end)
+    return text[:i] + "\n" + _frame2_table(rows) + "\n" + text[j:]
+
+
+def _write_frame2(rows):
+    # compute first: opening the file truncates it, and a raise after that leaves an empty paper
+    text = _frame2_text(rows)
+    open(os.path.join(ROOT, "paper", "paper.md"), "w", encoding="utf-8").write(text)
+    print("rewrote the 5.6 table in paper/paper.md from sampling/frame2.json", file=sys.stderr)
+
+
+def _check_frame2(rows):
+    current = open(os.path.join(ROOT, "paper", "paper.md"), encoding="utf-8").read()
+    if _frame2_text(rows) == current:
+        return 0
+    print("the 5.6 table in paper/paper.md does not match sampling/frame2.json", file=sys.stderr)
+    return 1
+
+
+def partial_scan_problem(scanned, known):
+    """A message when a scan is about to republish rows it did not measure, else ""."""
+    missing = sorted(set(known) - set(scanned))
+    if not missing:
+        return ""
+    return ("this scan covered %d of the %d repositories in the frame; %s were not scanned, and "
+            "writing the frame or the paper from a partial scan would republish their old numbers. "
+            "Scan them, or pass --only with the full set."
+            % (len(set(scanned)), len(set(known) | set(scanned)), ", ".join(missing)))
+
+
+def _paper_text(rows):
+    """The paper with its coverage tables replaced, without writing anything."""
     import io
     from contextlib import redirect_stdout
     buf = io.StringIO()
@@ -300,7 +389,27 @@ def _write_paper(rows, source):
     text = open(os.path.join(ROOT, "paper", "paper.md"), encoding="utf-8").read()
     start, end = "<!-- coverage:tables -->", "<!-- coverage:end -->"
     i, j = text.index(start) + len(start), text.index(end)
-    text = text[:i] + "\n" + buf.getvalue() + "\n" + text[j:]
+    return text[:i] + "\n" + buf.getvalue() + "\n" + text[j:]
+
+
+def _check_paper(rows):
+    """Exit status for --check-paper: 0 when the paper already matches, 1 when it does not."""
+    current = open(os.path.join(ROOT, "paper", "paper.md"), encoding="utf-8").read()
+    if _paper_text(rows) == current:
+        return 0
+    print("paper/paper.md does not match the frame: run --paper to regenerate it", file=sys.stderr)
+    return 1
+
+
+def _write_paper(rows, source):
+    """The one place a frame becomes the paper's coverage tables.
+
+    Both the scan path and --tables-from go through here. They used to carry their own copies and
+    drifted: one printed a blank line first and the other did not, and the rows arrived in a
+    different order, so the two wrote two different papers and "regenerates with zero diff" could
+    not hold for both.
+    """
+    text = _paper_text(rows)
     open(os.path.join(ROOT, "paper", "paper.md"), "w", encoding="utf-8").write(text)
     print("rewrote the coverage tables in paper/paper.md from %s" % source, file=sys.stderr)
 
@@ -319,7 +428,7 @@ def _print_tables(rows):
     def cell(value):
         return "-" if value is None else "%d" % value
     print("| repository | branch | HEAD | commits | subject says revert | carries the line | "
-          "subject revert, no line | line, no sha | line, target not in clone | candidates | "
+          "subject revert, no line | line, no sha | seen, not kept as a candidate | candidates | "
           "revert of a revert |")
     print("|---|---|---|---|---|---|---|---|---|---|---|")
     for r in rows:
@@ -348,9 +457,11 @@ def _print_tables(rows):
         sum(r["missed"] for r in rows), 100.0 * sum(r["missed"] for r in rows) / U))
     print("| of those it sees: subject does not start with Revert | %d | | | | | |" % (
         sum(r["seen_without_revert_subject"] for r in rows)))
-    print("| of those it sees: target not in the clone | %s | | | | | |" % (
+    print("| of those it sees: not kept as a candidate | %s | | | | | |" % (
         cell(sum(r["unresolved"] for r in rows if r["unresolved"] is not None))
         if has["unresolved"] else "-"))
+    print("| of those: the named commit is absent from the clone | %d | | | | | |" % (
+        sum(r["targets_absent"] for r in rows)))
     print("| of those it keeps: themselves reverted later | %s | | | | | |" % (
         cell(sum(r["revert_of_revert"] for r in rows if r["revert_of_revert"] is not None))
         if has["revert_of_revert"] else "-"))

@@ -1,7 +1,7 @@
 # undone: the corpus, the checks a contributor runs, and the wheel.
 # Everything here works on a bare Python 3.9+ with no dependencies.
 
-.PHONY: help test acceptance selftest verify score counting coverage recount corpus wheel isolation clean
+.PHONY: help test acceptance selftest verify score counting coverage rescan frame2 recount corpus wheel isolation clean
 
 help:
 	@echo "make test        the suite: the data, the server, the scoring, this page, the version"
@@ -11,7 +11,9 @@ help:
 	@echo "make verify      re-derive every fixture against its clone"
 	@echo "make score       run the four scorers and rewrite results/"
 	@echo "make counting    print the counting result and rewrite its tables in paper/paper.md"
-	@echo "make coverage    measure what the harness misses, and rewrite its tables in paper/paper.md"
+	@echo "make coverage    rewrite the coverage tables in paper/paper.md from the committed frame"
+	@echo "make rescan      scan the clones again and rewrite sampling/coverage.json"
+	@echo "make frame2      check out the fourteen replication clones and rescan them into sampling/frame2.json"
 	@echo "make recount     rebuild screened.jsonl and every counting table from the pinned clones"
 	@echo "make wheel       build the sdist and the wheel into dist/"
 	@echo "make isolation   prove a packet build cannot touch the machine that runs it"
@@ -31,8 +33,15 @@ counting:
 	python3 sampling/counting.py
 
 coverage:
-	python3 sampling/coverage.py --since 2020-01-01 --out sampling/coverage.json
 	python3 sampling/coverage.py --tables-from sampling/coverage.json --paper
+
+rescan:
+	python3 sampling/coverage.py --since 2020-01-01 --out sampling/coverage.json
+
+frame2:
+	python3 sampling/pin_clones.py --manifest sampling/clones-frame2.json --dir .frame2-clones
+	python3 sampling/coverage.py --repos .frame2-clones --since 2020-01-01 --out sampling/frame2.json \
+	  --only $$(python3 -c "import json;print(','.join(r['repo'] for r in json.load(open('sampling/clones-frame2.json'))['repos']))")
 
 recount:
 	python3 sampling/pin_clones.py --dir .counting-clones
@@ -57,5 +66,5 @@ isolation:
 	python3 tools/isolation_check.py
 
 clean:
-	rm -rf .counting-clones
+	rm -rf .counting-clones .frame2-clones
 	rm -rf dist build *.egg-info repos .undone-acceptance

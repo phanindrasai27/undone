@@ -24,9 +24,9 @@ The most citable thing in this repository needs no labels:
 
     make counting
 
-723 reverted changes in twelve repositories, each sorted by three mechanical questions. 207 (28.6%, Wilson 95% CI 25.5-32.0) touch a source file and state a reason. 275 (38.0%, 34.6-41.6) touch a source file and say nothing beyond the mechanical line git writes. 241 (33.3%, 30.0-36.8) touch no source file at all. Among the 482 that touch source, 42.9% state a reason.
+723 reverted changes, each sorted by three mechanical questions. The 723 are a fixed list committed at `sampling/candidates.jsonl`, not "the reverts in these twelve repositories": a rescan of the same clones today produces 744, and the 22 the list lacks are committed at `sampling/extra-candidates.jsonl`. 207 (28.6%, Wilson 95% CI 25.5-32.0) touch a source file and state a reason. 275 (38.0%, 34.6-41.6) touch a source file and say nothing beyond the mechanical line git writes. 241 (33.3%, 30.0-36.8) touch no source file at all. Among the 482 that touch source, 42.9% state a reason.
 
-`make coverage` measures what the harness misses: three in ten commits in the population carry no `This reverts commit` line and are invisible to it. Over the whole population of 1,082 reverted changes the shares are 25.7% of all and 36.9% of those touching source, against 28.6% and 42.9% over the harness's own set.
+`make rescan` measures what the harness misses by scanning the clones; `make coverage` only rewrites the paper's tables from the committed frame, so it cannot print a number the paper does not use. Three in ten commits in the population carry no `This reverts commit` line and are invisible to the harness. Over the whole population of 1,082 reverted changes the shares are 25.7% of all and 36.9% of those touching source, against 28.6% and 42.9% over the harness's own set.
 
 That is the filter rate a revert-derived defect dataset applies and does not report: a dataset built from source-touching reverts that state a reason keeps a bit over a quarter of the changes its authors started from. The command prints the same tables broken down by repository and by language, with a Wilson interval on every cell, and rewrites the copies in `paper/paper.md`. It cannot say whether a stated reason is accurate; nothing here reads a label.
 
