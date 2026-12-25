@@ -18,17 +18,35 @@ PAPER = os.path.join(ROOT, "paper", "paper.md")
 
 class CoverageTablesTest(unittest.TestCase):
     def test_regenerating_from_the_committed_frame_changes_nothing(self):
+        # --check-paper compares and writes nothing. An earlier version of this test ran --paper
+        # and compared afterwards, so a failure had already rewritten the file: the tree went clean
+        # and a second run passed. A test that repairs the artifact it checks is worse than none.
         with open(PAPER, encoding="utf-8") as fh:
             before = fh.read()
         out = subprocess.run([sys.executable, os.path.join(ROOT, "sampling", "coverage.py"),
-                              "--tables-from", FRAME, "--paper"],
+                              "--tables-from", FRAME, "--check-paper"],
                              capture_output=True, text=True, cwd=ROOT)
-        self.assertEqual(out.returncode, 0, out.stderr)
         with open(PAPER, encoding="utf-8") as fh:
             after = fh.read()
-        self.assertEqual(before, after,
+        self.assertEqual(before, after, "the check wrote to paper/paper.md, which it must never do")
+        self.assertEqual(out.returncode, 0,
                          "the committed paper differs from what sampling/coverage.json prints, so "
-                         "the tables were edited by hand or the frame is stale")
+                         "the tables were edited by hand or the frame is stale: " + out.stderr)
+
+    def test_a_partial_scan_may_not_republish_a_frame(self):
+        # A missing clone used to drop its row, which showed. Merging into an existing frame keeps
+        # the old row, so a partial scan would republish stale numbers and the paper would
+        # regenerate from them with no diff. The guard is the only thing that notices.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "coverage", os.path.join(ROOT, "sampling", "coverage.py"))
+        coverage = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(coverage)
+        self.assertEqual(coverage.partial_scan_problem(["a/one"], set()), "")
+        self.assertEqual(coverage.partial_scan_problem(["a/one", "b/two"], {"a/one", "b/two"}), "")
+        message = coverage.partial_scan_problem(["a/one"], {"a/one", "b/two"})
+        self.assertIn("b/two", message)
+        self.assertIn("republish", message)
 
     def test_the_frame_carries_every_field_the_tables_print(self):
         import json

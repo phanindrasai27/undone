@@ -229,6 +229,9 @@ def main():
     ap.add_argument("--tables-from", help="print the tables from this saved JSON instead of scanning")
     ap.add_argument("--paper", action="store_true",
                     help="rewrite the coverage tables in paper/paper.md between the markers")
+    ap.add_argument("--check-paper", action="store_true",
+                    help="compare the tables against paper/paper.md and exit 1 if they differ, "
+                         "writing nothing")
     args = ap.parse_args()
     pinned = {}
     try:
@@ -238,6 +241,8 @@ def main():
         print("# no usable manifest at %s: HEADs are not pinned" % args.manifest, file=sys.stderr)
     if args.tables_from:
         rows = json.load(open(args.tables_from, encoding="utf-8"))
+        if args.check_paper:
+            raise SystemExit(_check_paper(rows))
         if args.paper:
             _write_paper(rows, args.tables_from)
             return
@@ -261,6 +266,18 @@ def main():
         print("# %s at %s: %s candidates" % (
             name, row["head"][:12],
             "no baseline" if row["candidates"] is None else row["candidates"]), file=sys.stderr)
+    if args.out or args.paper:
+        # A missing clone used to drop its row, which showed. Merging into an existing frame keeps
+        # the old row instead, so a partial scan silently republishes stale numbers and the paper
+        # regenerates from them with no diff. Refuse a partial scan outright.
+        try:
+            have = json.load(open(args.out or os.path.join(ROOT, "sampling", "coverage.json")))
+            known = {r["repo"] for r in have}
+        except (OSError, ValueError, KeyError):
+            known = set()
+        problem = partial_scan_problem([r["repo"] for r in rows], known)
+        if problem:
+            raise SystemExit(problem)
     if args.out:
         try:
             have = json.load(open(args.out))
@@ -284,14 +301,19 @@ def main():
     _print_tables(rows)
 
 
-def _write_paper(rows, source):
-    """The one place a frame becomes the paper's coverage tables.
+def partial_scan_problem(scanned, known):
+    """A message when a scan is about to republish rows it did not measure, else ""."""
+    missing = sorted(set(known) - set(scanned))
+    if not missing:
+        return ""
+    return ("this scan covered %d of the %d repositories in the frame; %s were not scanned, and "
+            "writing the frame or the paper from a partial scan would republish their old numbers. "
+            "Scan them, or pass --only with the full set."
+            % (len(set(scanned)), len(set(known) | set(scanned)), ", ".join(missing)))
 
-    Both the scan path and --tables-from go through here. They used to carry their own copies and
-    drifted: one printed a blank line first and the other did not, and the rows arrived in a
-    different order, so the two wrote two different papers and "regenerates with zero diff" could
-    not hold for both.
-    """
+
+def _paper_text(rows):
+    """The paper with its coverage tables replaced, without writing anything."""
     import io
     from contextlib import redirect_stdout
     buf = io.StringIO()
@@ -300,7 +322,27 @@ def _write_paper(rows, source):
     text = open(os.path.join(ROOT, "paper", "paper.md"), encoding="utf-8").read()
     start, end = "<!-- coverage:tables -->", "<!-- coverage:end -->"
     i, j = text.index(start) + len(start), text.index(end)
-    text = text[:i] + "\n" + buf.getvalue() + "\n" + text[j:]
+    return text[:i] + "\n" + buf.getvalue() + "\n" + text[j:]
+
+
+def _check_paper(rows):
+    """Exit status for --check-paper: 0 when the paper already matches, 1 when it does not."""
+    current = open(os.path.join(ROOT, "paper", "paper.md"), encoding="utf-8").read()
+    if _paper_text(rows) == current:
+        return 0
+    print("paper/paper.md does not match the frame: run --paper to regenerate it", file=sys.stderr)
+    return 1
+
+
+def _write_paper(rows, source):
+    """The one place a frame becomes the paper's coverage tables.
+
+    Both the scan path and --tables-from go through here. They used to carry their own copies and
+    drifted: one printed a blank line first and the other did not, and the rows arrived in a
+    different order, so the two wrote two different papers and "regenerates with zero diff" could
+    not hold for both.
+    """
+    text = _paper_text(rows)
     open(os.path.join(ROOT, "paper", "paper.md"), "w", encoding="utf-8").write(text)
     print("rewrote the coverage tables in paper/paper.md from %s" % source, file=sys.stderr)
 
