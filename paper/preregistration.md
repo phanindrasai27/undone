@@ -114,5 +114,12 @@ at any screen and the next one resumes there.
   command over the pinned clones, and `sampling/screened.jsonl` now holds 744 rows rather than the
   723 the frame above was written with: the earlier list lacked 22 in-window reverts the command
   finds and carried one, rails `8ceb72f0`, whose dates fall in 2019, outside the window. No share
-  moved by more than 1.5 points. The registered frame is left as it was written; the audit it was
-  registered for has not been run.
+  moved by more than 1.5 points; the largest was 0.8, on the share of source-touching reverts that
+  state a reason. The registered frame is left as it was written; the audit it was registered for
+  has not been run.
+- **2026-12-25, the repository count.** The frame above says eleven repositories. It has held twelve
+  since `0283931` on 20 December, the commit that widened the frame from the nine repositories in
+  `1177e21` to the twelve in the file today; that commit's message says eleven and its file holds
+  twelve, and no version of `sampling/candidates.jsonl` has ever held eleven. Why the count is
+  what it is is not recorded anywhere in the tree, so this entry states the difference and does not
+  explain it.

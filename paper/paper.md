@@ -395,7 +395,8 @@ that. It held 723 rows: it lacked 22 in-window reverts the command finds, and it
 command cannot produce, rails `8ceb72f0`, whose revert date and committer date are both 2019-12-20
 (`git show -s --format=%cd 8ceb72f0c43d4264ea74206363e06ce118e03fbf` prints `Fri Dec 20 16:34:32 2019
 -0800`), so it falls outside the window the command filters on. The rebuild adds the 22 and drops that
-one, and no share moves by more than 1.5 points: the largest is 0.6, on the headline, so what changed
+one, and no share moves by more than 1.5 points: the largest is 0.8, on the share of source-touching
+reverts that state a reason (42.9% to 43.8%), against 0.5 on the headline (28.6% to 29.2%), so what changed
 is the population rather than the screening. The 22 are committed at `sampling/extra-candidates.jsonl`
 so a reader of the earlier list can check each one against its repository.
 
