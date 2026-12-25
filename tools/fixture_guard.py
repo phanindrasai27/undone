@@ -213,9 +213,26 @@ def main():
     head = load(args.head)
     base_index = index(base)
 
-    added = [r for i, r in head.items() if i not in base]
+    # A row whose id is new but whose change is not is a rename, not an addition. Without this,
+    # correcting a fixture's id (a typo in the repo name, say) looked like adding a fixture that
+    # duplicates the one it replaced, and the contributor was told to undo their own fix.
+    gone = {i: r for i, r in base.items() if i not in head}
+    replaced = {}
+    for i, r in gone.items():
+        sha = r.get("bad_sha") or ""
+        if sha and sha not in replaced:
+            replaced[sha] = i
+    renamed, added = [], []
+    for i, r in head.items():
+        if i in base:
+            continue
+        if (r.get("bad_sha") or "") in replaced:
+            renamed.append(r)
+        else:
+            added.append(r)
+    renamed_from = {r["id"]: replaced[r["bad_sha"]] for r in renamed}
     edited = [r for i, r in head.items() if i in base and base[i] != r]
-    removed = [i for i in base if i not in head]
+    removed = [i for i in gone if i not in renamed_from.values()]
 
     gh = None
     if not args.offline:
@@ -226,16 +243,24 @@ def main():
             gh = GitHub(token)
 
     findings = []
-    for row in added + edited:
-        for rule, message in check_row(row, base_index, gh, args.offline):
+    for row in added + edited + renamed:
+        # a renamed row is compared against everything on the base branch except the row it
+        # replaces, which is the one it would otherwise collide with on every field
+        index_for_row = base_index
+        if row.get("id") in renamed_from:
+            drop = renamed_from[row["id"]]
+            index_for_row = {field: {k: v for k, v in values.items() if v != drop}
+                             for field, values in base_index.items()}
+        for rule, message in check_row(row, index_for_row, gh, args.offline):
             findings.append((row.get("id", "?"), rule, message))
 
     lines = ["<!-- undone-fixture-guard -->", "## Fixture check", ""]
-    if not added and not edited and not removed:
+    if not added and not edited and not renamed and not removed:
         lines += ["No fixture rows changed in this pull request, so there is nothing to check here.",
                   "The suite and the corpus job still run."]
     else:
-        summary = "%d added, %d edited, %d removed." % (len(added), len(edited), len(removed))
+        summary = "%d added, %d edited, %d renamed, %d removed." % (
+            len(added), len(edited), len(renamed), len(removed))
         lines += [summary, ""]
         if findings:
             lines += ["| fixture | rule | what to fix |", "|---|---|---|"]

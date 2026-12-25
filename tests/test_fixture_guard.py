@@ -74,6 +74,37 @@ class GuardTest(unittest.TestCase):
     def test_a_genuinely_new_row_passes(self):
         code, text = self.run_guard([fixture("0123abcd")], [fixture("0123abcd"), fixture("9999ffff")])
         self.assertEqual(code, 0, text)
+    def test_renaming_an_existing_fixture_passes(self):
+        row = fixture("0123abcd")
+        renamed = dict(row, id="rev-example_renamed-0123abcd")
+        code, text = self.run_guard([row], [renamed])
+        self.assertEqual(code, 0, text)
+        self.assertNotIn("duplicate", text)
+        self.assertIn("0 added, 0 edited, 1 renamed, 0 removed", text)
+
+    def test_a_new_row_that_reuses_a_revert_sha_fails(self):
+        row = fixture("0123abcd")
+        copy = fixture("9999ffff")
+        # the same revert as the existing fixture, but a different change and so a different id
+        copy["revert_sha"] = row["revert_sha"]
+        code, text = self.run_guard([row], [row, copy])
+        self.assertEqual(code, 1, text)
+        self.assertIn("duplicate", text)
+        self.assertIn("revert_sha", text)
+
+    def test_a_new_control_that_reuses_a_control_sha_fails(self):
+        def control(sha8):
+            return {"id": "clean-example_project-%s" % sha8, "class": "clean_change",
+                    "repo": "example/project", "sha": sha8 + ("a" * 32), "tier": "D",
+                    "bad_paths": ["pkg/mod.py"], "contributor": "example",
+                    "truth": "this change was never reverted", "repro": ["git -C <repo> show %s" % (sha8 + ("a" * 32))]}
+        base = control("0123abcd")
+        copy = control("9999ffff")
+        copy["sha"] = base["sha"]
+        code, text = self.run_guard([base], [base, copy])
+        self.assertEqual(code, 1, text)
+        self.assertIn("duplicate", text)
+
 
 if __name__ == "__main__":
     unittest.main()
