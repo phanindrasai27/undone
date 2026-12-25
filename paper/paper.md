@@ -383,7 +383,6 @@ status of a coverage measurement of this kind: what the harness loses in princip
 revert, and what it loses in practice also depends on how the clone was made.
 
 <!-- coverage:tables -->
-
 Window: reverts dated on or after 2020-01-01.
 
 | repository | branch | HEAD | commits | subject says revert | carries the line | subject revert, no line | line, no sha | line, target not in clone | candidates | revert of a revert |

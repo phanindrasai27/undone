@@ -31,8 +31,8 @@ counting:
 	python3 sampling/counting.py
 
 coverage:
-	python3 sampling/coverage.py --since 2020-01-01 --paper
-	python3 sampling/coverage.py --since 2020-01-01
+	python3 sampling/coverage.py --since 2020-01-01 --out sampling/coverage.json
+	python3 sampling/coverage.py --tables-from sampling/coverage.json --paper
 
 recount:
 	python3 sampling/pin_clones.py --dir .counting-clones

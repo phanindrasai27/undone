@@ -166,9 +166,15 @@ def scan(repo_path, name, since=None, pinned_head=None):
     # committed candidates) and stays null where there is no baseline; this one is always a number.
     targets_absent = 0
     if parsed:
+        # distinct targets: a count of absent commits, not of reverts, so it is not comparable with
+        # the unresolved column, which counts seen commits whose target the harness did not keep
         wanted = sorted(set(parsed.values()))
         rc, out = git(repo_path, ["cat-file", "--batch-check=%(objectname) %(objecttype)"],
                       stdin="\n".join(wanted) + "\n")
+        if rc != 0:
+            # a wholesale git failure must not read as "no absent targets"
+            raise SystemExit("cat-file failed in %s, so absent targets cannot be counted: %s"
+                             % (repo_path, out.strip()[:200]))
         for line in out.splitlines():
             parts = line.split()
             if len(parts) != 2 or parts[1] != "commit":
@@ -205,6 +211,7 @@ def scan(repo_path, name, since=None, pinned_head=None):
         "candidates_not_in_clone": len(missing_from_clone) if committed else None,
         "revert_of_revert": len(revert_of_revert) if committed else None,
         "targets_absent": targets_absent,
+        "targets_absent_distinct": True,
     }
 
 
@@ -232,19 +239,7 @@ def main():
     if args.tables_from:
         rows = json.load(open(args.tables_from, encoding="utf-8"))
         if args.paper:
-            import io
-            from contextlib import redirect_stdout
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                _print_tables(rows)
-            paper = os.path.join(ROOT, "paper", "paper.md")
-            text = open(paper, encoding="utf-8").read()
-            start, end = "<!-- coverage:tables -->", "<!-- coverage:end -->"
-            i, j = text.index(start) + len(start), text.index(end)
-            text = text[:i] + "\n" + buf.getvalue() + "\n" + text[j:]
-            open(paper, "w", encoding="utf-8").write(text)
-            print("rewrote the coverage tables in %s from %s" % (paper, args.tables_from),
-                  file=sys.stderr)
+            _write_paper(rows, args.tables_from)
             return
         _print_tables(rows)
         return
@@ -273,26 +268,41 @@ def main():
             have = []
         by_repo = {r["repo"]: r for r in have}
         by_repo.update({r["repo"]: r for r in rows})
-        json.dump([by_repo[k] for k in sorted(by_repo)], open(args.out, "w"), indent=1)
+        # keep the frame's own order, so a table regenerated from this file is the same table the
+        # scan prints. Sorting alphabetically reordered the paper's rows and made --tables-from
+        # write a different paper from the one the scan writes.
+        def order(name):
+            return (REPOS.index(name), "") if name in REPOS else (len(REPOS), name)
+        json.dump([by_repo[k] for k in sorted(by_repo, key=order)], open(args.out, "w"), indent=1)
         print("# %d repositories in %s" % (len(by_repo), args.out), file=sys.stderr)
     if args.paper:
-        import io
-        from contextlib import redirect_stdout
-        buf = io.StringIO()
-        with redirect_stdout(buf):
-            print("")
-            _print_tables(rows)
-        text = open(os.path.join(ROOT, "paper", "paper.md"), encoding="utf-8").read()
-        start, end = "<!-- coverage:tables -->", "<!-- coverage:end -->"
-        i, j = text.index(start) + len(start), text.index(end)
-        text = text[:i] + "\n" + buf.getvalue() + "\n" + text[j:]
-        open(os.path.join(ROOT, "paper", "paper.md"), "w", encoding="utf-8").write(text)
-        print("rewrote the coverage tables in paper/paper.md", file=sys.stderr)
+        _write_paper(rows, "the clones")
         return
     if args.json:
         print(json.dumps(rows, indent=1))
         return
     _print_tables(rows)
+
+
+def _write_paper(rows, source):
+    """The one place a frame becomes the paper's coverage tables.
+
+    Both the scan path and --tables-from go through here. They used to carry their own copies and
+    drifted: one printed a blank line first and the other did not, and the rows arrived in a
+    different order, so the two wrote two different papers and "regenerates with zero diff" could
+    not hold for both.
+    """
+    import io
+    from contextlib import redirect_stdout
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        _print_tables(rows)
+    text = open(os.path.join(ROOT, "paper", "paper.md"), encoding="utf-8").read()
+    start, end = "<!-- coverage:tables -->", "<!-- coverage:end -->"
+    i, j = text.index(start) + len(start), text.index(end)
+    text = text[:i] + "\n" + buf.getvalue() + "\n" + text[j:]
+    open(os.path.join(ROOT, "paper", "paper.md"), "w", encoding="utf-8").write(text)
+    print("rewrote the coverage tables in paper/paper.md from %s" % source, file=sys.stderr)
 
 
 def _print_tables(rows):
