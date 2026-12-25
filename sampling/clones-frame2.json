@@ -1,0 +1,91 @@
+{
+ "scanned": "2026-12-25",
+ "window_since": "2020-01-01",
+ "how": "Fourteen repositories not used by the paper's frame, cloned with git clone --filter=blob:none and read at the default branch HEADs recorded here. `make frame2` checks them out and re-runs the union screen.",
+ "repos": [
+  {
+   "repo": "pallets/flask",
+   "branch": "main",
+   "head_sha": "49943b5a94413a530761350f04e896f76e8d620e",
+   "commits": 5566
+  },
+  {
+   "repo": "pydantic/pydantic",
+   "branch": "main",
+   "head_sha": "836193d58ead4c01554beb88d287f39b289841b8",
+   "commits": 6036
+  },
+  {
+   "repo": "encode/httpx",
+   "branch": "master",
+   "head_sha": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+   "commits": 1529
+  },
+  {
+   "repo": "psf/black",
+   "branch": "main",
+   "head_sha": "5e66582788b1b7f418060f8b1ed60b8c10019237",
+   "commits": 2629
+  },
+  {
+   "repo": "python-poetry/poetry",
+   "branch": "main",
+   "head_sha": "1cc21e174537f09e6786442d88d6aa855ad69dae",
+   "commits": 3933
+  },
+  {
+   "repo": "jekyll/jekyll",
+   "branch": "master",
+   "head_sha": "97c3bdc822df9d5bea4c269b29a28de5a5e29d70",
+   "commits": 11881
+  },
+  {
+   "repo": "rubocop/rubocop",
+   "branch": "master",
+   "head_sha": "54364192cf13be44629d393707ba1d1463236672",
+   "commits": 18449
+  },
+  {
+   "repo": "google/guava",
+   "branch": "master",
+   "head_sha": "8828ed0cfa6f7c2b396982d87648854f5e8fc7a1",
+   "commits": 7772
+  },
+  {
+   "repo": "spf13/cobra",
+   "branch": "main",
+   "head_sha": "7e347144575b042e329f09a3d14110197f6d293a",
+   "commits": 1108
+  },
+  {
+   "repo": "go-gorm/gorm",
+   "branch": "master",
+   "head_sha": "ead4e04ba7c6a49654649131e587133b1d9f3eca",
+   "commits": 2800
+  },
+  {
+   "repo": "serde-rs/serde",
+   "branch": "master",
+   "head_sha": "8efca92505350244fc238dedb719d9d28b00bb21",
+   "commits": 4391
+  },
+  {
+   "repo": "BurntSushi/ripgrep",
+   "branch": "master",
+   "head_sha": "496a9db8afade4e21334133af92fabff15f7cf4e",
+   "commits": 2382
+  },
+  {
+   "repo": "axios/axios",
+   "branch": "v1.x",
+   "head_sha": "c044b62edc4eca49a19928a12cd480d706054e9f",
+   "commits": 2329
+  },
+  {
+   "repo": "expressjs/express",
+   "branch": "master",
+   "head_sha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+   "commits": 6186
+  }
+ ]
+}

@@ -230,7 +230,10 @@ Ethics: public repositories only, no human subjects, no private data. Quoted rev
 
 ### 5.1 The counting result
 
-Twelve repositories supply 723 reverted changes: spring-projects/spring-boot, rails/rails, Homebrew/brew,
+Twelve repositories supply the 723 reverted changes counted here. The 723 are a fixed list, committed at
+`sampling/candidates.jsonl` and built on 20 December; they are not "the reverts in these repositories",
+and a fresh scan today over the same clones produces 744, a difference Section 5.4 records and does not
+explain. The repositories are spring-projects/spring-boot, rails/rails, Homebrew/brew,
 clap-rs/clap, prometheus/prometheus, django/django, vuejs/core, cli/cli, pytest-dev/pytest,
 tokio-rs/tokio, fastlane/fastlane and gin-gonic/gin, in Ruby, Java, Go, Python, Rust and TypeScript.
 Each one names the commit it undoes and passes the discovery rules in Section 3.3. Two repositories
@@ -351,8 +354,8 @@ while counting in nothing that the harness misses.
 
 Those quantities are in the generated table at the end of this section, printed from
 `sampling/coverage.json` rather than typed as a table here: the union population, how much of it the
-harness sees, how many of the reverts it sees name a target that is not in the clone, and how many of
-the ones it keeps are themselves reverted later. The prose above and below names some of those
+harness sees, how many of the reverts it sees it does not keep as candidates, how many of those name a
+commit absent from the clone, and how many of the ones it keeps are themselves reverted later. The prose above and below names some of those
 numbers so the section reads; the table is the copy a re-run replaces, and the prose is not.
 
 Over the union, 754 touch a source file and 278 both touch source and state a reason: 25.7% of
@@ -376,16 +379,19 @@ and one rails revert carries a 2019-12-20 author date, so this table's candidate
 against the 723 in 5.1. The union is screened directly, by one pass over the union, rather than
 assembled from the other two tables.
 
-One number here is a property of the clone, not of the repository. The targets absent from the clone
-were 3 in the earlier run and 25 in this one, because the clones differ in which objects they hold. A
-reader who re-runs this will get whichever number their own clone produces, and that is the honest
-status of a coverage measurement of this kind: what the harness loses in principle is the hand-written
-revert, and what it loses in practice also depends on how the clone was made.
+The 25 reverts the harness sees and does not keep are not all of one kind. Three name a commit
+that is absent from the clone; the other 22 are reverts the committed candidate list does not
+contain, and its provenance does not record why. That list was built on 20 December and the
+clones it was built from were not recorded until two days later, so the difference cannot be
+attributed from what is committed. Re-running the harness over the same clones today produces
+744 candidates against the 723 the paper counts, concentrated in django (8) and rails (11). The
+paper's numbers are a count over the committed list, and Section 5.6 is the only place a share
+over a freshly scanned population appears.
 
 <!-- coverage:tables -->
 Window: reverts dated on or after 2020-01-01.
 
-| repository | branch | HEAD | commits | subject says revert | carries the line | subject revert, no line | line, no sha | line, target not in clone | candidates | revert of a revert |
+| repository | branch | HEAD | commits | subject says revert | carries the line | subject revert, no line | line, no sha | seen, not kept as a candidate | candidates | revert of a revert |
 |---|---|---|---|---|---|---|---|---|---|---|
 | prometheus/prometheus | main | 1eaafd77 | 19631 | 48 | 37 | 24 | 0 | 0 | 37 | 2 |
 | cli/cli | trunk | 6fa5b58f | 12844 | 47 | 26 | 25 | 0 | 0 | 26 | 1 |
@@ -409,7 +415,8 @@ The union population, with coverage as rows:
 | the harness sees (carries the line) | 747 | | | | 69.0% of the union | |
 | it does not see (no line) | 335 | | | | 31.0% of the union | |
 | of those it sees: subject does not start with Revert | 123 | | | | | |
-| of those it sees: target not in the clone | 25 | | | | | |
+| of those it sees: not kept as a candidate | 25 | | | | | |
+| of those: the named commit is absent from the clone | 3 | | | | | |
 | of those it keeps: themselves reverted later | 36 | | | | | |
 
 Per repository, over the union:
@@ -473,6 +480,60 @@ than re-running the algorithm. And five of its cases were fixtures the same code
 labelled, so the labeller was not blind for those. One registration, a sample regenerated from the
 registered seed by the registered code, and a frame that excludes anything the labeller has already
 seen.
+
+### 5.6 An independent frame
+
+The twelve repositories in 5.1 were chosen for use and for language coverage, so the pooled figure
+answers "what do these twelve show". To find out whether the number is a property of those twelve,
+the same union screen was run over fourteen repositories that appear nowhere else in this paper, in
+six languages, on 25 December 2026, with the same window (reverts dated on or after 2020-01-01) and
+the same two rules. The scan is committed at `sampling/frame2.json`, the fourteen clones are pinned by
+HEAD in `sampling/clones-frame2.json`, and `make frame2` checks them out and reproduces it. Every clone
+is read at the branch and commit recorded in the table below.
+
+The frame is small, and that is the first thing to say about it: 142 reverted changes, 92 of them
+touching a source file. Of those, 38 state a reason, which is 26.8% of the frame
+(20.2 to 34.6) and 41.3% of the 92 that touch source (31.8 to 51.5),
+against 25.7% and 36.9% over the paper's frame.
+
+What this cannot do. At 142 changes the interval is about seven points wide, so the frame cannot
+separate 25.7% from 30%, and it says nothing about a project outside these fourteen. It is not a
+confirmation, and read as one it would be doing the work an interval is supposed to do.
+
+What it can do. An independent set of projects does not move the share much, which is the objection
+the frame was built to answer. And the per-repository spread is wider than the pooled figure is
+precise: no source-touching revert in serde, gorm or express states a reason, while every one in
+guava and ripgrep does. The share is a property of the project, and a single number over any frame is
+a weighted average of projects that differ by more than the average admits.
+
+Only the union columns are comparable with 5.1 and 5.4. `candidates`, `revert_of_revert` and
+`unresolved` are measured against the harness's committed candidate list, which exists for the
+paper's twelve and not for these fourteen, so they are left out rather than reported as zero. The
+baseline-free loss, named commits absent from the clone, is 1 of the 80 reverts that carry the
+line, against 3 in the paper's frame. Those two are counts of absent commits, not of reverts, and
+they are not the same quantity as the 25 reverts the harness sees and does not keep in 5.4: that
+number counts reverts the candidate list does not contain, and the difference between the two is the
+subject of that paragraph.
+
+| repository | language | branch | HEAD | commits | reverted changes | touch a source file | touch source and state a reason | share of those touching source |
+|---|---|---|---|---|---|---|---|---|
+| pydantic/pydantic | Python | main | 836193d58ead | 6036 | 43 | 30 | 12 | 40% |
+| rubocop/rubocop | Ruby | master | 54364192cf13 | 18449 | 20 | 8 | 6 | 75% |
+| axios/axios | JavaScript | v1.x | c044b62edc4e | 2329 | 16 | 13 | 3 | 23% |
+| jekyll/jekyll | Ruby | master | 97c3bdc822df | 11881 | 12 | 9 | 7 | 78% |
+| python-poetry/poetry | Python | main | 1cc21e174537 | 3933 | 11 | 8 | 1 | 12% |
+| psf/black | Python | main | 5e66582788b1 | 2629 | 10 | 7 | 2 | 29% |
+| serde-rs/serde | Rust | master | 8efca9250535 | 4391 | 9 | 3 | 0 | 0% |
+| encode/httpx | Python | master | e347fb5e93b9 | 1529 | 5 | 4 | 2 | 50% |
+| google/guava | Java | master | 8828ed0cfa6f | 7772 | 5 | 3 | 3 | 100% |
+| go-gorm/gorm | Go | master | ead4e04ba7c6 | 2800 | 3 | 3 | 0 | 0% |
+| expressjs/express | JavaScript | master | 43fca52d28a4 | 6186 | 3 | 1 | 0 | 0% |
+| pallets/flask | Python | main | 49943b5a9441 | 5566 | 2 | 0 | 0 | - |
+| spf13/cobra | Go | main | 7e347144575b | 1108 | 2 | 2 | 1 | 50% |
+| BurntSushi/ripgrep | Rust | master | 496a9db8afad | 2382 | 1 | 1 | 1 | 100% |
+
+Two of these repositories supply a single source-touching revert each, so their 0% and 100% are
+illustrations of the spread rather than estimates of anything.
 
 ## 6. Threats to validity
 

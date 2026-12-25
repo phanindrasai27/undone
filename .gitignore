@@ -7,3 +7,4 @@ build/
 *.egg-info/
 .undone-acceptance/
 .counting-clones/
+.frame2-clones/

@@ -319,7 +319,7 @@ def _print_tables(rows):
     def cell(value):
         return "-" if value is None else "%d" % value
     print("| repository | branch | HEAD | commits | subject says revert | carries the line | "
-          "subject revert, no line | line, no sha | line, target not in clone | candidates | "
+          "subject revert, no line | line, no sha | seen, not kept as a candidate | candidates | "
           "revert of a revert |")
     print("|---|---|---|---|---|---|---|---|---|---|---|")
     for r in rows:
@@ -348,9 +348,11 @@ def _print_tables(rows):
         sum(r["missed"] for r in rows), 100.0 * sum(r["missed"] for r in rows) / U))
     print("| of those it sees: subject does not start with Revert | %d | | | | | |" % (
         sum(r["seen_without_revert_subject"] for r in rows)))
-    print("| of those it sees: target not in the clone | %s | | | | | |" % (
+    print("| of those it sees: not kept as a candidate | %s | | | | | |" % (
         cell(sum(r["unresolved"] for r in rows if r["unresolved"] is not None))
         if has["unresolved"] else "-"))
+    print("| of those: the named commit is absent from the clone | %d | | | | | |" % (
+        sum(r["targets_absent"] for r in rows)))
     print("| of those it keeps: themselves reverted later | %s | | | | | |" % (
         cell(sum(r["revert_of_revert"] for r in rows if r["revert_of_revert"] is not None))
         if has["revert_of_revert"] else "-"))
