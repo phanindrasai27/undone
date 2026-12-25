@@ -110,3 +110,9 @@ at any screen and the next one resumes there.
   appearance and a case near the end has no room. The first version of the draw placed three
   repeats four to eleven screens later instead; no labels existed, so the rule was fixed rather
   than the placement excused.
+- **2026-12-25, before any label existed.** The counting frame was rebuilt from the documented
+  command over the pinned clones, and `sampling/screened.jsonl` now holds 744 rows rather than the
+  723 the frame above was written with: the earlier list lacked 22 in-window reverts the command
+  finds and carried one, rails `8ceb72f0`, whose dates fall in 2019, outside the window. No share
+  moved by more than 1.5 points. The registered frame is left as it was written; the audit it was
+  registered for has not been run.
