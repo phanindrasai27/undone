@@ -41,8 +41,9 @@ def git(repo, args, check=False):
     return p.returncode, p.stdout
 
 
-def clone_path(name):
-    return os.path.join(REPOS, name.replace("/", "_", 1))
+def clone_path(name, base=None):
+    """Where a repository's clone lives. `base` is the directory to look in, default repos/."""
+    return os.path.join(base or REPOS, name.replace("/", "_", 1))
 
 
 def ensure_clone(name, pin=None):
@@ -187,13 +188,20 @@ def main():
               file=sys.stderr)
         return
 
+    explicit = set(args.repo)
     rows = []
     for name in dict.fromkeys(names):
-        path = clone_path(name)
+        path = clone_path(name, args.repos)
         if args.clone or args.from_manifest:
             path, head = ensure_clone(name, pinned.get(name))
             print(f"# {name} at {head[:12]}", file=sys.stderr)
         elif not os.path.isdir(path):
+            if name in explicit:
+                # A named repository with no clone is a typo or the wrong --repos, and skipping it
+                # writes an empty or short output file that reports success. A list may legitimately
+                # name repositories that were never cloned, so only an explicit --repo refuses.
+                raise SystemExit("no clone for %s at %s: pass --repos with the directory holding it, "
+                                 "or --clone to fetch it" % (name, path))
             print(f"# skipped {name}: no clone at {path} (pass --clone)", file=sys.stderr)
             continue
         n = 0
