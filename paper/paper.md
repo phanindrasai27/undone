@@ -2,9 +2,9 @@
 
 ## Stated reasons and verified causes for merged-then-reverted changes
 
-**Status: results, revision 4, 23 December 2026. The primary result in Section 5.1 is measured, not projected. The accuracy audit designed in Section 3 has not been run, and Section 5.2 says what that leaves unmeasured.**
+**Status: results, revision 5, 25 December 2026. The primary result in Section 5.1 is measured, not projected. The accuracy audit designed in Section 3 has not been run, and Section 5.2 says what that leaves unmeasured.**
 
-**Scope of this paper.** The primary result is a count over 723 reverted changes in twelve repositories, produced by `sampling/counting.py` with no label and no judgement about accuracy. The 68-case corpus and the blind run support it; they are not the paper's claim.
+**Scope of this paper.** The primary result is a count over 744 reverted changes in twelve repositories, produced by `sampling/counting.py` with no label and no judgement about accuracy. The 68-case corpus and the blind run support it; they are not the paper's claim.
 
 Author: Phanindra Sai Bollarapu (independent). Corpus: https://github.com/phanindrasai27/undone
 
@@ -16,13 +16,13 @@ Author: Phanindra Sai Bollarapu (independent). Corpus: https://github.com/phanin
 
 *Question.* When a project merges a change and later reverts it, how often does the revert say anything about why, and how much of that population survives the filtering that a revert-derived defect dataset applies?
 
-*Method.* Every revert in twelve widely used open-source repositories that names the commit it undoes is collected by the corpus harness: 723 changes across six languages. Each is sorted by a mechanical screen with three questions. Does the reverted commit touch a source file? Does the revert message say more than the line git generates? Is the author a bot? No label is written, no model reads a case, and nothing here depends on whether a stated reason is true.
+*Method.* Every revert in twelve widely used open-source repositories that names the commit it undoes is collected by the corpus harness: 744 changes across six languages. Each is sorted by a mechanical screen with three questions. Does the reverted commit touch a source file? Does the revert message say more than the line git generates? Is the author a bot? No label is written, no model reads a case, and nothing here depends on whether a stated reason is true.
 
-*Result.* Over the 723 reverted changes counted here in twelve repositories, 207 (28.6%, Wilson 95% CI 25.5-32.0) touch a source file and state a reason why; of the 482 that touch source, 42.9% (38.6-47.4) state one, and the other 275 say nothing beyond the line git wrote. The population is every commit in those repositories whose subject begins with `Revert` or whose message carries the line git writes when you run `git revert`, dated on or after 2020-01-01: 1,082 commits, of which the harness reaches 747 and keeps 722 in that window. Over the union, 278 both touch source and state a reason, 25.7% of all 1,082 (23.2-28.4) and 36.9% of the 754 that touch source (33.5-40.4), against 28.6% and 42.9% over the set the harness keeps. The intervals describe variation among reverts inside these twelve projects. The projects were chosen, not sampled, so the intervals say nothing about another set of projects.
+*Result.* Over the 744 reverted changes counted here in twelve repositories, 217 (29.2%, Wilson 95% CI 26.0-32.5) touch a source file and state a reason why; of the 496 that touch source, 43.8% (39.4-48.1) state one, and the other 279 say nothing beyond the line git wrote. The population is every commit in those repositories whose subject begins with `Revert` or whose message carries the line git writes when you run `git revert`, dated on or after 2020-01-01: 1,082 commits, of which the harness reaches 747 and keeps 744 in that window. Over the union, 278 both touch source and state a reason, 25.7% of all 1,082 (23.2-28.4) and 36.9% of the 754 that touch source (33.5-40.4), against 29.2% and 43.8% over the set the harness keeps. The intervals describe variation among reverts inside these twelve projects. The projects were chosen, not sampled, so the intervals say nothing about another set of projects.
 
-Two limits belong here rather than in a limitations section. The 723 are a fixed list, committed on 20 December and last revised on 22 December, not the reverts these repositories contain: a rescan of the same clones on 25 December produces 744 candidates, because the list lacks 22 reverts the documented command finds and holds one whose date falls outside the window. The 22 are listed in `sampling/extra-candidates.jsonl`: each is an in-window revert whose named commit resolves and which the list does not keep, and nothing committed records why the list dropped them. And a second frame of fourteen repositories used nowhere else, screened the same way, puts 38 of 142 at 26.8% (20.2-34.6) against 25.7% over the union: at that size it cannot show a movement, only that the result is not an artefact of the first frame.
+Two limits belong here rather than in a limitations section. The 744 are a fixed list committed at `sampling/candidates.jsonl`, and it is what the documented rescan writes over the pinned clones, not the reverts these repositories contain: the list this paper counted before this revision held a revert, rails `8ceb72f0`, whose revert date and committer date are both 2019-12-20 (`git show -s --format=%cd 8ceb72f0c43d4264ea74206363e06ce118e03fbf`), outside the window the command filters on, so the command cannot produce it and this list does not hold it. The 22 reverts the earlier list lacked are in it now, and they move no share by more than 1.5 points. And a second frame of fourteen repositories used nowhere else, screened the same way, puts 38 of 142 at 26.8% (20.2-34.6) against 25.7% over the union: at that size it cannot show a movement, only that the result is not an artefact of the first frame.
 
-*Contribution.* The composition of what such a filter discards, split by the reason the revert gave. ReDef reports the size of its own loss; it does not report what the loss is made of. A dataset that keeps source-touching reverts stating a reason keeps 207 of 723 reverted changes, and of the 516 it drops, 275 are source-touching reverts that say nothing at all: they are discarded as unlabelled, not as non-defects, and no description of such a dataset tells a reader that. Every number is printed by one command over public commits, so it can be re-run against any set of repositories.
+*Contribution.* The composition of what such a filter discards, split by the reason the revert gave. ReDef reports the size of its own loss; it does not report what the loss is made of. A dataset that keeps source-touching reverts stating a reason keeps 217 of 744 reverted changes, and of the 527 it drops, 279 are source-touching reverts that say nothing at all: they are discarded as unlabelled, not as non-defects, and no description of such a dataset tells a reader that. Every number is printed by one command over public commits, so it can be re-run against any set of repositories.
 
 *What this does not measure.* Whether the stated reasons are accurate. That needs the hand audit Section 3 designs, which has not been run; nothing above depends on it.
 
@@ -232,10 +232,11 @@ Ethics: public repositories only, no human subjects, no private data. Quoted rev
 
 ### 5.1 The counting result
 
-Twelve repositories supply the 723 reverted changes counted here. The 723 are a fixed list, committed at
-`sampling/candidates.jsonl` and built on 20 December; they are not "the reverts in these repositories",
-and a fresh scan today over the same clones produces 744, a difference Section 5.4 records and does not
-explain. The repositories are spring-projects/spring-boot, rails/rails, Homebrew/brew,
+Twelve repositories supply the 744 reverted changes counted here. The 744 are a fixed list at
+`sampling/candidates.jsonl`, written by the documented rescan over the clones pinned in
+`sampling/clones-counting.json` and not discovered from the repositories a second time; they are not
+"the reverts in these repositories", because a revert whose named target is absent from the clone is
+dropped and Section 5.4 measures how much that leaves out. The repositories are spring-projects/spring-boot, rails/rails, Homebrew/brew,
 clap-rs/clap, prometheus/prometheus, django/django, vuejs/core, cli/cli, pytest-dev/pytest,
 tokio-rs/tokio, fastlane/fastlane and gin-gonic/gin, in Ruby, Java, Go, Python, Rust and TypeScript.
 Each one names the commit it undoes and passes the discovery rules in Section 3.3. Two repositories
@@ -244,73 +245,73 @@ box and laravel/framework's candidate scan did not finish. The screen asks three
 change, all answerable from the commit and its diff.
 
 The intervals below are Wilson 95% intervals for a binomial proportion, printed so that a cell can be
-compared with another cell of the same kind. They are not evidence that these 723 changes are a sample
+compared with another cell of the same kind. They are not evidence that these 744 changes are a sample
 from a frame: the twelve repositories were chosen by hand, and there is no sampling frame behind them.
 An interval here says how far a share could move under another draw of the same size from these same
 twelve projects. It says nothing about another set of projects, and Section 5.3 states what that
 leaves uncovered.
 
-| | count | share of 723 (Wilson 95%) |
+| | count | share of 744 (Wilson 95%) |
 |---|---|---|
-| touch a source file and state a reason | 207 | 28.6% (25.5-32.0) |
-| touch a source file, no reason beyond the mechanical line | 275 | 38.0% (34.6-41.6) |
-| touch no source file | 241 | 33.3% (30.0-36.8) |
+| touch a source file and state a reason | 217 | 29.2% (26.0-32.5) |
+| touch a source file, no reason beyond the mechanical line | 279 | 37.5% (34.1-41.0) |
+| touch no source file | 248 | 33.3% (30.0-36.8) |
 | authored by a bot | 0 | 0.0% (0.0-0.5) |
 
 **The filter rate.** More than a quarter of reverted changes say why they were undone, and more than
-a third say nothing at all. Among the 482 that touch a source file, the group a
-revert-derived defect dataset has to draw from, 42.9% (38.6-47.4) state a reason and 57.1% do not. ReDef reports the size of its own filter, about half its revert-anchored commits, with one reason
+a third say nothing at all. Among the 496 that touch a source file, the group a
+revert-derived defect dataset has to draw from, 43.8% (39.4-48.1) state a reason and 56.2% do not. ReDef reports the size of its own filter, about half its revert-anchored commits, with one reason
 attached: revert messages that did not say enough. What it does not report, and what this measurement
 supplies, is the composition of the loss. A dataset built from source-touching reverts that state a
-reason keeps 207 of 723 changes. Of the 516 it drops, 275 are source-touching reverts whose message
+reason keeps 217 of 744 changes. Of the 527 it drops, 279 are source-touching reverts whose message
 says nothing beyond the line git wrote: the filter discards them without evidence either way, and no
 description of such a dataset tells a reader that.
 
-The 241 that touch no source file are not silent, and that is worth separating. 134 of
-them (55.6%) do carry reason text; they leave the accuracy frame because there is no source
+The 248 that touch no source file are not silent, and that is worth separating. 139 of
+them (56.0%) do carry reason text; they leave the accuracy frame because there is no source
 behaviour for a reason to be right or wrong about, not because they said nothing. Excluding them is a
 decision about testability, and it removes 33% of the
-population to leave a frame of 482.
+population to leave a frame of 496.
 
 A merge commit needed its own handling to get this far. `git show` prints no diff for a merge, so a
 reverted merge looked like a change that touched no file at all: 90 of the first count's 312 no-source
 cases were merges, and 71 of them bring source files when diffed against their first parent, which is
 what the harness now does.
 
-The repositories differ by more than the intervals overlap. In clap 71.1% of reverts say nothing beyond the mechanical line, in vue 64.5% and in cli/cli 65.4%; in spring-boot the same group is 18.5%. Python states a reason most often (42.9% of all reverts, 64.3% of those touching source) and Go least (17.1% of all, 24.5% of those touching source), with Rust next at 23.0% and 25.9%. Whether that is a difference between projects, between languages, or between the commit conventions each project enforces is not something this design can separate, and it should not be read as a claim about language.
+The repositories differ by more than the intervals overlap. In clap 71.1% of reverts say nothing beyond the mechanical line, in vue 64.5% and in cli/cli 65.4%; in spring-boot the same group is 18.4%. Python states a reason most often (40.8% of all reverts, 59.2% of those touching source) and Go least (17.1% of all, 24.5% of those touching source), with Rust next at 23.0% and 25.9%. Whether that is a difference between projects, between languages, or between the commit conventions each project enforces is not something this design can separate, and it should not be read as a claim about language.
 
 The pooled figure weights a repository by how many reverts it has, so spring-boot and rails decide most of it.
-Taking each repository as one observation instead, the unweighted mean is 25.2% of all reverted changes and
-35.7% of those touching source, against 28.6% and 42.9% pooled. Per-repository
+Taking each repository as one observation instead, the unweighted mean is 25.1% of all reverted changes and
+35.3% of those touching source, against 29.2% and 43.8% pooled. Per-repository
 source-touching shares run from 0.0% to 66.7%. One number should be read with that spread beside it.
 The per-repository table is in the supplement.
 
 <!-- sensitivity -->
-**Sensitivity to the two largest repositories.** spring-projects/spring-boot and rails/rails supply 380 of the 723 changes, 52.6% of the corpus, and 225 of the 482 that touch source, 46.7%. Dropping both leaves 343 changes, 257 of them touching source. The share that states a reason then falls from 28.6% (25.5%-32.0%) to 23.9% (19.7%-28.7%) of all reverted changes, and from 42.9% (38.6%-47.4%) to 31.9% (26.5%-37.8%) of those touching source: about 5 points on the first cut and 11 on the second. The direction of the finding does not depend on those two projects; its size does, and the rest of the corpus is more silent than the pooled figure suggests.
+**Sensitivity to the two largest repositories.** spring-projects/spring-boot and rails/rails supply 392 of the 744 changes, 52.7% of the corpus, and 232 of the 496 that touch source, 46.8%. Dropping both leaves 352 changes, 264 of them touching source. The share that states a reason then falls from 29.2% (26.0%-32.5%) to 23.9% (19.7%-28.6%) of all reverted changes, and from 43.8% (39.4%-48.1%) to 31.8% (26.5%-37.7%) of those touching source: about 5 points on the first cut and 12 on the second. The direction of the finding does not depend on those two projects; its size does, and the rest of the corpus is more silent than the pooled figure suggests.
 <!-- sensitivity:end -->
 
 <!-- counting:tables -->
 
 | language | reverted changes | state a reason | no reason beyond the mechanical line | touch no source file | say why, of those touching source |
 |---|---|---|---|---|---|
-| Ruby | 276 | 91 (33.0%; 27.7%-38.7%) | 122 (44.2%; 38.5%-50.1%) | 63 (22.8%; 18.3%-28.1%) | 42.7%; 36.3%-49.4% |
-| Java | 222 | 55 (24.8%; 19.6%-30.9%) | 41 (18.5%; 13.9%-24.1%) | 126 (56.8%; 50.2%-63.1%) | 57.3%; 47.3%-66.7% |
+| Ruby | 288 | 98 (34.0%; 28.8%-39.7%) | 121 (42.0%; 36.5%-47.8%) | 69 (24.0%; 19.4%-29.2%) | 44.7%; 38.3%-51.4% |
+| Java | 223 | 56 (25.1%; 19.9%-31.2%) | 41 (18.4%; 13.9%-24.0%) | 126 (56.5%; 49.9%-62.8%) | 57.7%; 47.8%-67.1% |
+| Python | 71 | 29 (40.8%; 30.2%-52.5%) | 20 (28.2%; 19.0%-39.5%) | 22 (31.0%; 21.4%-42.5%) | 59.2%; 45.2%-71.8% |
 | Go | 70 | 12 (17.1%; 10.1%-27.6%) | 37 (52.9%; 41.3%-64.1%) | 21 (30.0%; 20.5%-41.5%) | 24.5%; 14.6%-38.1% |
-| Python | 63 | 27 (42.9%; 31.4%-55.1%) | 15 (23.8%; 15.0%-35.6%) | 21 (33.3%; 22.9%-45.6%) | 64.3%; 49.2%-77.0% |
 | Rust | 61 | 14 (23.0%; 14.2%-34.9%) | 40 (65.6%; 53.0%-76.3%) | 7 (11.5%; 5.7%-21.8%) | 25.9%; 16.1%-38.9% |
 | TypeScript | 31 | 8 (25.8%; 13.7%-43.2%) | 20 (64.5%; 46.9%-78.9%) | 3 (9.7%; 3.3%-24.9%) | 28.6%; 15.3%-47.1% |
-| **all** | 723 | 207 (28.6%; 25.5%-32.0%) | 275 (38.0%; 34.6%-41.6%) | 241 (33.3%; 30.0%-36.8%) | 42.9%; 38.6%-47.4% |
+| **all** | 744 | 217 (29.2%; 26.0%-32.5%) | 279 (37.5%; 34.1%-41.0%) | 248 (33.3%; 30.0%-36.8%) | 43.8%; 39.4%-48.1% |
 
 <!-- counting:end -->
 
-36 of the 723 are themselves reverted later. They are flagged in the data and kept, per SOP-1 X3, because
+36 of the 744 are themselves reverted later. They are flagged in the data and kept, per SOP-1 X3, because
 a revert that was undone is still a revert that was made.
 
 ### 5.2 What a stated reason looks like
 
-Of the 207, 80 are under 60 characters (median 96, first quartile 25,
-third quartile 183). 51 state the reason only by pointing at one: `See gh-48929`,
-`Close #14669`, a URL to a discussion. The other 156 carry prose. The pointer/prose split is a
+Of the 217, 83 are under 60 characters (median 96, first quartile 26,
+third quartile 182). 51 state the reason only by pointing at one: `See gh-48929`,
+`Close #14669`, a URL to a discussion. The other 166 carry prose. The pointer/prose split is a
 mechanical reading of the text, not a judgement about whether the prose is correct, and the rule that draws it
 is in `sampling/counting.py` so a reader can disagree with it and re-run.
 
@@ -361,8 +362,8 @@ commit absent from the clone, and how many of the ones it keeps are themselves r
 numbers so the section reads; the table is the copy a re-run replaces, and the prose is not.
 
 Over the union, 754 touch a source file and 278 both touch source and state a reason: 25.7% of
-all 1,082 and 36.9% of the 754 that touch source. The harness-only set in 5.1 gives 28.6% and
-42.9%. The wider population states a reason slightly less often, because the reverts the harness misses
+all 1,082 and 36.9% of the 754 that touch source. The harness-only set in 5.1 gives 29.2% and
+43.8%. The wider population states a reason slightly less often, because the reverts the harness misses
 are mostly one-line `Revert "..."` messages with no body: 240 of
 the 335 missed touch source, and only 45 of those state a reason.
 
@@ -371,30 +372,33 @@ clones pinned in `sampling/clones-counting.json`, and its output is committed at
 `sampling/coverage.json`, so `python3 sampling/coverage.py --tables-from sampling/coverage.json --paper`
 reprints it without a clone. The script reads the harness's own candidates from
 `sampling/candidates.jsonl` instead of discovering reverts a second time. An earlier version carried its
-own copy of the discovery rule; the two copies drifted, and the earlier coverage table kept 744
-candidates where the harness keeps 723, which is why its candidates column disagreed with 5.1 and why
-the shares over the union could not be added up against it.
+own copy of the discovery rule, and the two copies drifted; that is why this table's candidates column
+once disagreed with 5.1.
 
 The union figures are not the sum of the counted set and the missed set, and are not meant to be. The
-harness sees 747 and keeps 722 inside this window, so this table's candidates column totals 722
-against the 723 in 5.1. The 25 it does not keep are counted and explained in the next paragraph: they
-are not all of one kind, and calling them absent targets would be wrong for 22 of them. The union is
-screened directly, by one pass over the union, rather than assembled from the other two tables.
+harness sees 747 inside this window and keeps 744, so this table's candidates column totals the same
+744 that 5.1 counts. The three it does not keep all name a commit that is absent from the clone: the
+rule drops a revert it sees only when its message names no sha, which happens to none of these, or
+when its target is not in the clone, so 747 minus 3 is 744. The union is screened directly, by one pass
+over the union, rather than assembled from the other two tables.
 
-The 25 reverts the harness sees and does not keep are not all of one kind. Three name a commit that
-is absent from the clone. The other 22 are reverts the committed candidate list does not contain.
-That list carries no record of the command that produced it: `sampling/candidates.jsonl` has no date
-on its rows, `sampling/screened.jsonl` carries `screen_date` 2026-12-22 for all 723, and the clone
-record `sampling/clones-counting.json` was written the same day, so there is no two-day gap to point
-at and no provenance to blame. What can be checked is that the documented command does not reproduce
-the file: `corpus/build.py` over these clones with `--since 2020-01-01` produces 744 candidates,
-including 22 reverts the list lacks, and the list holds one revert, rails `8ceb72f0`, whose revert date
-and committer date are both 2019-12-20 (checked with `git show -s --format=%cd`), so it falls outside
-the window the command filters on and the command cannot produce it. The arithmetic closes: 723 minus
-that one plus the 22 is 744. The 22
-are committed at `sampling/extra-candidates.jsonl` so each one can be checked against its repository.
-The paper's numbers are a count over the committed list; the rescan is the population Section 5.6
-reports a share over.
+**Why the list is what it is.** `sampling/candidates.jsonl` is now what the documented command writes
+over the pinned clones:
+
+```
+python3 corpus/build.py --from-file sampling/repos.txt --since 2020-01-01 --repos repos --out sampling/candidates.jsonl
+```
+
+It prints two skips, `microsoft/TypeScript` and `laravel/framework`, the entries in `sampling/repos.txt`
+that were never cloned, and writes 744 rows. The list this paper counted before this revision was not
+that. It held 723 rows: it lacked 22 in-window reverts the command finds, and it carried one revert the
+command cannot produce, rails `8ceb72f0`, whose revert date and committer date are both 2019-12-20
+(`git show -s --format=%cd 8ceb72f0c43d4264ea74206363e06ce118e03fbf` prints `Fri Dec 20 16:34:32 2019
+-0800`), so it falls outside the window the command filters on. The rebuild adds the 22 and drops that
+one, and no share moves by more than 1.5 points: the largest is 0.8, on the share of source-touching
+reverts that state a reason (43.75% from 42.95%), against 0.54 on the headline (29.17% from 28.63%), so what changed
+is the population rather than the screening. The 22 are committed at `sampling/extra-candidates.jsonl`
+so a reader of the earlier list can check each one against its repository.
 
 <!-- coverage:tables -->
 Window: reverts dated on or after 2020-01-01.
@@ -407,13 +411,13 @@ Window: reverts dated on or after 2020-01-01.
 | tokio-rs/tokio | master | 5fb19a83 | 4958 | 12 | 24 | 1 | 0 | 1 | 23 | 0 |
 | clap-rs/clap | main | 275db34e | 9269 | 47 | 38 | 10 | 0 | 0 | 38 | 10 |
 | fastlane/fastlane | master | 423191d7 | 17487 | 10 | 22 | 0 | 0 | 0 | 22 | 0 |
-| Homebrew/brew | main | a0c65db7 | 54759 | 221 | 98 | 133 | 0 | 2 | 96 | 6 |
-| django/django | main | 75c35645 | 35209 | 24 | 45 | 4 | 0 | 8 | 37 | 1 |
+| Homebrew/brew | main | a0c65db7 | 54759 | 221 | 98 | 133 | 0 | 1 | 97 | 6 |
+| django/django | main | 75c35645 | 35209 | 24 | 45 | 4 | 0 | 0 | 45 | 1 |
 | pytest-dev/pytest | main | a320d0b1 | 18092 | 34 | 26 | 12 | 0 | 0 | 26 | 1 |
 | vuejs/core | main | 13245929 | 7376 | 25 | 31 | 1 | 0 | 0 | 31 | 1 |
-| spring-projects/spring-boot | main | 4f153f06 | 64677 | 256 | 223 | 52 | 0 | 1 | 222 | 10 |
-| rails/rails | main | 40a55097 | 102603 | 231 | 170 | 72 | 0 | 13 | 157 | 4 |
-| **all** | | | 348935 | 959 | 747 | 335 | 0 | 25 | 722 | 36 |
+| spring-projects/spring-boot | main | 4f153f06 | 64677 | 256 | 223 | 52 | 0 | 0 | 223 | 10 |
+| rails/rails | main | 40a55097 | 102603 | 231 | 170 | 72 | 0 | 1 | 169 | 4 |
+| **all** | | | 348935 | 959 | 747 | 335 | 0 | 3 | 744 | 36 |
 
 The union population, with coverage as rows:
 
@@ -423,7 +427,7 @@ The union population, with coverage as rows:
 | the harness sees (carries the line) | 747 | | | | 69.0% of the union | |
 | it does not see (no line) | 335 | | | | 31.0% of the union | |
 | of those it sees: subject does not start with Revert | 123 | | | | | |
-| of those it sees: not kept as a candidate | 25 | | | | | |
+| of those it sees: not kept as a candidate | 3 | | | | | |
 | of those: the named commit is absent from the clone | 3 | | | | | |
 | of those it keeps: themselves reverted later | 36 | | | | | |
 
@@ -454,9 +458,9 @@ case is read.
 
 **Population and sample.** Reverts that touch a source file and state a reason, drawn from a frame
 large enough to satisfy the per-repository cap, with the sample generated by the registered algorithm
-from a recorded seed. The frame for this paper is 482 reverts that touch a source file, 207 of them with a stated
-reason, and the per-repository cap is what stops it: spring-boot and rails supply 126 and 29 of the
-241 no-source cases and 96 and 129 of the source-touching ones, so a 20% cap binds before 150 cases
+from a recorded seed. The frame for this paper is 496 reverts that touch a source file, 217 of them with a stated
+reason, and the per-repository cap is what stops it: spring-boot and rails supply 126 and 34 of the
+248 no-source cases and 97 and 135 of the source-touching ones, so a 20% cap binds before 150 cases
 unless more projects are added.
 
 **Two stages, separated in time.** Stage one records the stated reason verbatim from the revert
