@@ -286,20 +286,20 @@ source-touching shares run from 0.0% to 66.7%. One number should be read with th
 The per-repository table is in the supplement.
 
 <!-- sensitivity -->
-**Sensitivity to the two largest repositories.** spring-projects/spring-boot and rails/rails supply 380 of the 723 changes, 52.6% of the corpus, and 225 of the 482 that touch source, 46.7%. Dropping both leaves 343 changes, 257 of them touching source. The share that states a reason then falls from 28.6% (25.5%-32.0%) to 23.9% (19.7%-28.7%) of all reverted changes, and from 42.9% (38.6%-47.4%) to 31.9% (26.5%-37.8%) of those touching source: about 5 points on the first cut and 11 on the second. The direction of the finding does not depend on those two projects; its size does, and the rest of the corpus is more silent than the pooled figure suggests.
+**Sensitivity to the two largest repositories.** spring-projects/spring-boot and rails/rails supply 392 of the 744 changes, 52.7% of the corpus, and 232 of the 496 that touch source, 46.8%. Dropping both leaves 352 changes, 264 of them touching source. The share that states a reason then falls from 29.2% (26.0%-32.5%) to 23.9% (19.7%-28.6%) of all reverted changes, and from 43.8% (39.4%-48.1%) to 31.8% (26.5%-37.7%) of those touching source: about 5 points on the first cut and 12 on the second. The direction of the finding does not depend on those two projects; its size does, and the rest of the corpus is more silent than the pooled figure suggests.
 <!-- sensitivity:end -->
 
 <!-- counting:tables -->
 
 | language | reverted changes | state a reason | no reason beyond the mechanical line | touch no source file | say why, of those touching source |
 |---|---|---|---|---|---|
-| Ruby | 276 | 91 (33.0%; 27.7%-38.7%) | 122 (44.2%; 38.5%-50.1%) | 63 (22.8%; 18.3%-28.1%) | 42.7%; 36.3%-49.4% |
-| Java | 222 | 55 (24.8%; 19.6%-30.9%) | 41 (18.5%; 13.9%-24.1%) | 126 (56.8%; 50.2%-63.1%) | 57.3%; 47.3%-66.7% |
+| Ruby | 288 | 98 (34.0%; 28.8%-39.7%) | 121 (42.0%; 36.5%-47.8%) | 69 (24.0%; 19.4%-29.2%) | 44.7%; 38.3%-51.4% |
+| Java | 223 | 56 (25.1%; 19.9%-31.2%) | 41 (18.4%; 13.9%-24.0%) | 126 (56.5%; 49.9%-62.8%) | 57.7%; 47.8%-67.1% |
+| Python | 71 | 29 (40.8%; 30.2%-52.5%) | 20 (28.2%; 19.0%-39.5%) | 22 (31.0%; 21.4%-42.5%) | 59.2%; 45.2%-71.8% |
 | Go | 70 | 12 (17.1%; 10.1%-27.6%) | 37 (52.9%; 41.3%-64.1%) | 21 (30.0%; 20.5%-41.5%) | 24.5%; 14.6%-38.1% |
-| Python | 63 | 27 (42.9%; 31.4%-55.1%) | 15 (23.8%; 15.0%-35.6%) | 21 (33.3%; 22.9%-45.6%) | 64.3%; 49.2%-77.0% |
 | Rust | 61 | 14 (23.0%; 14.2%-34.9%) | 40 (65.6%; 53.0%-76.3%) | 7 (11.5%; 5.7%-21.8%) | 25.9%; 16.1%-38.9% |
 | TypeScript | 31 | 8 (25.8%; 13.7%-43.2%) | 20 (64.5%; 46.9%-78.9%) | 3 (9.7%; 3.3%-24.9%) | 28.6%; 15.3%-47.1% |
-| **all** | 723 | 207 (28.6%; 25.5%-32.0%) | 275 (38.0%; 34.6%-41.6%) | 241 (33.3%; 30.0%-36.8%) | 42.9%; 38.6%-47.4% |
+| **all** | 744 | 217 (29.2%; 26.0%-32.5%) | 279 (37.5%; 34.1%-41.0%) | 248 (33.3%; 30.0%-36.8%) | 43.8%; 39.4%-48.1% |
 
 <!-- counting:end -->
 
@@ -407,13 +407,13 @@ Window: reverts dated on or after 2020-01-01.
 | tokio-rs/tokio | master | 5fb19a83 | 4958 | 12 | 24 | 1 | 0 | 1 | 23 | 0 |
 | clap-rs/clap | main | 275db34e | 9269 | 47 | 38 | 10 | 0 | 0 | 38 | 10 |
 | fastlane/fastlane | master | 423191d7 | 17487 | 10 | 22 | 0 | 0 | 0 | 22 | 0 |
-| Homebrew/brew | main | a0c65db7 | 54759 | 221 | 98 | 133 | 0 | 2 | 96 | 6 |
-| django/django | main | 75c35645 | 35209 | 24 | 45 | 4 | 0 | 8 | 37 | 1 |
+| Homebrew/brew | main | a0c65db7 | 54759 | 221 | 98 | 133 | 0 | 1 | 97 | 6 |
+| django/django | main | 75c35645 | 35209 | 24 | 45 | 4 | 0 | 0 | 45 | 1 |
 | pytest-dev/pytest | main | a320d0b1 | 18092 | 34 | 26 | 12 | 0 | 0 | 26 | 1 |
 | vuejs/core | main | 13245929 | 7376 | 25 | 31 | 1 | 0 | 0 | 31 | 1 |
-| spring-projects/spring-boot | main | 4f153f06 | 64677 | 256 | 223 | 52 | 0 | 1 | 222 | 10 |
-| rails/rails | main | 40a55097 | 102603 | 231 | 170 | 72 | 0 | 13 | 157 | 4 |
-| **all** | | | 348935 | 959 | 747 | 335 | 0 | 25 | 722 | 36 |
+| spring-projects/spring-boot | main | 4f153f06 | 64677 | 256 | 223 | 52 | 0 | 0 | 223 | 10 |
+| rails/rails | main | 40a55097 | 102603 | 231 | 170 | 72 | 0 | 1 | 169 | 4 |
+| **all** | | | 348935 | 959 | 747 | 335 | 0 | 3 | 744 | 36 |
 
 The union population, with coverage as rows:
 
@@ -423,7 +423,7 @@ The union population, with coverage as rows:
 | the harness sees (carries the line) | 747 | | | | 69.0% of the union | |
 | it does not see (no line) | 335 | | | | 31.0% of the union | |
 | of those it sees: subject does not start with Revert | 123 | | | | | |
-| of those it sees: not kept as a candidate | 25 | | | | | |
+| of those it sees: not kept as a candidate | 3 | | | | | |
 | of those: the named commit is absent from the clone | 3 | | | | | |
 | of those it keeps: themselves reverted later | 36 | | | | | |
 
