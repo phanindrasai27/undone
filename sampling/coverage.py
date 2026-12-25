@@ -161,6 +161,19 @@ def scan(repo_path, name, since=None, pinned_head=None):
     unresolved = sorted(set(seen) - set(kept))
     missing_from_clone = sorted(set(committed) - set(seen))
 
+    # The quantity "the named target is not in the clone" is measurable without a baseline, by
+    # resolving each parsed sha directly. `unresolved` above is the baseline version (seen minus
+    # committed candidates) and stays null where there is no baseline; this one is always a number.
+    targets_absent = 0
+    if parsed:
+        wanted = sorted(set(parsed.values()))
+        rc, out = git(repo_path, ["cat-file", "--batch-check=%(objectname) %(objecttype)"],
+                      stdin="\n".join(wanted) + "\n")
+        for line in out.splitlines():
+            parts = line.split()
+            if len(parts) != 2 or parts[1] != "commit":
+                targets_absent += 1
+
     reverted_targets = {v for v in kept.values() if v}
     revert_of_revert = [sha for sha in kept if sha in reverted_targets]
 
@@ -191,6 +204,7 @@ def scan(repo_path, name, since=None, pinned_head=None):
         "candidates": len(kept) if committed else None,
         "candidates_not_in_clone": len(missing_from_clone) if committed else None,
         "revert_of_revert": len(revert_of_revert) if committed else None,
+        "targets_absent": targets_absent,
     }
 
 
@@ -278,10 +292,6 @@ def main():
     if args.json:
         print(json.dumps(rows, indent=1))
         return
-    total = {k: sum(r[k] for r in rows) for k in
-             ("commits", "universe", "seen", "subject_revert_without_line",
-              "seen_without_revert_subject", "unparsed", "unresolved", "candidates",
-              "revert_of_revert")}
     _print_tables(rows)
 
 
@@ -291,19 +301,28 @@ def _print_tables(rows):
     keys = ("commits", "universe", "seen", "subject_revert_without_line",
             "seen_without_revert_subject", "unparsed", "unresolved", "candidates",
             "revert_of_revert")
-    total = {k: sum(r[k] for r in rows) for k in keys}
+    # a row outside the pinned manifest has no baseline, so those fields are null. Summing them
+    # would raise, and printing a null as zero would invent a measurement.
+    total = {k: sum(r[k] for r in rows if r.get(k) is not None) for k in keys}
+    has = {k: any(r.get(k) is not None for r in rows) for k in keys}
+
+    def cell(value):
+        return "-" if value is None else "%d" % value
     print("| repository | branch | HEAD | commits | subject says revert | carries the line | "
           "subject revert, no line | line, no sha | line, target not in clone | candidates | "
           "revert of a revert |")
     print("|---|---|---|---|---|---|---|---|---|---|---|")
     for r in rows:
-        print("| %s | %s | %s | %d | %d | %d | %d | %d | %d | %d | %d |" % (
+        print("| %s | %s | %s | %d | %d | %d | %d | %d | %s | %s | %s |" % (
             r["repo"], r["branch"], r["head"][:8], r["commits"], r["universe"], r["seen"],
-            r["subject_revert_without_line"], r["unparsed"], r["unresolved"],
-            r["candidates"], r["revert_of_revert"]))
-    print("| **all** | | | %d | %d | %d | %d | %d | %d | %d | %d |" % (
+            r["subject_revert_without_line"], r["unparsed"], cell(r["unresolved"]),
+            cell(r["candidates"]), cell(r["revert_of_revert"])))
+    print("| **all** | | | %d | %d | %d | %d | %d | %s | %s | %s |" % (
         total["commits"], total["universe"], total["seen"], total["subject_revert_without_line"],
-        total["unparsed"], total["unresolved"], total["candidates"], total["revert_of_revert"]))
+        total["unparsed"],
+        cell(total["unresolved"]) if has["unresolved"] else "-",
+        cell(total["candidates"]) if has["candidates"] else "-",
+        cell(total["revert_of_revert"]) if has["revert_of_revert"] else "-"))
     print("\nThe union population, with coverage as rows:\n")
     print("| | commits | touch source | state a reason | touch source and state a reason | share of all | share of those touching source |")
     print("|---|---|---|---|---|---|---|")
@@ -319,10 +338,12 @@ def _print_tables(rows):
         sum(r["missed"] for r in rows), 100.0 * sum(r["missed"] for r in rows) / U))
     print("| of those it sees: subject does not start with Revert | %d | | | | | |" % (
         sum(r["seen_without_revert_subject"] for r in rows)))
-    print("| of those it sees: target not in the clone | %d | | | | | |" % (
-        sum(r["unresolved"] for r in rows)))
-    print("| of those it keeps: themselves reverted later | %d | | | | | |" % (
-        sum(r["revert_of_revert"] for r in rows)))
+    print("| of those it sees: target not in the clone | %s | | | | | |" % (
+        cell(sum(r["unresolved"] for r in rows if r["unresolved"] is not None))
+        if has["unresolved"] else "-"))
+    print("| of those it keeps: themselves reverted later | %s | | | | | |" % (
+        cell(sum(r["revert_of_revert"] for r in rows if r["revert_of_revert"] is not None))
+        if has["revert_of_revert"] else "-"))
     print("\nPer repository, over the union:\n")
     print("| repository | union | touch source | state a reason | both | share of those touching source |")
     print("|---|---|---|---|---|---|")

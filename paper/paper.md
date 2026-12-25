@@ -383,22 +383,23 @@ status of a coverage measurement of this kind: what the harness loses in princip
 revert, and what it loses in practice also depends on how the clone was made.
 
 <!-- coverage:tables -->
+
 Window: reverts dated on or after 2020-01-01.
 
 | repository | branch | HEAD | commits | subject says revert | carries the line | subject revert, no line | line, no sha | line, target not in clone | candidates | revert of a revert |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Homebrew/brew | main | a0c65db7 | 54759 | 221 | 98 | 133 | 0 | 2 | 96 | 6 |
-| clap-rs/clap | main | 275db34e | 9269 | 47 | 38 | 10 | 0 | 0 | 38 | 10 |
-| cli/cli | trunk | 6fa5b58f | 12844 | 47 | 26 | 25 | 0 | 0 | 26 | 1 |
-| django/django | main | 75c35645 | 35209 | 24 | 45 | 4 | 0 | 8 | 37 | 1 |
-| fastlane/fastlane | master | 423191d7 | 17487 | 10 | 22 | 0 | 0 | 0 | 22 | 0 |
-| gin-gonic/gin | master | fb80bbdc | 2030 | 4 | 7 | 1 | 0 | 0 | 7 | 0 |
 | prometheus/prometheus | main | 1eaafd77 | 19631 | 48 | 37 | 24 | 0 | 0 | 37 | 2 |
-| pytest-dev/pytest | main | a320d0b1 | 18092 | 34 | 26 | 12 | 0 | 0 | 26 | 1 |
-| rails/rails | main | 40a55097 | 102603 | 231 | 170 | 72 | 0 | 13 | 157 | 4 |
-| spring-projects/spring-boot | main | 4f153f06 | 64677 | 256 | 223 | 52 | 0 | 1 | 222 | 10 |
+| cli/cli | trunk | 6fa5b58f | 12844 | 47 | 26 | 25 | 0 | 0 | 26 | 1 |
+| gin-gonic/gin | master | fb80bbdc | 2030 | 4 | 7 | 1 | 0 | 0 | 7 | 0 |
 | tokio-rs/tokio | master | 5fb19a83 | 4958 | 12 | 24 | 1 | 0 | 1 | 23 | 0 |
+| clap-rs/clap | main | 275db34e | 9269 | 47 | 38 | 10 | 0 | 0 | 38 | 10 |
+| fastlane/fastlane | master | 423191d7 | 17487 | 10 | 22 | 0 | 0 | 0 | 22 | 0 |
+| Homebrew/brew | main | a0c65db7 | 54759 | 221 | 98 | 133 | 0 | 2 | 96 | 6 |
+| django/django | main | 75c35645 | 35209 | 24 | 45 | 4 | 0 | 8 | 37 | 1 |
+| pytest-dev/pytest | main | a320d0b1 | 18092 | 34 | 26 | 12 | 0 | 0 | 26 | 1 |
 | vuejs/core | main | 13245929 | 7376 | 25 | 31 | 1 | 0 | 0 | 31 | 1 |
+| spring-projects/spring-boot | main | 4f153f06 | 64677 | 256 | 223 | 52 | 0 | 1 | 222 | 10 |
+| rails/rails | main | 40a55097 | 102603 | 231 | 170 | 72 | 0 | 13 | 157 | 4 |
 | **all** | | | 348935 | 959 | 747 | 335 | 0 | 25 | 722 | 36 |
 
 The union population, with coverage as rows:
@@ -416,18 +417,18 @@ Per repository, over the union:
 
 | repository | union | touch source | state a reason | both | share of those touching source |
 |---|---|---|---|---|---|
-| Homebrew/brew | 231 | 180 | 21 | 18 | 10.0% |
-| clap-rs/clap | 48 | 45 | 14 | 14 | 31.1% |
-| cli/cli | 51 | 39 | 4 | 4 | 10.3% |
-| django/django | 49 | 33 | 27 | 19 | 57.6% |
-| fastlane/fastlane | 22 | 20 | 12 | 10 | 50.0% |
-| gin-gonic/gin | 8 | 6 | 4 | 3 | 50.0% |
 | prometheus/prometheus | 61 | 45 | 20 | 16 | 35.6% |
-| pytest-dev/pytest | 38 | 25 | 24 | 18 | 72.0% |
-| rails/rails | 242 | 187 | 107 | 85 | 45.5% |
-| spring-projects/spring-boot | 275 | 125 | 180 | 75 | 60.0% |
+| cli/cli | 51 | 39 | 4 | 4 | 10.3% |
+| gin-gonic/gin | 8 | 6 | 4 | 3 | 50.0% |
 | tokio-rs/tokio | 25 | 20 | 8 | 7 | 35.0% |
+| clap-rs/clap | 48 | 45 | 14 | 14 | 31.1% |
+| fastlane/fastlane | 22 | 20 | 12 | 10 | 50.0% |
+| Homebrew/brew | 231 | 180 | 21 | 18 | 10.0% |
+| django/django | 49 | 33 | 27 | 19 | 57.6% |
+| pytest-dev/pytest | 38 | 25 | 24 | 18 | 72.0% |
 | vuejs/core | 32 | 29 | 10 | 9 | 31.0% |
+| spring-projects/spring-boot | 275 | 125 | 180 | 75 | 60.0% |
+| rails/rails | 242 | 187 | 107 | 85 | 45.5% |
 
 <!-- coverage:end -->
 
