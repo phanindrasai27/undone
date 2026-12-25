@@ -379,14 +379,18 @@ and one rails revert carries a 2019-12-20 author date, so this table's candidate
 against the 723 in 5.1. The union is screened directly, by one pass over the union, rather than
 assembled from the other two tables.
 
-The 25 reverts the harness sees and does not keep are not all of one kind. Three name a commit
-that is absent from the clone; the other 22 are reverts the committed candidate list does not
-contain, and its provenance does not record why. That list was built on 20 December and the
-clones it was built from were not recorded until two days later, so the difference cannot be
-attributed from what is committed. Re-running the harness over the same clones today produces
-744 candidates against the 723 the paper counts, concentrated in django (8) and rails (11). The
-paper's numbers are a count over the committed list, and Section 5.6 is the only place a share
-over a freshly scanned population appears.
+The 25 reverts the harness sees and does not keep are not all of one kind. Three name a commit that
+is absent from the clone. The other 22 are reverts the committed candidate list does not contain.
+That list carries no record of the command that produced it: `sampling/candidates.jsonl` has no date
+on its rows, `sampling/screened.jsonl` carries `screen_date` 2026-12-22 for all 723, and the clone
+record `sampling/clones-counting.json` was written the same day, so there is no two-day gap to point
+at and no provenance to blame. What can be checked is that the documented command does not reproduce
+the file: `corpus/build.py` over these clones with `--since 2020-01-01` produces 744 candidates,
+including 22 reverts the list lacks, and the list holds one revert, rails `8ceb72f0` dated
+2019-12-20, that falls outside that window and that the command therefore does not produce. The 22
+are committed at `sampling/extra-candidates.jsonl` so each one can be checked against its repository.
+The paper's numbers are a count over the committed list; the rescan is the population Section 5.6
+reports a share over.
 
 <!-- coverage:tables -->
 Window: reverts dated on or after 2020-01-01.
@@ -487,7 +491,7 @@ The twelve repositories in 5.1 were chosen for use and for language coverage, so
 answers "what do these twelve show". To find out whether the number is a property of those twelve,
 the same union screen was run over fourteen repositories that appear nowhere else in this paper, in
 six languages, on 25 December 2026, with the same window (reverts dated on or after 2020-01-01) and
-the same two rules. The scan is committed at `sampling/frame2.json`, the fourteen clones are pinned by
+the same two rules, and the table below is generated from that scan rather than typed. The scan is committed at `sampling/frame2.json`, the fourteen clones are pinned by
 HEAD in `sampling/clones-frame2.json`, and `make frame2` checks them out and reproduces it. Every clone
 is read at the branch and commit recorded in the table below.
 
@@ -496,15 +500,17 @@ touching a source file. Of those, 38 state a reason, which is 26.8% of the frame
 (20.2 to 34.6) and 41.3% of the 92 that touch source (31.8 to 51.5),
 against 25.7% and 36.9% over the paper's frame.
 
-What this cannot do. At 142 changes the interval is about seven points wide, so the frame cannot
-separate 25.7% from 30%, and it says nothing about a project outside these fourteen. It is not a
-confirmation, and read as one it would be doing the work an interval is supposed to do.
+What this cannot do. At 142 changes the interval runs from 20.2% to 34.6%, fourteen points wide, so
+the frame cannot separate 25.7% from 30%, and it says nothing about a project outside these
+fourteen. It is not a confirmation, and read as one it would be doing the work an interval is
+supposed to do.
 
-What it can do. An independent set of projects does not move the share much, which is the objection
-the frame was built to answer. And the per-repository spread is wider than the pooled figure is
-precise: no source-touching revert in serde, gorm or express states a reason, while every one in
-guava and ripgrep does. The share is a property of the project, and a single number over any frame is
-a weighted average of projects that differ by more than the average admits.
+What it does show is the spread, and the spread is the finding. No source-touching revert in serde,
+gorm or express states a reason; every one in guava and ripgrep does. The point estimate over the
+frame, 26.8%, lands close to the paper's 25.7%, but a 1.1-point difference inside a fourteen-point
+interval is no evidence of anything: the frame cannot show a movement, only that an independent set
+of projects is not obviously different. The share is a property of the project, and a single number
+over any frame is a weighted average of projects that differ by more than the average admits.
 
 Only the union columns are comparable with 5.1 and 5.4. `candidates`, `revert_of_revert` and
 `unresolved` are measured against the harness's committed candidate list, which exists for the
@@ -515,6 +521,7 @@ they are not the same quantity as the 25 reverts the harness sees and does not k
 number counts reverts the candidate list does not contain, and the difference between the two is the
 subject of that paragraph.
 
+<!-- frame2:tables -->
 | repository | language | branch | HEAD | commits | reverted changes | touch a source file | touch source and state a reason | share of those touching source |
 |---|---|---|---|---|---|---|---|---|
 | pydantic/pydantic | Python | main | 836193d58ead | 6036 | 43 | 30 | 12 | 40% |
@@ -526,11 +533,12 @@ subject of that paragraph.
 | serde-rs/serde | Rust | master | 8efca9250535 | 4391 | 9 | 3 | 0 | 0% |
 | encode/httpx | Python | master | e347fb5e93b9 | 1529 | 5 | 4 | 2 | 50% |
 | google/guava | Java | master | 8828ed0cfa6f | 7772 | 5 | 3 | 3 | 100% |
-| go-gorm/gorm | Go | master | ead4e04ba7c6 | 2800 | 3 | 3 | 0 | 0% |
 | expressjs/express | JavaScript | master | 43fca52d28a4 | 6186 | 3 | 1 | 0 | 0% |
+| go-gorm/gorm | Go | master | ead4e04ba7c6 | 2800 | 3 | 3 | 0 | 0% |
 | pallets/flask | Python | main | 49943b5a9441 | 5566 | 2 | 0 | 0 | - |
 | spf13/cobra | Go | main | 7e347144575b | 1108 | 2 | 2 | 1 | 50% |
 | BurntSushi/ripgrep | Rust | master | 496a9db8afad | 2382 | 1 | 1 | 1 | 100% |
+<!-- frame2:end -->
 
 Two of these repositories supply a single source-touching revert each, so their 0% and 100% are
 illustrations of the spread rather than estimates of anything.

@@ -229,6 +229,10 @@ def main():
     ap.add_argument("--tables-from", help="print the tables from this saved JSON instead of scanning")
     ap.add_argument("--paper", action="store_true",
                     help="rewrite the coverage tables in paper/paper.md between the markers")
+    ap.add_argument("--frame2-paper", action="store_true",
+                    help="write the 5.6 replication table into paper/paper.md from sampling/frame2.json")
+    ap.add_argument("--frame2-check", action="store_true",
+                    help="compare the 5.6 table against paper/paper.md and exit 1 if it differs")
     ap.add_argument("--check-paper", action="store_true",
                     help="compare the tables against paper/paper.md and exit 1 if they differ, "
                          "writing nothing")
@@ -247,6 +251,12 @@ def main():
             _write_paper(rows, args.tables_from)
             return
         _print_tables(rows)
+        return
+    if args.frame2_paper or args.frame2_check:
+        rows = json.load(open(os.path.join(ROOT, "sampling", "frame2.json"), encoding="utf-8"))
+        if args.frame2_check:
+            raise SystemExit(_check_frame2(rows))
+        _write_frame2(rows)
         return
     rows = []
     names = args.only.split(",") if args.only else REPOS
@@ -299,6 +309,50 @@ def main():
         print(json.dumps(rows, indent=1))
         return
     _print_tables(rows)
+
+
+LANGUAGES = {
+    "pallets/flask": "Python", "pydantic/pydantic": "Python", "encode/httpx": "Python",
+    "psf/black": "Python", "python-poetry/poetry": "Python", "jekyll/jekyll": "Ruby",
+    "rubocop/rubocop": "Ruby", "google/guava": "Java", "spf13/cobra": "Go", "go-gorm/gorm": "Go",
+    "serde-rs/serde": "Rust", "BurntSushi/ripgrep": "Rust", "axios/axios": "JavaScript",
+    "expressjs/express": "JavaScript",
+}
+
+
+def _frame2_table(rows):
+    lines = ["| repository | language | branch | HEAD | commits | reverted changes | "
+             "touch a source file | touch source and state a reason | share of those touching source |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for r in sorted(rows, key=lambda r: -r["union_screened"]):
+        t = r["union_touching_source"]
+        lines.append("| %s | %s | %s | %s | %d | %d | %d | %d | %s |" % (
+            r["repo"], LANGUAGES.get(r["repo"], "?"), r["branch"], r["head"][:12], r["commits"],
+            r["union_screened"], t, r["union_both"],
+            ("%.0f%%" % (100.0 * r["union_both"] / t)) if t else "-"))
+    return "\n".join(lines)
+
+
+def _frame2_text(rows):
+    text = open(os.path.join(ROOT, "paper", "paper.md"), encoding="utf-8").read()
+    start, end = "<!-- frame2:tables -->", "<!-- frame2:end -->"
+    i, j = text.index(start) + len(start), text.index(end)
+    return text[:i] + "\n" + _frame2_table(rows) + "\n" + text[j:]
+
+
+def _write_frame2(rows):
+    # compute first: opening the file truncates it, and a raise after that leaves an empty paper
+    text = _frame2_text(rows)
+    open(os.path.join(ROOT, "paper", "paper.md"), "w", encoding="utf-8").write(text)
+    print("rewrote the 5.6 table in paper/paper.md from sampling/frame2.json", file=sys.stderr)
+
+
+def _check_frame2(rows):
+    current = open(os.path.join(ROOT, "paper", "paper.md"), encoding="utf-8").read()
+    if _frame2_text(rows) == current:
+        return 0
+    print("the 5.6 table in paper/paper.md does not match sampling/frame2.json", file=sys.stderr)
+    return 1
 
 
 def partial_scan_problem(scanned, known):

@@ -33,6 +33,15 @@ class CoverageTablesTest(unittest.TestCase):
                          "the committed paper differs from what sampling/coverage.json prints, so "
                          "the tables were edited by hand or the frame is stale: " + out.stderr)
 
+    def test_the_replication_table_matches_its_frame(self):
+        # 5.6's table was hand-typed first. It was right, which is how a hand-typed table survives
+        # until the day the frame moves under it. This is the same check as the coverage table's.
+        out = subprocess.run([sys.executable, os.path.join(ROOT, "sampling", "coverage.py"),
+                              "--frame2-check"],
+                             capture_output=True, text=True, cwd=ROOT)
+        self.assertEqual(out.returncode, 0,
+                         "the 5.6 table does not match sampling/frame2.json: " + out.stderr)
+
     def test_a_partial_scan_may_not_republish_a_frame(self):
         # A missing clone used to drop its row, which showed. Merging into an existing frame keeps
         # the old row, so a partial scan would republish stale numbers and the paper would
