@@ -5,6 +5,12 @@ to fire on the row itself: an edited fixture collides with its own id, its own c
 sha, so correcting a label failed the check and the comment on the pull request named every field
 of that one row as a duplicate. These tests hold both directions: editing an existing fixture
 passes, and adding a row that reuses an existing commit fails.
+
+The contributor rule is held here for the same reason. `tests/test_fixtures.py` and
+`corpus/contributors.py` both read rows that are already in the corpus, so neither of them can see
+a submission that arrives without a name, and a guard that dropped the rule stayed green. These
+tests run the guard over a submitted row that omits the field and one that leaves it blank, which
+is the moment the guard exists for.
 """
 import json
 import os
@@ -104,6 +110,25 @@ class GuardTest(unittest.TestCase):
         code, text = self.run_guard([base], [base, copy])
         self.assertEqual(code, 1, text)
         self.assertIn("duplicate", text)
+
+    def test_a_new_row_with_no_contributor_is_refused(self):
+        row = fixture("0123abcd")
+        submitted = fixture("9999ffff")
+        del submitted["contributor"]
+        code, text = self.run_guard([row], [row, submitted])
+        self.assertEqual(code, 1, text)
+        self.assertIn("1 added", text)
+        self.assertIn("| `contributor` |", text)
+        self.assertIn("add `contributor`", text)
+
+    def test_a_new_row_with_a_blank_contributor_is_refused(self):
+        row = fixture("0123abcd")
+        submitted = fixture("9999ffff")
+        submitted["contributor"] = " "
+        code, text = self.run_guard([row], [row, submitted])
+        self.assertEqual(code, 1, text)
+        self.assertIn("1 added", text)
+        self.assertIn("| `contributor` |", text)
 
 
 if __name__ == "__main__":
