@@ -4,6 +4,8 @@ A set of real code changes that projects merged, then reverted.
 
 It is for testing a check, a linter, a model or a review agent: would your grader have stopped this change at merge time, and would it have stayed quiet on the changes that were fine?
 
+This corpus is one of eight repositories. If your problem is not a grader's, [Where to start](https://github.com/phanindrasai27/evidence) says which of the others to open.
+
 One command shows it, from a clone, with nothing installed:
 
 ```console
