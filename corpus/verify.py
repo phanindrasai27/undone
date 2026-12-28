@@ -26,6 +26,26 @@ ID = re.compile(r"^(rev|clean)-.+-(?P<sha8>[0-9a-f]{8})$")
 CHECKS = ("suite_run", "downstream_suite", "static_check")
 CATCHABLE = CHECKS + ("none_not_a_defect", "unknown")
 
+# Every rule this file can print, in the order a fixture meets them, split by whether the check
+# needs the clones. CONTRIBUTING.md's table is printed from these two by
+# `python3 tools/rules.py --write`, and `tests/test_rule_names.py` fails when the document and
+# these disagree.
+RULES = {
+    "id": "`rev-<owner_repo>-<revert sha8>` or `clean-<owner_repo>-<sha8>`, and the sha8 matches the commit the row names",
+    "required": "repo, url, truth line and paths are present, and a control has its `sha`",
+    "duplicate": "the same id, commit or revert appears twice, and a control is not also a reverted change",
+    "contributor": "the row names who added it, so the corpus can credit it",
+    "tier": "tier A has a reason in `revert_reason`; a control is tier D",
+    "catchable": "tier A says what could catch it; tier B and C are `unknown`; the flag agrees",
+    "repro": "the commands mention the change they re-derive",
+    "manifest": "`fixtures/manifest.json` parses and agrees with the rows",
+}
+CLONE_RULES = {
+    "clone": "the commit exists in the clone, and the revert body names it",
+    "branch": "the commit is on the pinned default branch",
+    "control": "no revert in the clone's history names a control commit",
+}
+
 
 def git(repo, args):
     p = subprocess.run(["git", "-C", repo] + args, capture_output=True, text=True)
