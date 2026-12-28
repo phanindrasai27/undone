@@ -9,6 +9,8 @@ The second rule is smaller: every number on the front page is one a command prin
 behaviour, re-run the command and put the new number in the same commit, or say in the pull
 request which claim is now stale.
 
+**Where to start.** The open asks across this family, each with the command that decides it is done, are in [contributing.md](https://github.com/phanindrasai27/evidence/blob/main/contributing.md). This repository's own open asks are the issues labelled [`good first issue`](https://github.com/phanindrasai27/undone/labels/good%20first%20issue), and `kind:` and `size:` on each one say what it is and how long it should take.
+
 ## Running the checks
 
 ```bash
