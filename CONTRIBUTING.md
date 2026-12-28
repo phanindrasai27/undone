@@ -48,22 +48,49 @@ One reverted commit is the whole unit of work. Twenty minutes, most of it readin
 
 ### The rules, and the name each one prints
 
+The names below are printed by `python3 tools/rules.py` from the code that prints them, so this
+section cannot describe a rule the tools no longer print. `tests/test_rule_names.py` holds the two
+together.
+
+<!-- rules-table:begin -->
+#### The comment on a pull request names these
+
 | rule | what it checks |
 |---|---|
-| `shape` | the line is one JSON object, with an `id`, a `class`, a `repo` and the paths the change touched |
-| `id` | `rev-<owner_repo>-<revert sha8>`, and the sha8 matches the commit the row names |
-| `required` | repo, url, truth line, paths, contributor |
+| `shape` | the line is one JSON object, with a `class`, an `id`, a `repo` and the paths the change touched |
+| `contributor` | the row names who added it, so `corpus/contributors.py` can print the credits |
+| `truth` | the row says what was wrong, and where the record says so |
 | `duplicate` | neither commit is already a fixture, and no control is also a reverted change |
+| `tier` | tier A has a reason in `revert_reason`, tier B and C say `unknown`, and a control is tier D |
+| `catchable` | tier A says what could catch it, and the `catchable` flag agrees with `catchable_by` |
+| `repro` | the commands mention the change they re-derive |
+| `commit-exists` | the commit is in the repository the row names |
+| `revert-names-target` | the revert body says `This reverts commit <sha>` and names this change |
+| `on-default-branch` | the revert is in the default branch's history |
+| `control-pairing` | no commit in the repository reverts a control |
+
+The first seven run without a token, which is why a pull request gets an answer in seconds. The last
+four are the repository reads, which `fixture-guard.yml` supplies `GH_TOKEN` for.
+
+#### `corpus/verify.py` names these
+
+| rule | what it checks |
+|---|---|
+| `id` | `rev-<owner_repo>-<revert sha8>` or `clean-<owner_repo>-<sha8>`, and the sha8 matches the commit the row names |
+| `required` | repo, url, truth line and paths are present, and a control has its `sha` |
+| `duplicate` | the same id, commit or revert appears twice, and a control is not also a reverted change |
+| `contributor` | the row names who added it, so the corpus can credit it |
 | `tier` | tier A has a reason in `revert_reason`; a control is tier D |
 | `catchable` | tier A says what could catch it; tier B and C are `unknown`; the flag agrees |
-| `contributor` | the row names who added it, so the credits list can print it |
 | `repro` | the commands mention the change they re-derive |
-| `clone` | the commit exists in the clone and the revert body names it |
+| `manifest` | `fixtures/manifest.json` parses and agrees with the rows |
+| `clone` | the commit exists in the clone, and the revert body names it |
 | `branch` | the commit is on the pinned default branch |
-| `control` | no revert anywhere in the history names a control commit |
+| `control` | no revert in the clone's history names a control commit |
 
-The first eight run without the repositories, which is why a pull request gets an answer in
-seconds. The last three are `corpus.yml`'s job.
+`--lint` prints the first eight, which is what `fixture.yml` runs on a pull request. `corpus.yml`
+prints the last three after cloning the pinned repositories.
+<!-- rules-table:end -->
 
 ## What a pull request needs
 

@@ -37,6 +37,26 @@ CATCHABLE = CHECKS + ("none_not_a_defect", "unknown")
 FILES = ("reverts.jsonl", "clean.jsonl")
 API = "https://api.github.com"
 
+# Every rule this file can print, in the order a submission meets them, split by whether the
+# check needs the token the workflow supplies. CONTRIBUTING.md's table is printed from these two
+# by `python3 tools/rules.py --write`, and `tests/test_rule_names.py` fails when a name the guard
+# prints is missing here or when the document has fallen behind them.
+RULES = {
+    "shape": "the line is one JSON object, with a `class`, an `id`, a `repo` and the paths the change touched",
+    "contributor": "the row names who added it, so `corpus/contributors.py` can print the credits",
+    "truth": "the row says what was wrong, and where the record says so",
+    "duplicate": "neither commit is already a fixture, and no control is also a reverted change",
+    "tier": "tier A has a reason in `revert_reason`, tier B and C say `unknown`, and a control is tier D",
+    "catchable": "tier A says what could catch it, and the `catchable` flag agrees with `catchable_by`",
+    "repro": "the commands mention the change they re-derive",
+}
+REPOSITORY_RULES = {
+    "commit-exists": "the commit is in the repository the row names",
+    "revert-names-target": "the revert body says `This reverts commit <sha>` and names this change",
+    "on-default-branch": "the revert is in the default branch's history",
+    "control-pairing": "no commit in the repository reverts a control",
+}
+
 
 def load(path):
     """The rows in a fixture directory, and the lines that could not become one.

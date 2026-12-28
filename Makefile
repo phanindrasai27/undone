@@ -1,12 +1,13 @@
 # undone: the corpus, the checks a contributor runs, and the wheel.
 # Everything here works on a bare Python 3.9+ with no dependencies.
 
-.PHONY: help test acceptance selftest verify score counting coverage rescan frame2 recount corpus wheel isolation clean
+.PHONY: help test acceptance selftest rules verify score counting coverage rescan frame2 recount corpus wheel isolation clean
 
 help:
 	@echo "make test        the suite: the data, the server, the scoring, this page, the version"
 	@echo "make acceptance  run this README's commands in a fresh virtualenv"
 	@echo "make selftest    the server's own pass over all five tools"
+	@echo "make rules       rewrite the rule tables in CONTRIBUTING.md from the code"
 	@echo "make corpus      clone the eleven repositories at their pinned shas"
 	@echo "make verify      re-derive every fixture against its clone"
 	@echo "make score       run the four scorers and rewrite results/"
@@ -27,6 +28,9 @@ acceptance:
 
 selftest:
 	python3 corpus/mcp_server.py --selftest
+
+rules:
+	python3 tools/rules.py --write
 
 counting:
 	python3 sampling/counting.py --paper
