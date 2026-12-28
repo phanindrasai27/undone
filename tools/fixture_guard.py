@@ -16,6 +16,10 @@ them from the API. `--offline` skips the GitHub reads, which is what the unit te
 Exit 0 when every new row clears the bar, 1 when something does not, and the markdown it writes
 names the rule, so the comment on the pull request says what to fix rather than that something
 is wrong.
+
+A submitted line that cannot be read as a row is a refusal, named by file and line, and not a
+row to skip: dropping it made the guard answer "no fixture rows changed" to a pull request that
+had changed one, which reported success on the input the guard exists to refuse.
 """
 import argparse
 import json
@@ -35,24 +39,39 @@ API = "https://api.github.com"
 
 
 def load(path):
+    """The rows in a fixture directory, and the lines that could not become one.
+
+    A line that is not JSON, is not an object, or carries no `id` comes back as unreadable rather
+    than being skipped. It is not a row, so no field rule can speak about it, and the only thing
+    that can be said about it is where it is and why it did not get further.
+    """
     rows = {}
+    unreadable = []
     if not os.path.isdir(path):
-        return rows
+        return rows, unreadable
     for name in FILES:
         full = os.path.join(path, name)
         if not os.path.exists(full):
             continue
         with open(full, encoding="utf-8") as fh:
-            for line in fh:
+            for number, line in enumerate(fh, 1):
                 if not line.strip():
                     continue
                 try:
                     row = json.loads(line)  # data, not code: nothing here is executed
-                except ValueError:
+                except ValueError as e:
+                    unreadable.append((name, number, "not JSON: %s at column %d" % (e.msg, e.colno)))
                     continue
-                if isinstance(row, dict) and row.get("id"):
-                    rows[row["id"]] = row
-    return rows
+                if not isinstance(row, dict):
+                    unreadable.append((name, number, "not a JSON object, and a fixture is one object per line"))
+                    continue
+                row_id = row.get("id")
+                if not isinstance(row_id, str) or not row_id.strip():
+                    unreadable.append((name, number, "no `id`, so the row cannot be named: a fixture is "
+                                                     "`rev-<owner_repo>-<revert sha8>` or `clean-<owner_repo>-<sha8>`"))
+                    continue
+                rows[row_id] = row
+    return rows, unreadable
 
 
 class GitHub:
@@ -209,8 +228,11 @@ def main():
     ap.add_argument("--out", help="write the markdown here as well as to stdout")
     args = ap.parse_args()
 
-    base = load(args.base)
-    head = load(args.head)
+    # only the head's unreadable lines are findings: a base branch that cannot be read is the
+    # repository's own problem, and the suite that runs on it fails there rather than in a comment
+    # on somebody else's pull request
+    base, _ = load(args.base)
+    head, unreadable = load(args.head)
     base_index = index(base)
 
     # A row whose id is new but whose change is not is a rename, not an addition. Without this,
@@ -242,7 +264,8 @@ def main():
         else:
             gh = GitHub(token)
 
-    findings = []
+    findings = [("%s:%d" % (name, number), "shape", message)
+                for name, number, message in unreadable]
     for row in added + edited + renamed:
         # a renamed row is compared against everything on the base branch except the row it
         # replaces, which is the one it would otherwise collide with on every field
@@ -255,12 +278,15 @@ def main():
             findings.append((row.get("id", "?"), rule, message))
 
     lines = ["<!-- undone-fixture-guard -->", "## Fixture check", ""]
-    if not added and not edited and not renamed and not removed:
+    if not added and not edited and not renamed and not removed and not unreadable:
         lines += ["No fixture rows changed in this pull request, so there is nothing to check here.",
                   "The suite and the corpus job still run."]
     else:
         summary = "%d added, %d edited, %d renamed, %d removed." % (
             len(added), len(edited), len(renamed), len(removed))
+        if unreadable:
+            summary += " %d line%s could not be read as a row." % (
+                len(unreadable), "" if len(unreadable) == 1 else "s")
         lines += [summary, ""]
         if findings:
             lines += ["| fixture | rule | what to fix |", "|---|---|---|"]
