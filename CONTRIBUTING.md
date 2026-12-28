@@ -50,6 +50,7 @@ One reverted commit is the whole unit of work. Twenty minutes, most of it readin
 
 | rule | what it checks |
 |---|---|
+| `shape` | the line is one JSON object, with an `id`, a `class`, a `repo` and the paths the change touched |
 | `id` | `rev-<owner_repo>-<revert sha8>`, and the sha8 matches the commit the row names |
 | `required` | repo, url, truth line, paths, contributor |
 | `duplicate` | neither commit is already a fixture, and no control is also a reverted change |
@@ -61,7 +62,7 @@ One reverted commit is the whole unit of work. Twenty minutes, most of it readin
 | `branch` | the commit is on the pinned default branch |
 | `control` | no revert anywhere in the history names a control commit |
 
-The first seven run without the repositories, which is why a pull request gets an answer in
+The first eight run without the repositories, which is why a pull request gets an answer in
 seconds. The last three are `corpus.yml`'s job.
 
 ## What a pull request needs

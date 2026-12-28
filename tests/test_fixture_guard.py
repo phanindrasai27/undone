@@ -11,6 +11,12 @@ The contributor rule is held here for the same reason. `tests/test_fixtures.py` 
 a submission that arrives without a name, and a guard that dropped the rule stayed green. These
 tests run the guard over a submitted row that omits the field and one that leaves it blank, which
 is the moment the guard exists for.
+
+The third property is about lines rather than fields. A submission the guard cannot read as a row
+used to be dropped before any rule saw it, and the guard then answered "no fixture rows changed"
+with exit 0: a success report on the input it exists to refuse. These tests submit a line that is
+not JSON, one that is not an object, and one with no `id`, and hold the refusal to the file and
+the line it came from.
 """
 import json
 import os
@@ -49,13 +55,17 @@ def fixture(sha8, repo="example/project", subject="a change"):
 
 
 class GuardTest(unittest.TestCase):
-    def run_guard(self, base_rows, head_rows):
+    def run_guard(self, base_rows, head_rows, head_lines=()):
+        """Run the guard as the workflow does, with `head_lines` added to the submission verbatim."""
         base = tempfile.mkdtemp()
         head = tempfile.mkdtemp()
         for directory, rows in ((base, base_rows), (head, head_rows)):
             with open(os.path.join(directory, "reverts.jsonl"), "w", encoding="utf-8") as fh:
                 for row in rows:
                     fh.write(json.dumps(row) + "\n")
+                if directory is head:
+                    for line in head_lines:
+                        fh.write(line + "\n")
             open(os.path.join(directory, "clean.jsonl"), "w", encoding="utf-8").close()
         out = subprocess.run([sys.executable, GUARD, "--base", base, "--head", head, "--offline"],
                              capture_output=True, text=True, cwd=ROOT)
@@ -129,6 +139,31 @@ class GuardTest(unittest.TestCase):
         self.assertEqual(code, 1, text)
         self.assertIn("1 added", text)
         self.assertIn("| `contributor` |", text)
+
+    def test_a_submitted_line_that_is_not_json_is_refused(self):
+        row = fixture("0123abcd")
+        code, text = self.run_guard([row], [row], ['{"id": "rev-example_project-9999ffff",'])
+        self.assertEqual(code, 1, text)
+        self.assertIn("reverts.jsonl:2", text)
+        self.assertIn("not JSON", text)
+        self.assertNotIn("No fixture rows changed", text)
+
+    def test_a_submitted_line_that_is_not_an_object_is_refused(self):
+        row = fixture("0123abcd")
+        code, text = self.run_guard([row], [row], ['["rev-example_project-9999ffff"]'])
+        self.assertEqual(code, 1, text)
+        self.assertIn("reverts.jsonl:2", text)
+        self.assertIn("not a JSON object", text)
+        self.assertNotIn("No fixture rows changed", text)
+
+    def test_a_submitted_row_with_no_id_is_refused(self):
+        row = fixture("0123abcd")
+        nameless = {k: v for k, v in fixture("9999ffff").items() if k != "id"}
+        code, text = self.run_guard([row], [row], [json.dumps(nameless)])
+        self.assertEqual(code, 1, text)
+        self.assertIn("reverts.jsonl:2", text)
+        self.assertIn("no `id`", text)
+        self.assertNotIn("No fixture rows changed", text)
 
 
 if __name__ == "__main__":
