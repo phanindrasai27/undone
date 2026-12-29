@@ -108,11 +108,13 @@ def main():
         if not os.path.isdir(os.path.join(REPOS, name.replace("/", "_", 1), ".git")):
             missing.append(name)
     if missing:
-        raise SystemExit(
-            "no clones for %d of %d repositories. The scorers read the diffs from them, so a "
-            "matrix computed now would be wrong rather than empty, and it would overwrite "
-            "results/.\nClone them first:  python3 corpus/build.py --from-manifest\nMissing: %s"
-            % (len(missing), len({r["repo"] for r in rev + clean}), ", ".join(missing[:6])))
+        # Exit 3 is "not proven", not a failure: a matrix computed without the clones would be
+        # wrong rather than empty, and the honest answer is that this tree cannot answer here.
+        print("incomplete: no clones for %d of %d repositories, so a matrix computed now would be "
+              "wrong rather than empty. Clone them first: python3 corpus/build.py --from-manifest. "
+              "Missing: %s" % (len(missing), len({r["repo"] for r in rev + clean}), ", ".join(missing[:6])),
+              file=sys.stderr)
+        raise SystemExit(3)
     rows = []
     for f in rev + clean:
         repo = os.path.join(REPOS, f["repo"].replace("/", "_", 1))

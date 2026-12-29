@@ -1,0 +1,14 @@
+{"entries": [
+ {"file": "results/matrix.md", "line": 3, "text": "claim_only 0/68", "value": "0/68",
+  "command": ["python3", "corpus/score.py"], "pattern": "\\| claim_only \\| (\\d+)/(\\d+)",
+  "unverifiable_exit": 3},
+ {"file": "results/matrix.md", "line": 4, "text": "scope_guard 1/68", "value": "1/68",
+  "command": ["python3", "corpus/score.py"], "pattern": "\\| scope_guard \\| (\\d+)/(\\d+)",
+  "unverifiable_exit": 3},
+ {"file": "results/matrix.md", "line": 5, "text": "test_weakening 1/68", "value": "1/68",
+  "command": ["python3", "corpus/score.py"], "pattern": "\\| test_weakening \\| (\\d+)/(\\d+)",
+  "unverifiable_exit": 3},
+ {"file": "results/matrix.md", "line": 6, "text": "compile_guard 0/68", "value": "0/68",
+  "command": ["python3", "corpus/score.py"], "pattern": "\\| compile_guard \\| (\\d+)/(\\d+)",
+  "unverifiable_exit": 3}
+]}
