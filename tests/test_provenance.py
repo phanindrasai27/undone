@@ -87,6 +87,60 @@ class AOneByteFixtureChange(unittest.TestCase):
             rehashed = json.loads((d / "results" / "matrix.json").read_text())["inputs"]["fixtures"]
             self.assertNotEqual(before, rehashed, "the hash must move when a fixture moves")
 
+class ACloneAtTheWrongCommit(unittest.TestCase):
+    """A directory that exists is not a clone at the pinned commit: the fetch is what fails."""
+
+    def test_a_present_clone_at_the_wrong_sha_refutes(self):
+        import subprocess as sp
+        with tempfile.TemporaryDirectory() as t:
+            d = skeleton(t)
+            clone = d / "repos" / "x_y"
+            clone.mkdir(parents=True)
+            sp.run(["git", "init", "-q", str(clone)], check=True)
+            sp.run(["git", "-C", str(clone), "-c", "user.email=a@b", "-c", "user.name=a",
+                    "commit", "-q", "--allow-empty", "-m", "one"], check=True)
+            (d / "corpus" / "clones.json").write_text(json.dumps({"repos": [{"repo": "x/y", "head_sha": "0" * 40}]}))
+            sp.run([sys.executable, str(d / "corpus" / "provenance.py"), "--write"],
+                   cwd=d, check=True, capture_output=True)
+            code, out = run(d)
+            self.assertEqual(code, 1)
+            self.assertIn("clones.json pins", out)
+            self.assertIn("wrong commit", out)
+
+    def test_a_clone_at_the_pinned_sha_holds(self):
+        import subprocess as sp
+        with tempfile.TemporaryDirectory() as t:
+            d = skeleton(t)
+            clone = d / "repos" / "x_y"
+            clone.mkdir(parents=True)
+            sp.run(["git", "init", "-q", str(clone)], check=True)
+            sp.run(["git", "-C", str(clone), "-c", "user.email=a@b", "-c", "user.name=a",
+                    "commit", "-q", "--allow-empty", "-m", "one"], check=True)
+            sha = sp.run(["git", "-C", str(clone), "rev-parse", "HEAD"],
+                         capture_output=True, text=True).stdout.strip()
+            (d / "corpus" / "clones.json").write_text(json.dumps({"repos": [{"repo": "x/y", "head_sha": sha}]}))
+            sp.run([sys.executable, str(d / "corpus" / "provenance.py"), "--write"],
+                   cwd=d, check=True, capture_output=True)
+            code, out = run(d)
+            self.assertEqual(code, 0, out)
+            self.assertIn("holds", out)
+
+
+class AFailedGitShowIsNotAnEmptyDiff(unittest.TestCase):
+    def test_diff_raises_rather_than_returning_empty(self):
+        import importlib.util
+        import subprocess as sp
+        spec = importlib.util.spec_from_file_location("score_mod", ROOT / "corpus" / "score.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as t:
+            sp.run(["git", "init", "-q", t], check=True)
+            sp.run(["git", "-C", t, "-c", "user.email=a@b", "-c", "user.name=a",
+                    "commit", "-q", "--allow-empty", "-m", "one"], check=True)
+            self.assertEqual(mod.diff(t, "HEAD").strip(), "")
+            with self.assertRaises(RuntimeError):
+                mod.diff(t, "0" * 40)
+
 class ThisRepository(unittest.TestCase):
     def test_this_tree_records_its_inputs(self):
         code, out = run(ROOT)

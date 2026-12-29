@@ -15,7 +15,7 @@ the ones recorded in results/matrix.json, and says which of three things is true
     python3 corpus/provenance.py            # check
     python3 corpus/provenance.py --write    # record this tree's inputs in results/matrix.json
 """
-import hashlib, json, os, sys
+import hashlib, json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -33,6 +33,27 @@ def inputs():
     return {"fixtures": digest(fx), "fixtures_n": len(fx),
             "scorers": one(os.path.join(ROOT, "corpus", "score.py")),
             "clones": one(os.path.join(ROOT, "corpus", "clones.json"))}
+
+def clone_state():
+    """(missing, wrong) for the eleven pinned clones.
+
+    A directory that exists is not a clone at the right commit: the fetch is what fails in
+    practice, and a clone at the wrong HEAD produces a matrix that scores a different tree.
+    """
+    man = json.load(open(os.path.join(ROOT, "corpus", "clones.json")))
+    man = man.get("repos", man) if isinstance(man, dict) else man
+    missing, wrong = [], []
+    for r in man:
+        d = os.path.join(ROOT, "repos", r["repo"].replace("/", "_", 1))
+        if not os.path.isdir(os.path.join(d, ".git")):
+            missing.append(r["repo"])
+            continue
+        p = subprocess.run(["git", "-C", d, "rev-parse", "HEAD"], capture_output=True, text=True)
+        got = p.stdout.strip() if p.returncode == 0 else ""
+        if got != r["head_sha"]:
+            wrong.append((r["repo"], r["head_sha"][:8], got[:8]))
+    return missing, wrong
+
 
 def main(argv):
     here = inputs()
@@ -53,15 +74,18 @@ def main(argv):
             print(f"  {k}: matrix was computed on {recorded.get(k)}, this tree has {here[k]}")
         print("refuted: the matrix is stale against the tree it ships in")
         return 1
-    repos = os.path.join(ROOT, "repos")
-    have = sorted(os.listdir(repos)) if os.path.isdir(repos) else []
-    want = json.load(open(os.path.join(ROOT, "corpus", "clones.json")))
-    want = want.get("repos", want) if isinstance(want, dict) else want
-    if len(have) < len(want):
+    missing, wrong = clone_state()
+    if wrong:
+        for repo, want_sha, got in wrong:
+            print(f"  {repo}: clones.json pins {want_sha}, the clone is at {got or 'no commit'}")
+        print(f"refuted: {len(wrong)} of {len(wrong)+len(missing)} present clones are at the wrong commit, "
+              f"so a matrix computed here would score a different tree")
+        return 1
+    if missing:
         print(f"incomplete: inputs match ({here['fixtures_n']} fixture files, scorers {here['scorers'][:12]}), "
-              f"but {len(want)-len(have)} of {len(want)} clones are absent, so the numbers stand and cannot be re-derived here")
+              f"but {len(missing)} of {len(missing)} clones are absent, so the numbers stand and cannot be re-derived here")
         return 3
-    print("holds: inputs match and every clone is present; python3 corpus/score.py reproduces the matrix")
+    print("holds: inputs match, every clone is present at its pinned commit, and corpus/score.py reproduces the matrix")
     return 0
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ Rejecting a known-bad fixture is a catch; rejecting a clean fixture is a false a
 import ast, json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from provenance import inputs  # the recorded hash is derived, never typed
+from provenance import clone_state, inputs  # the recorded hash is derived, never typed
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPOS = os.path.join(ROOT, "repos")
@@ -24,7 +24,12 @@ def git(repo, args):
 
 
 def diff(repo, sha):
-    return git(repo, ["show", "--format=", "--unified=0", sha])[1]
+    """The change, or an exception. A failed `git show` is not an empty diff: scoring one would
+    read every scorer's silence as a clean change."""
+    code, out = git(repo, ["show", "--format=", "--unified=0", sha])
+    if code != 0:
+        raise RuntimeError(f"git show {sha} failed in {repo} (exit {code})")
+    return out
 
 
 def src_paths(paths):
@@ -103,10 +108,13 @@ def main():
     rev = load("reverts.jsonl")
     clean = load("clean.jsonl")
 
-    missing = []
-    for name in sorted({r["repo"] for r in rev + clean}):
-        if not os.path.isdir(os.path.join(REPOS, name.replace("/", "_", 1), ".git")):
-            missing.append(name)
+    missing, wrong = clone_state()
+    if wrong:
+        for repo, want_sha, got in wrong:
+            print(f"wrong commit: {repo} is at {got or 'no commit'}, clones.json pins {want_sha}", file=sys.stderr)
+        print("refusing to score: %d of %d clones are at the wrong commit, so the matrix would "
+              "describe a different tree" % (len(wrong), len(wrong) + len(missing)), file=sys.stderr)
+        raise SystemExit(1)
     if missing:
         # Exit 3 is "not proven", not a failure: a matrix computed without the clones would be
         # wrong rather than empty, and the honest answer is that this tree cannot answer here.
@@ -116,9 +124,18 @@ def main():
               file=sys.stderr)
         raise SystemExit(3)
     rows = []
+    unreadable = []
     for f in rev + clean:
         repo = os.path.join(REPOS, f["repo"].replace("/", "_", 1))
-        d = diff(repo, f.get("sha") or f.get("bad_sha"))
+        try:
+            d = diff(repo, f.get("sha") or f.get("bad_sha"))
+        except RuntimeError as e:
+            # A fixture whose change cannot be read is not a clean change and not a catch.
+            rows.append({"id": f["id"], "class": f["class"], "tier": f["tier"],
+                         "repo": f["repo"], "error": str(e)[:160],
+                         **{n: None for n, _ in SCORERS}})
+            unreadable.append(f["id"])
+            continue
         r = {"id": f["id"], "class": f["class"], "tier": f["tier"],
              "catchable_by": f.get("catchable_by", "n/a"), "repo": f["repo"],
              "subject": f.get("subject") or f.get("bad_subject")}
@@ -129,6 +146,11 @@ def main():
                 r[name] = None
                 r[name + "_error"] = str(e)[:120]
         rows.append(r)
+
+    if unreadable:
+        print("%d fixture(s) could not be read, so a matrix now would drop rows and still look "
+              "complete: %s" % (len(unreadable), ", ".join(unreadable[:5])), file=sys.stderr)
+        raise SystemExit(3)
 
     def rate(rs, key):
         vals = [r[key] for r in rs if r[key] is not None]
