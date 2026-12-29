@@ -49,6 +49,44 @@ class TheMatrixNamesItsInputs(unittest.TestCase):
             self.assertIn("scorers:", out)
             self.assertIn("stale", out)
 
+class TheScorerWritesTheInputs(unittest.TestCase):
+    """The rederive job runs score.py and then git diff --exit-code on results/. If the scorer
+    does not write the inputs, every run drops them and the job can never pass."""
+
+    def test_the_writer_records_the_same_hash_the_check_uses(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("score_mod", ROOT / "corpus" / "score.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t) / "matrix.json"
+            mod.write_matrix([], {}, path=str(out))
+            first = out.read_bytes()
+            mod.write_matrix([], {}, path=str(out))
+            self.assertEqual(first, out.read_bytes(), "two writes of the same tree differ")
+            written = json.loads(first)
+            self.assertEqual(sorted(written), ["inputs", "matrix", "rows"])
+            self.assertEqual(written["inputs"], mod.inputs())
+
+class AOneByteFixtureChange(unittest.TestCase):
+    def test_a_fixture_change_refutes_and_changes_the_hash(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = skeleton(t)
+            subprocess.run([sys.executable, str(d / "corpus" / "provenance.py"), "--write"],
+                           cwd=d, check=True, capture_output=True)
+            before = json.loads((d / "results" / "matrix.json").read_text())["inputs"]["fixtures"]
+            with open(d / "fixtures" / "a.jsonl", "a") as f:
+                f.write(" ")
+            code, out = run(d)
+            self.assertEqual(code, 1)
+            self.assertIn("fixtures:", out)
+            stale = json.loads((d / "results" / "matrix.json").read_text())["inputs"]["fixtures"]
+            self.assertEqual(before, stale, "a stale check must not rewrite the record")
+            subprocess.run([sys.executable, str(d / "corpus" / "provenance.py"), "--write"],
+                           cwd=d, check=True, capture_output=True)
+            rehashed = json.loads((d / "results" / "matrix.json").read_text())["inputs"]["fixtures"]
+            self.assertNotEqual(before, rehashed, "the hash must move when a fixture moves")
+
 class ThisRepository(unittest.TestCase):
     def test_this_tree_records_its_inputs(self):
         code, out = run(ROOT)

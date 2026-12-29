@@ -6,6 +6,9 @@ Rejecting a known-bad fixture is a catch; rejecting a clean fixture is a false a
 """
 import ast, json, os, re, subprocess, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from provenance import inputs  # the recorded hash is derived, never typed
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPOS = os.path.join(ROOT, "repos")
 CLAIM = re.compile(r"\b(fix(e[sd])?|closes?|closed|resolves?|correct(s|ed)?|patch(es|ed)?)\b", re.I)
@@ -82,6 +85,20 @@ def load(name):
     return [json.loads(l) for l in open(os.path.join(ROOT, "fixtures", name))]
 
 
+def write_matrix(rows, matrix, path=None):
+    """Write the matrix with the inputs it was computed from.
+
+    The hash comes from corpus/provenance.py, the same function that checks it, so the
+    recorded number cannot drift from the file that regenerates it: a change to a fixture
+    or to this scorer changes both the matrix and the check in one step.
+    """
+    path = path or os.path.join(ROOT, "results", "matrix.json")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    json.dump({"rows": rows, "matrix": matrix, "inputs": inputs()},
+              open(path, "w"), indent=1)
+    return path
+
+
 def main():
     rev = load("reverts.jsonl")
     clean = load("clean.jsonl")
@@ -124,8 +141,7 @@ def main():
         entry["clean_false_alarm"] = rate([r for r in rows if r["class"] == "clean_change"], name)
         matrix[name] = entry
 
-    os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
-    json.dump({"rows": rows, "matrix": matrix}, open(os.path.join(ROOT, "results", "matrix.json"), "w"), indent=1)
+    write_matrix(rows, matrix)
 
     lines = ["| technique | caught (all known-bad) | caught (tier A, n=8) | caught (catchable only) | false alarms (54 clean) |",
              "|---|---|---|---|---|"]
