@@ -1554,5 +1554,11 @@
     1.9
    ]
   }
+ },
+ "inputs": {
+  "fixtures": "f813ba0cd638496fc6c4daf06258f8f1a8e71a75016aef5cf72dc58ebfd2aa1d",
+  "fixtures_n": 4,
+  "scorers": "ad35b439ebd09251227201606ffc626ffbc8aa2b8f7336a2f9b8bddaed964120",
+  "clones": "8d4b664a39aae2e4f9b7444dbec8c8c730cc22fbba9dbaf9ee9e5897fa7b1712"
  }
 }

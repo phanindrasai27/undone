@@ -72,6 +72,13 @@ It re-opens every clone, checks that each known-bad commit exists, that its reve
 
     python3 corpus/score.py
 
+`results/matrix.json` records the sha256 of the fixtures and of the scorer it was computed
+from. `python3 corpus/provenance.py` compares that record with this tree and answers with one
+of three words: `holds` (inputs match, clones present, `corpus/score.py` reproduces it),
+`incomplete` (inputs match, clones absent, so the numbers stand and cannot be re-derived here,
+exit 3), or `refuted` (an input changed after the matrix was written, exit 1). A matrix whose
+inputs are not recorded is refuted on principle: it is tied to no tree.
+
 runs the four deterministic scorers and writes `results/matrix.json` and `results/matrix.md`.
 
 ## Use it from an MCP client

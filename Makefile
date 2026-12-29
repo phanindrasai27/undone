@@ -1,7 +1,7 @@
 # undone: the corpus, the checks a contributor runs, and the wheel.
 # Everything here works on a bare Python 3.9+ with no dependencies.
 
-.PHONY: help test acceptance selftest rules verify score counting coverage rescan frame2 recount corpus wheel isolation clean
+.PHONY: help test acceptance selftest rules verify score counting coverage rescan frame2 recount corpus wheel isolation provenance clean
 
 help:
 	@echo "make test        the suite: the data, the server, the scoring, this page, the version"
@@ -11,6 +11,7 @@ help:
 	@echo "make corpus      clone the eleven repositories at their pinned shas"
 	@echo "make verify      re-derive every fixture against its clone"
 	@echo "make score       run the four scorers and rewrite results/"
+	@echo "make provenance  say whether results/matrix.json still describes this tree"
 	@echo "make counting    print the counting result and rewrite its tables in paper/paper.md"
 	@echo "make coverage    rewrite the coverage tables in paper/paper.md from the committed frame"
 	@echo "make rescan      scan the clones again and rewrite sampling/coverage.json"
@@ -22,6 +23,9 @@ help:
 
 test:
 	python3 -m unittest discover -s tests -t . -p "test_*.py"
+
+provenance:
+	python3 corpus/provenance.py
 
 acceptance:
 	python3 tools/acceptance.py
