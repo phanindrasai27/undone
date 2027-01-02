@@ -66,6 +66,9 @@ repository. Neither job runs the submitted code; the row is read as data.
   for you: the label is the contribution.
 - **A `truth` line written after running a check.** The label comes from the record, before any
   scorer exists. A fixture whose truth was written to match a technique measures the technique.
+- **A control that a revert names.** A control is a change nobody undid. If any revert in the
+  repository's history names it, it is not a control, and the guard searches the repository for
+  that revert rather than taking the row's word for it.
 - **A row with no `contributor`.** The credits list is generated from that field, and a fixture
   nobody is named for is a fixture nobody is credited for.
 - **A row that only moves a number.** If a fixture is added or removed, the counts on the front
