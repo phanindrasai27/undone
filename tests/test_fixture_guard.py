@@ -168,3 +168,50 @@ class GuardTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ControlPairingTest(unittest.TestCase):
+    """A control is refused only when a different commit really reverts it.
+
+    The guard asks the commit search for `"This reverts commit <sha>"`. The search matches on the
+    sha token, so the control's own commit comes back for its own sha, and `total_count > 0` was
+    read as "a revert names this control". Four controls were reported as reverting themselves,
+    which failed the required check on a pull request that only re-read the rows.
+    """
+
+    class FakeGitHub:
+        def __init__(self, search_items):
+            self.search_items = search_items
+
+        def get(self, path):
+            if path.startswith("/search/commits"):
+                return {"total_count": len(self.search_items), "items": self.search_items}, None
+            return {"commit": {"message": "a change"}}, None
+
+    def row(self, sha="d041aab111724ea0f1b3e4f0c3f5f0a1b2c3d4e5"):
+        return {"id": "clean-example_project-d041aab1", "class": "clean_change",
+                "repo": "example/project", "sha": sha, "date": "2022-07-04",
+                "subject": "Bump actions/setup-python from 3 to 4",
+                "paths": ["src/app.py"], "src_paths": ["src/app.py"],
+                "truth": "no revert of it exists", "tier": "D", "catchable_by": "n/a",
+                "contributor": "someone"}
+
+    def rules(self, items):
+        import importlib.util, os
+        spec = importlib.util.spec_from_file_location("fixture_guard", GUARD)
+        guard = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(guard)
+        row = self.row()
+        return [rule for rule, _ in guard.check_row(row, {"id": {}, "bad_sha": {}, "revert_sha": {}, "sha": {}},
+                                                     self.FakeGitHub(items), False)]
+
+    def test_the_control_matching_its_own_sha_is_not_a_pairing(self):
+        sha = self.row()["sha"]
+        self.assertNotIn("control-pairing", self.rules(
+            [{"sha": sha, "commit": {"message": "Bump actions/setup-python from 3 to 4"}}]))
+
+    def test_a_different_commit_naming_the_control_is_a_pairing(self):
+        sha = self.row()["sha"]
+        self.assertIn("control-pairing", self.rules(
+            [{"sha": sha, "commit": {"message": "Bump actions/setup-python from 3 to 4"}},
+             {"sha": "ffff0000" + sha[8:], "commit": {"message": 'Revert "Bump x"\n\nThis reverts commit %s.' % sha}}]))
