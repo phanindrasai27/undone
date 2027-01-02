@@ -107,9 +107,11 @@ holds the data to it.
 
 ## Known biases
 
-- **Eleven repositories, all Python.** 317 of the 436 file entries are `.py`. There is no Go,
-  Rust, Java, C or TypeScript repository in this set, so nothing here speaks to those
-  ecosystems.
+- **Eleven Python repositories, and one Go repository in scope.** 317 of the 436 file entries
+  in the shipped rows are `.py`. There is no Rust, Java, C or TypeScript repository in this set,
+  so nothing here speaks to those ecosystems. `prometheus/prometheus` entered scope on
+  2027-01-02 and has no row yet; when its first row lands these become twelve repositories, 69
+  reverted changes, and a file-entry count that includes `.go`.
 - **pytest is 27 of the 68**, so one project's review culture is 40% of the corpus.
 - **Somebody had to notice and undo it.** Changes that were wrong and unnoticed, or fixed
   forward without a revert, are invisible here, and reverts skew toward changes that broke
@@ -127,7 +129,8 @@ holds the data to it.
 - That a grader is safe because it produced few false alarms. The control set is a floor.
 - That reverted changes are defects. Three of the eight stated-reason reverts were never
   defects at all.
-- That the rate generalises past Python, past these eleven projects, or past 2017-2026.
+- That the rate generalises past Python, past these eleven projects, or past 2017-2026. One Go
+  row, when it lands, does not make it generalise past Python either.
 - That a catch rate over tier B means anything. Sixty of the 68 have no stated reason, and
   nobody has labelled them.
 
