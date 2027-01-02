@@ -49,7 +49,9 @@ Judging blind is the point. The tools withhold the revert and the truth line unt
 | C | 0 | reverted, but the change looks like housekeeping |
 | D | 54 | control: source changes with no revert in their history |
 
-The 11 repositories are all Python projects: `pytest-dev/pytest` (27 of the 68), `confident-ai/deepeval`, `pydantic/pydantic`, `EleutherAI/lm-evaluation-harness`, `jlowin/fastmcp`, `encode/httpx`, `openai/openai-python`, `simonw/llm`, `pallets/flask`, `modelcontextprotocol/python-sdk`, `openai/evals`. There is no Go, Rust, Java or TypeScript repository in this set, so nothing here speaks to those ecosystems. The paper's wider sample under `packets/` does include Ruby, Java, Rust and Go repositories; that is a working set, not this corpus.
+The 11 repositories are all Python projects: `pytest-dev/pytest` (27 of the 68), `confident-ai/deepeval`, `pydantic/pydantic`, `EleutherAI/lm-evaluation-harness`, `jlowin/fastmcp`, `encode/httpx`, `openai/openai-python`, `simonw/llm`, `pallets/flask`, `modelcontextprotocol/python-sdk`, `openai/evals`. There is no Rust, Java or TypeScript repository in the set, so nothing here speaks to those ecosystems. The paper's wider sample under `packets/` does include Ruby, Java, Rust and Go repositories; that is a working set, not this corpus.
+
+A Go repository entered scope on 2027-01-02. `prometheus/prometheus` is the twelfth, and its first row is open as [#29](https://github.com/phanindrasai27/undone/issues/29): a revert does not stop being a reverted change because the project is not written in Python, and excluding a language for no reason but the accident of the sample is not a limit worth defending. The counts on this page are still the 68 Python rows, and they move when that row lands. [docs/limits.md](docs/limits.md) states the change and what it costs.
 
 Tier A is the only part where the project says why it undid the change, and it carries a `catchable_by` field saying whether a machine check could have caught it:
 
@@ -215,7 +217,7 @@ Everything this repository claims is checked by something a stranger can run:
 Three workflows, on every push and pull request:
 
 - `test.yml` runs the suite on 3.9 to 3.13, builds the wheel, speaks MCP to it from a clean environment, and runs this page in a fresh virtualenv.
-- `corpus.yml` clones the eleven repositories at their pinned shas, re-derives every fixture, requires `68/68` and `54/54`, and fails if `results/` changes. That is the job that keeps the numbers here re-executed rather than inherited.
+- `corpus.yml` clones the repositories in `corpus/clones.json` at their pinned shas, re-derives every fixture, requires every row to verify rather than a count typed into the workflow, and fails if `results/` changes. That is the job that keeps the numbers here re-executed rather than inherited.
 - `release.yml` builds the wheel and the sdist on a tag and serves the corpus from the installed wheel.
 
 The page is checked twice. `tests/test_readme_numbers.py` fails when a number on the page disagrees with what the commands print. `tools/acceptance.py` fails when a command block no longer runs. Neither stores an expected number: the page is the expectation and the command is the fact.
@@ -226,7 +228,7 @@ A tag is a version marker until a PyPI trusted publisher exists for this reposit
 
 ## Limits
 
-Read `docs/datasheet.md` before deciding whether to trust the corpus, and `docs/limits.md` before quoting a number. The short version: the unit is a reverted change, not an agent run; tier A is 8 fixtures; the control set is a floor, because a change with no revert is weaker evidence than a revert; the sample is biased toward changes somebody noticed and undid; every repository in it is Python.
+Read `docs/datasheet.md` before deciding whether to trust the corpus, and `docs/limits.md` before quoting a number. The short version: the unit is a reverted change, not an agent run; tier A is 8 fixtures; the control set is a floor, because a change with no revert is weaker evidence than a revert; the sample is biased toward changes somebody noticed and undid; the eleven repositories are Python, with a Go one admitted on 2027-01-02.
 
 ## Licence
 

@@ -18,6 +18,10 @@ Two consequences, and they are the rules that reject most submissions:
 - **The reverted change has to touch a source file.** A change that only edited documentation,
   a lockfile or a changelog is not a case anyone can score.
 
+The rule is about the file, not the ecosystem: any language `corpus/build.py` recognises as source
+is in scope, Go included since 2027-01-02. The shipped rows are Python, and a Go row is the first
+of the others.
+
 ## What a submission contains
 
 One row appended to `fixtures/reverts.jsonl`, following the data dictionary in
@@ -43,7 +47,7 @@ From a clone, in this order. The first one needs nothing and answers in a second
 
 Then the clone-backed check, which is what proves the pair is real:
 
-    python3 corpus/build.py --from-manifest     # once, the eleven repositories
+    python3 corpus/build.py --from-manifest     # once, every repository in corpus/clones.json
     python3 corpus/verify.py                    # the commit exists, the revert names it,
                                                 # both are on the pinned default branch
     make test                                   # the counts, the manifest, the data dictionary

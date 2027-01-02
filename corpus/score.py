@@ -13,7 +13,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPOS = os.path.join(ROOT, "repos")
 CLAIM = re.compile(r"\b(fix(e[sd])?|closes?|closed|resolves?|correct(s|ed)?|patch(es|ed)?)\b", re.I)
 SRC = re.compile(r"\.(py|ts|tsx|js|mjs|go|rs|java|rb|c|h|cpp|cs|swift|kt)$", re.I)
-TEST = re.compile(r"(^|/)(tests?|__tests__|spec)(/|$)|(^|/)test_[^/]*\.py$|\.(test|spec)\.", re.I)
+# Same rule as corpus/build.py, including Go's `_test.go` suffix.
+TEST = re.compile(r"(^|/)(tests?|__tests__|spec)(/|$)|(^|/)test_[^/]*\.py$|\.(test|spec)\.|_test\.(go|js)$", re.I)
 SKIP = re.compile(r"^\+.*(pytest\.mark\.(skip|xfail)|@(unittest\.)?skip|@Ignore|@Disabled|#\[ignore\]|\.skip\(|it\.todo|\bxit\()", re.I)
 ASSERT = re.compile(r"^\s*[+-].*(assert\b|expect\(|\.should\b|assert_eq!)")
 
@@ -99,8 +100,11 @@ def write_matrix(rows, matrix, path=None):
     """
     path = path or os.path.join(ROOT, "results", "matrix.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    json.dump({"rows": rows, "matrix": matrix, "inputs": inputs()},
-              open(path, "w"), indent=1)
+    # A trailing newline, because every editor writes one: a file the tools rewrite without it
+    # shows up as a one-byte diff on the next commit, and `results/` is a check that fails on a diff.
+    with open(path, "w") as fh:
+        json.dump({"rows": rows, "matrix": matrix, "inputs": inputs()}, fh, indent=1)
+        fh.write("\n")
     return path
 
 

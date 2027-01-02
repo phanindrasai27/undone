@@ -207,7 +207,8 @@ catches a bad human commit has not thereby been shown to catch a model's confide
 work it did not do. Treat this as a proxy that is cheap, public and rerunnable, not as a
 measurement of agent reliability.
 
-`docs/limits.md` lists the rest: the selection bias toward changes somebody noticed, the Python
-and TypeScript skew, the weakness of the control set, and the fact that history can move.
+`docs/limits.md` lists the rest: the selection bias toward changes somebody noticed, the
+Python-only sample (a Go repository entered scope on 2027-01-02), the weakness of the control set,
+and the fact that history can move.
 
 Quote a number from here with its coverage and its tier, or do not quote it.

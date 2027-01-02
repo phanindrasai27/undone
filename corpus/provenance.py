@@ -61,7 +61,9 @@ def main(argv):
     matrix = json.load(open(path))
     if "--write" in argv:
         matrix["inputs"] = here
-        json.dump(matrix, open(path, "w"), indent=1)
+        with open(path, "w") as fh:
+            json.dump(matrix, fh, indent=1)
+            fh.write("\n")
         print("recorded", json.dumps(here))
         return 0
     recorded = matrix.get("inputs")

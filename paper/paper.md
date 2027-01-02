@@ -100,7 +100,7 @@ against a stated plan for what an accuracy claim would require.
 
 ### 3.2 Sampling frame
 
-The frame is public GitHub repositories that use a revert workflow with the standard revert body, are large enough to have a real review and CI gate, and span more than one language and era. The pilot corpus (68 reverted changes, 11 repositories) fixes the format but is too small to answer the question, and is used only to design the protocol.
+The frame is public GitHub repositories that use a revert workflow with the standard revert body, are large enough to have a real review and CI gate, and span more than one language and era. The pilot corpus (68 reverted changes, 11 Python repositories) fixes the format but is too small to answer the question, and is used only to design the protocol.
 
 Target sample: 150 stated-reason reverts, that is cases in which R says something about why. Cases with a mechanical revert body only are recorded but are not part of the primary outcome, because there is no stated reason to compare. Sampling, stratification and the repository list are fixed in SOP-1 before collection starts; any change is logged as a deviation.
 
@@ -576,7 +576,7 @@ direction in which a bias in this study is safe.
 
 **Internal.** The stated reason is recorded before the tests are run, and stored separately, but the same person may still be influenced by having read the discussion. The overlap labelling and kappa reporting exist for this reason. Time-boxed cases skew toward `inconclusive` where the project's environment is hard to rebuild, which correlates with older and larger projects.
 
-**External.** The sample is popular open-source repositories with a revert workflow, Python only in the pilot. Results may not transfer to proprietary projects (Shimagaki et al. found industrial projects revert far more often, 80% to 86% for external reasons at Sony Mobile) or to projects that fix forward rather than revert. A December 2026 practitioner study of agent pull requests found reverts were rare (0.2%) and rework mostly appeared as fixes, which is a direct warning that revert-based sampling sees only the loud failures.
+**External.** The sample is popular open-source repositories with a revert workflow, Python in the pilot, which admitted one Go repository on 2027-01-02 and has not yet scored a Go row. Results may not transfer to proprietary projects (Shimagaki et al. found industrial projects revert far more often, 80% to 86% for external reasons at Sony Mobile) or to projects that fix forward rather than revert. A December 2026 practitioner study of agent pull requests found reverts were rare (0.2%) and rework mostly appeared as fixes, which is a direct warning that revert-based sampling sees only the loud failures.
 
 **Conclusion.** The primary outcome is a proportion with an interval, not a causal claim. Stratified comparisons are associational. Multiple secondary outcomes raise the risk of a spurious significant stratum, which is why the primary outcome is single and pre-registered.
 
