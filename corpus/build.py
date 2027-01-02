@@ -22,11 +22,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPOS = os.path.join(ROOT, "repos")
 REVERT = re.compile(r"This reverts commit ([0-9a-f]{7,40})")
-SRC = re.compile(r"\.(py|ts|tsx|js|mjs|go|rs|java|rb|c|h|cpp|cs|swift|kt)$", re.I)
-# The test half is per-language on purpose. Python writes `test_x.py`, JavaScript `x.test.js`,
-# and Go `x_test.go`: a suffix, in a directory that may not be called `test`. Without the last
-# alternative a Go revert that touched only tests passed the source-file rule.
-TEST = re.compile(r"(^|/)(tests?|__tests__|spec)(/|$)|(^|/)test_[^/]*\.py$|\.(test|spec)\.|_test\.(go|js)$", re.I)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from source_rule import SRC, TEST, source_paths  # the one definition; see corpus/source_rule.py
 TRAILER = re.compile(r"^(Signed-off-by|Co-authored-by|Change-Id|Reviewed-by|"
                      r"Fixes|Closes|Refs|Bug|https?://)", re.I)
 # git revert writes "This reverts commit <sha>." and wraps it when the subject is long:
@@ -77,11 +74,6 @@ def commit_meta(repo, sha):
         return None
     full, date, subject = out.strip().split("\x00", 2)
     return {"sha": full, "date": date, "subject": subject}
-
-
-def source_paths(paths):
-    """The paths that make a change a source change: code, and not a test file."""
-    return [p for p in paths if SRC.search(p) and not TEST.search(p)]
 
 
 def changed_paths(repo, sha):
