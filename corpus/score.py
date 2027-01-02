@@ -100,8 +100,11 @@ def write_matrix(rows, matrix, path=None):
     """
     path = path or os.path.join(ROOT, "results", "matrix.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    json.dump({"rows": rows, "matrix": matrix, "inputs": inputs()},
-              open(path, "w"), indent=1)
+    # A trailing newline, because every editor writes one: a file the tools rewrite without it
+    # shows up as a one-byte diff on the next commit, and `results/` is a check that fails on a diff.
+    with open(path, "w") as fh:
+        json.dump({"rows": rows, "matrix": matrix, "inputs": inputs()}, fh, indent=1)
+        fh.write("\n")
     return path
 
 
