@@ -1,0 +1,47 @@
+{
+ "format": "basis/2",
+ "claims": [
+  {
+   "id": "corpus-lints",
+   "subject": "the fixture corpus",
+   "claim": "122 fixtures lint with 0 problems",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "command": "undone.corpus-undone-p4",
+   "basis": "undone.corpus-undone-p4: python3 corpus/verify.py --lint; exit 0",
+   "emitted_by": "undone/claims/basis.json",
+   "coverage": {
+    "n": 122,
+    "of": 122,
+    "unit": "fixtures"
+   },
+   "cannot_see": [
+    "lint is a shape check, not a truth check: a fixture can lint and still describe the wrong failure",
+    "the failures nobody wrote a fixture for"
+   ],
+   "falsifier": "a fixture that fails the lint"
+  },
+  {
+   "id": "readme-numbers-rederive",
+   "subject": "the README's numbers",
+   "claim": "the README's numbers re-derive from the corpus: 13 tests, 0 failures",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "command": "undone.readme-numbers",
+   "basis": "undone.readme-numbers: python3 -m unittest tests.test_readme_numbers; exit 0",
+   "emitted_by": "undone/claims/basis.json",
+   "coverage": {
+    "n": 13,
+    "of": 13,
+    "unit": "tests"
+   },
+   "cannot_see": [
+    "a rate whose denominator is in prose rather than in a table",
+    "a number the README does not print"
+   ],
+   "falsifier": "a README number that no longer matches the corpus"
+  }
+ ]
+}
