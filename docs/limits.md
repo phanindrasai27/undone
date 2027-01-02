@@ -28,6 +28,12 @@ and excluding a language is not a limit worth defending. No Go row has landed ye
 on this page still describes the 68 Python rows; the first Go row moves them to 12 repositories
 and 69 reverted changes. There is still no Rust, Java or TypeScript repository in the set.
 
+**Source means program source.** The rule is one file, `corpus/source_rule.py`, and it excludes
+configuration and documentation: a revert that only edits a CI workflow, a lockfile or
+`pyproject.toml` touched no source file. Nine of the 68 reverted changes and 12 of the 54 controls
+are on that side of the line and stay in the corpus, so "touch no source file" in the counting
+result does not mean "touched nothing".
+
 **The scorers are Python-shaped.** `compile_guard` parses `.py` files and skips every other path,
 so on a Go row it is silent rather than correct. `scope_guard` and `test_weakening` know Go's
 `_test.go` files as tests, and no scorer reads Go source. A matrix that includes a Go row has a
