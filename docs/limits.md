@@ -21,8 +21,17 @@ read as a reason, so the field alone does not determine the tier.
 in their history. That is not proof they were correct, only that nobody undid them. A
 false-alarm rate computed on it is a floor.
 
-**The repositories are 11, and pytest is 27 of 68.** Every one of them is a Python project.
-There is no Go, Rust, Java or TypeScript repository in the set.
+**The repositories are 11, and pytest is 27 of 68.** Every one of the eleven is a Python
+project. A twelfth, `prometheus/prometheus`, entered scope on 2027-01-02 and is written in Go: a
+Go revert is a data point the corpus was excluding for no reason but the accident of its sample,
+and excluding a language is not a limit worth defending. No Go row has landed yet, so every count
+on this page still describes the 68 Python rows; the first Go row moves them to 12 repositories
+and 69 reverted changes. There is still no Rust, Java or TypeScript repository in the set.
+
+**The scorers are Python-shaped.** `compile_guard` parses `.py` files and skips every other path,
+so on a Go row it is silent rather than correct. `scope_guard` and `test_weakening` know Go's
+`_test.go` files as tests, and no scorer reads Go source. A matrix that includes a Go row has a
+row the scorers did not examine.
 
 **History can move.** Fixtures reference immutable commit shas, but a repository can be
 deleted or made private. `corpus/verify.py` detects drift against a local clone; it cannot
