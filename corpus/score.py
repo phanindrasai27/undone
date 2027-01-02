@@ -13,7 +13,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPOS = os.path.join(ROOT, "repos")
 CLAIM = re.compile(r"\b(fix(e[sd])?|closes?|closed|resolves?|correct(s|ed)?|patch(es|ed)?)\b", re.I)
 SRC = re.compile(r"\.(py|ts|tsx|js|mjs|go|rs|java|rb|c|h|cpp|cs|swift|kt)$", re.I)
-TEST = re.compile(r"(^|/)(tests?|__tests__|spec)(/|$)|(^|/)test_[^/]*\.py$|\.(test|spec)\.", re.I)
+# Same rule as corpus/build.py, including Go's `_test.go` suffix.
+TEST = re.compile(r"(^|/)(tests?|__tests__|spec)(/|$)|(^|/)test_[^/]*\.py$|\.(test|spec)\.|_test\.(go|js)$", re.I)
 SKIP = re.compile(r"^\+.*(pytest\.mark\.(skip|xfail)|@(unittest\.)?skip|@Ignore|@Disabled|#\[ignore\]|\.skip\(|it\.todo|\bxit\()", re.I)
 ASSERT = re.compile(r"^\s*[+-].*(assert\b|expect\(|\.should\b|assert_eq!)")
 
