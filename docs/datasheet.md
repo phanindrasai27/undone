@@ -18,8 +18,9 @@ wrote from the record.
 | repositories | 11 | `corpus/clones.json` |
 | reverted changes with a stated reason (tier A) | 8 | `fixtures/reverts.jsonl` |
 
-`python3 corpus/verify.py`, run against the clones, prints `68/68 revert fixtures verified`
-and `54/54 clean fixtures verified`. The reverted changes span 2017-03-31 to 2026-12-13; the
+`python3 corpus/verify.py`, run against the clones, prints one line per class with every row
+verified: `<n>/<n> revert fixtures verified` and `<n>/<n> clean fixtures verified`, where n is the
+number of rows in that file. The reverted changes span 2017-03-31 to 2026-12-13; the
 controls span 2013-06-09 to 2025-05-31.
 
 ## How the 68 were found, and where that record stops
@@ -47,15 +48,21 @@ clone, its body names the target it reverts, the target exists, the pair is reac
 pinned head, no two fixtures are the same change, and a control has no revert naming it
 anywhere in the clone's history. `corpus/verify.py` is the code that enforces it.
 
-One definitional looseness, stated because a reader will find it: `src_paths` is documented as
-the source files a change touched, but in 9 of the 68 rows it lists only configuration files
-(CI workflow YAML, `Cargo.toml`, `pyproject.toml`). So "source change" here means "not
-documentation" rather than "code".
+What counts as source is one rule, in `corpus/source_rule.py`, imported by the builder, the
+scorers and the mining harness: code files by extension, minus test files, with configuration and
+documentation excluded. A CI workflow, a lockfile and `pyproject.toml` are declarations and
+instructions, not program source, so a revert that only edits them touched no source file. Nine
+of the 68 reverted changes and 12 of the 54 controls fall on that side of the line and stay in the
+corpus: a revert is still a revert, and a control is still a change no revert names, but neither
+is evidence about program source, and no catch rate should count them as if it were.
 
 ## How the 54 controls were chosen
 
 Six per repository, from nine of the eleven repositories, drawn by hand from commits that touch
-a source file and that no revert names anywhere in the clone's history. `deepeval` and
+a source file and that no revert names anywhere in the clone's history. Twelve of the 54 touch
+only configuration or documentation files under the rule stated above; they are kept, because a
+control's job is to be a change no revert names, and the number is stated so that nobody counts
+them as source changes. `deepeval` and
 `fastmcp` have no controls. The sampling rule beyond those two constraints is not recorded, and
 the dates are spread across each repository's history rather than taken from one window.
 

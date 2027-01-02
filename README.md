@@ -26,9 +26,9 @@ The most citable thing in this repository needs no labels:
 
     make counting
 
-744 reverted changes, each sorted by three mechanical questions. The 744 are a fixed list at `sampling/candidates.jsonl`, and they are what the documented command writes over the pinned clones, not "the reverts in these twelve repositories": a revert whose named commit is absent from the clone is dropped. 217 (29.2%, Wilson 95% CI 26.0-32.5) touch a source file and state a reason. 279 (37.5%, 34.1-41.0) touch a source file and say nothing beyond the mechanical line git writes. 248 (33.3%, 30.0-36.8) touch no source file at all. Among the 496 that touch source, 43.8% state a reason.
+744 reverted changes, each sorted by three mechanical questions. The 744 are a fixed list at `sampling/candidates.jsonl`, and they are what the documented command writes over the pinned clones, not "the reverts in these twelve repositories": a revert whose named commit is absent from the clone is dropped. 217 (29.2%, Wilson 95% CI 26.0-32.5) touch a source file and state a reason. 276 (37.1%, 33.7-40.6) touch a source file and say nothing beyond the mechanical line git writes. 251 (33.7%, 30.4-37.2) touch no source file at all. Among the 493 that touch source, 44.0% state a reason.
 
-`make rescan` measures what the harness misses by scanning the clones; `make coverage` only rewrites the paper's tables from the committed frame, so it cannot print a number the paper does not use. Three in ten commits in the population carry no `This reverts commit` line and are invisible to the harness. Over the whole population of 1,082 reverted changes the shares are 25.7% of all and 36.9% of those touching source, against 29.2% and 43.8% over the harness's own set.
+`make rescan` measures what the harness misses by scanning the clones; `make coverage` only rewrites the paper's tables from the committed frame, so it cannot print a number the paper does not use. Three in ten commits in the population carry no `This reverts commit` line and are invisible to the harness. Over the whole population of 1,082 reverted changes the shares are 25.7% of all and 36.9% of those touching source, against 29.2% and 44.0% over the harness's own set. The wider-population figures come from the December 2026 scan in `sampling/coverage.json`, which has not been recomputed since the source rule was made single: the harness set moved by 3 of 744 when it was, so `make rescan` is owed before those four numbers are quoted again.
 
 That is the filter rate a revert-derived defect dataset applies and does not report: a dataset built from source-touching reverts that state a reason keeps a bit over a quarter of the changes its authors started from. The command prints the same tables broken down by repository and by language, with a Wilson interval on every cell, and rewrites the copies in `paper/paper.md`. It cannot say whether a stated reason is accurate; nothing here reads a label.
 
@@ -70,7 +70,7 @@ The other 60 reverted changes have no stated reason. They are published for comp
 
     python3 corpus/verify.py
 
-It re-opens every clone, checks that each known-bad commit exists, that its revert body names that exact commit, that no control commit has a revert naming it, and that every fixture has a truth line. It prints `68/68 revert fixtures verified` and `54/54 clean fixtures verified`. It needs the clones, which are not in this repository (see below).
+It re-opens every clone, checks that each known-bad commit exists, that its revert body names that exact commit, that no control commit has a revert naming it, and that every fixture has a truth line. It prints `68/68 revert fixtures verified` and `54/54 clean fixtures verified`. `tests/test_readme_numbers.py` reads this sentence, so a new row fails the suite here rather than leaving the page behind. It needs the clones, which are not in this repository (see below).
 
     python3 corpus/score.py
 

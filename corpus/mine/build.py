@@ -7,13 +7,13 @@ Classes:
 
 Tier and catchable_by are set here, from the repository record only, before any scorer.
 """
-import json, os, re, subprocess
+import json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REPOS = os.path.join(ROOT, "repos")
 SHA = re.compile(r"This reverts commit ([0-9a-f]{7,40})")
-SRC = re.compile(r"\.(py|ts|tsx|js|mjs|go|rs|java|rb|c|h|cpp|cs|swift|kt|yaml|yml|toml)$", re.I)
-TESTDIR = re.compile(r"(^|/)(tests?|__tests__)(/|$)|(^|/)test_[^/]*\.py$|\.(test|spec)\.", re.I)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from source_rule import SRC, TEST, source_paths  # the one definition; see corpus/source_rule.py
 RAT = re.compile(r"regression|broke|broken|caused|causes|revert(s|ed)? (this|because|since)|still needed|not ready|reopens|reopen|fix #|fixes #|because|incorrect|wrong|fails|failure", re.I)
 CUTOFF = "2025-06-01"
 PER_REPO = 6
@@ -79,7 +79,7 @@ def build_reverts():
                 continue
             bad_date = git(repo, ["show", "-s", "--format=%ad", "--date=short", bad])[1].strip()
             paths = [p for p in git(repo, ["show", "--name-only", "--format=", "-M", bad])[1].split() if p]
-            src = [p for p in paths if SRC.search(p) and not TESTDIR.search(p)]
+            src = source_paths(paths)
             if not src:
                 continue
             reason = " ".join(
@@ -125,7 +125,7 @@ def build_clean(reverted):
                 continue
             if c["subject"].startswith(("Revert", "Merge")):
                 continue
-            src = [p for p in c["paths"] if SRC.search(p) and not TESTDIR.search(p)]
+            src = source_paths(c["paths"])
             if src:
                 elig.append((c, src))
         stride = max(1, len(elig) // PER_REPO)

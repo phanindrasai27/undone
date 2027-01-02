@@ -8,7 +8,7 @@ help:
 	@echo "make acceptance  run this README's commands in a fresh virtualenv"
 	@echo "make selftest    the server's own pass over all five tools"
 	@echo "make rules       rewrite the rule tables in CONTRIBUTING.md from the code"
-	@echo "make corpus      clone the eleven repositories at their pinned shas"
+	@echo "make corpus      clone every repository in corpus/clones.json at its pinned sha"
 	@echo "make verify      re-derive every fixture against its clone"
 	@echo "make score       run the four scorers and rewrite results/"
 	@echo "make provenance  say whether results/matrix.json still describes this tree"

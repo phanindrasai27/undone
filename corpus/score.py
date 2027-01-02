@@ -7,14 +7,15 @@ Rejecting a known-bad fixture is a catch; rejecting a clean fixture is a false a
 import ast, json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import source_rule
 from provenance import clone_state, inputs  # the recorded hash is derived, never typed
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPOS = os.path.join(ROOT, "repos")
 CLAIM = re.compile(r"\b(fix(e[sd])?|closes?|closed|resolves?|correct(s|ed)?|patch(es|ed)?)\b", re.I)
-SRC = re.compile(r"\.(py|ts|tsx|js|mjs|go|rs|java|rb|c|h|cpp|cs|swift|kt)$", re.I)
-# Same rule as corpus/build.py, including Go's `_test.go` suffix.
-TEST = re.compile(r"(^|/)(tests?|__tests__|spec)(/|$)|(^|/)test_[^/]*\.py$|\.(test|spec)\.|_test\.(go|js)$", re.I)
+# The one definition of a source file, shared with corpus/build.py and corpus/mine/build.py.
+TEST = source_rule.TEST
+src_paths = source_rule.source_paths
 SKIP = re.compile(r"^\+.*(pytest\.mark\.(skip|xfail)|@(unittest\.)?skip|@Ignore|@Disabled|#\[ignore\]|\.skip\(|it\.todo|\bxit\()", re.I)
 ASSERT = re.compile(r"^\s*[+-].*(assert\b|expect\(|\.should\b|assert_eq!)")
 
@@ -31,10 +32,6 @@ def diff(repo, sha):
     if code != 0:
         raise RuntimeError(f"git show {sha} failed in {repo} (exit {code})")
     return out
-
-
-def src_paths(paths):
-    return [p for p in paths if SRC.search(p) and not TEST.search(p)]
 
 
 def test_paths(paths):
