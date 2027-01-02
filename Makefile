@@ -1,10 +1,11 @@
 # undone: the corpus, the checks a contributor runs, and the wheel.
 # Everything here works on a bare Python 3.9+ with no dependencies.
 
-.PHONY: help test acceptance selftest rules verify score counting coverage rescan frame2 recount corpus wheel isolation provenance clean
+.PHONY: help test blind-summary acceptance selftest rules verify score counting coverage rescan frame2 recount corpus wheel isolation provenance clean
 
 help:
 	@echo "make test        the suite: the data, the server, the scoring, this page, the version"
+	@echo "make blind-summary  rewrite results/blind-run.json from the blind-run verdicts"
 	@echo "make acceptance  run this README's commands in a fresh virtualenv"
 	@echo "make selftest    the server's own pass over all five tools"
 	@echo "make rules       rewrite the rule tables in CONTRIBUTING.md from the code"
@@ -23,6 +24,9 @@ help:
 
 test:
 	python3 -m unittest discover -s tests -t . -p "test_*.py"
+
+blind-summary:
+	python3 results/blind_summary.py
 
 provenance:
 	python3 corpus/provenance.py

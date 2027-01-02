@@ -20,7 +20,9 @@ nothing from the first.
 | catches (flagged / judged) | 9 of 28, 32.1% | 12 of 36, 33.3% | 21 of 64, 32.8% |
 | false alarms on clean changes | 10 of 31, 32.3% | 8 of 23, 34.8% | 18 of 54, 33.3% |
 | precision | 9 of 19, 47.4% | 12 of 20, 60.0% | 21 of 39, 53.8% |
-| base rate in the reviewed set | 29 of 60, 48.3% | 39 of 60, 65.0% | 67 of 121, 55.4% |
+| base rate in the reviewed set | 29 of 60, 48.3% | 38 of 61, 62.3% | 67 of 121, 55.4% |
+
+The run 2 cell of the base-rate row said `39 of 60, 65.0%` until it was checked against the verdicts; run 2 reviewed 61 changes, 38 of them reverted, so the cell now reads `38 of 61, 62.3%`. Nothing else in this report depends on it: the full-set base rate (67 of 121, 55.4%) is the one the argument uses. `results/blind-run.json` holds every number above, `make blind-summary` rebuilds it from the verdict files through the same scorer, and `tests/test_blind_summary.py` compares it to this table cell by cell.
 
 Coverage travels with every rate above because the denominator is not the corpus. Run 1 saw
 29 of the 68 reverted changes; run 2 saw the other 38 plus the rest of the clean set. A rate

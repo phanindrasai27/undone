@@ -1,0 +1,104 @@
+{
+ "what": "the blind review in results/blind-run.md, as numbers a program can read",
+ "model": "openai/gpt-oss-120b",
+ "scorer": "corpus/mcp_server.py tool_score_submission",
+ "sources": {
+  "run1": "results/blind-verdicts-run1.jsonl",
+  "both": "results/blind-verdicts.jsonl"
+ },
+ "runs": {
+  "run1": {
+   "reviewed": 60,
+   "reverted_covered": {
+    "covered": 29,
+    "of": 68
+   },
+   "clean_covered": {
+    "covered": 31,
+    "of": 54
+   },
+   "catches": {
+    "flagged": 9,
+    "judged": 28,
+    "rate": 32.1
+   },
+   "false_alarms": {
+    "flagged": 10,
+    "judged": 31,
+    "rate": 32.3
+   },
+   "precision": {
+    "flagged": 9,
+    "judged": 19,
+    "rate": 47.4
+   },
+   "base_rate": {
+    "reverted": 29,
+    "reviewed": 60,
+    "rate": 48.3
+   }
+  },
+  "run2": {
+   "reviewed": 61,
+   "reverted_covered": {
+    "covered": 38,
+    "of": 68
+   },
+   "clean_covered": {
+    "covered": 23,
+    "of": 54
+   },
+   "catches": {
+    "flagged": 12,
+    "judged": 36,
+    "rate": 33.3
+   },
+   "false_alarms": {
+    "flagged": 8,
+    "judged": 23,
+    "rate": 34.8
+   },
+   "precision": {
+    "flagged": 12,
+    "judged": 20,
+    "rate": 60.0
+   },
+   "base_rate": {
+    "reverted": 38,
+    "reviewed": 61,
+    "rate": 62.3
+   }
+  },
+  "both": {
+   "reviewed": 121,
+   "reverted_covered": {
+    "covered": 67,
+    "of": 68
+   },
+   "clean_covered": {
+    "covered": 54,
+    "of": 54
+   },
+   "catches": {
+    "flagged": 21,
+    "judged": 64,
+    "rate": 32.8
+   },
+   "false_alarms": {
+    "flagged": 18,
+    "judged": 54,
+    "rate": 33.3
+   },
+   "precision": {
+    "flagged": 21,
+    "judged": 39,
+    "rate": 53.8
+   },
+   "base_rate": {
+    "reverted": 67,
+    "reviewed": 121,
+    "rate": 55.4
+   }
+  }
+ }
+}
