@@ -1,6 +1,6 @@
 name: corpus
 
-# The heavy job: clone the eleven repositories at their pinned shas, re-derive every fixture
+# The heavy job: clone the pinned repositories, re-derive every fixture
 # from scratch, and fail if the numbers in the repository are not the numbers these commands
 # produce. This is what keeps the README re-executed rather than inherited.
 on:
@@ -30,13 +30,17 @@ jobs:
           python-version: "3.11"
       - name: The rules a fixture has to satisfy on its own
         run: python3 corpus/verify.py --lint
-      - name: Clone the eleven repositories at their pinned shas
+      - name: Clone the pinned repositories
         run: python3 corpus/build.py --from-manifest
       - name: Every fixture, re-derived from scratch
         run: |
           python3 corpus/verify.py | tee /tmp/verify.txt
-          grep -qx "68/68 revert fixtures verified" /tmp/verify.txt
-          grep -qx "54/54 clean fixtures verified" /tmp/verify.txt
+          # The totals come from the fixtures. A count typed in here turns every new row into a
+          # red job on a line the contributor was never told about.
+          rev=$(python3 -c "print(sum(1 for line in open('fixtures/reverts.jsonl') if line.strip()))")
+          clean=$(python3 -c "print(sum(1 for line in open('fixtures/clean.jsonl') if line.strip()))")
+          grep -qx "$rev/$rev revert fixtures verified" /tmp/verify.txt
+          grep -qx "$clean/$clean clean fixtures verified" /tmp/verify.txt
       - name: The verifier refuses to publish a number it could not check
         run: |
           mv repos/pytest-dev_pytest /tmp/moved-away
