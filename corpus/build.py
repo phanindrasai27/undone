@@ -23,7 +23,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPOS = os.path.join(ROOT, "repos")
 REVERT = re.compile(r"This reverts commit ([0-9a-f]{7,40})")
 SRC = re.compile(r"\.(py|ts|tsx|js|mjs|go|rs|java|rb|c|h|cpp|cs|swift|kt)$", re.I)
-TEST = re.compile(r"(^|/)(tests?|__tests__|spec)(/|$)|(^|/)test_[^/]*\.py$|\.(test|spec)\.", re.I)
+# The test half is per-language on purpose. Python writes `test_x.py`, JavaScript `x.test.js`,
+# and Go `x_test.go`: a suffix, in a directory that may not be called `test`. Without the last
+# alternative a Go revert that touched only tests passed the source-file rule.
+TEST = re.compile(r"(^|/)(tests?|__tests__|spec)(/|$)|(^|/)test_[^/]*\.py$|\.(test|spec)\.|_test\.(go|js)$", re.I)
 TRAILER = re.compile(r"^(Signed-off-by|Co-authored-by|Change-Id|Reviewed-by|"
                      r"Fixes|Closes|Refs|Bug|https?://)", re.I)
 # git revert writes "This reverts commit <sha>." and wraps it when the subject is long:
@@ -76,6 +79,11 @@ def commit_meta(repo, sha):
     return {"sha": full, "date": date, "subject": subject}
 
 
+def source_paths(paths):
+    """The paths that make a change a source change: code, and not a test file."""
+    return [p for p in paths if SRC.search(p) and not TEST.search(p)]
+
+
 def changed_paths(repo, sha):
     """Paths the commit changed.
 
@@ -120,7 +128,7 @@ def candidates(repo_path, name, since=None):
             "revert_subject": revert["subject"],
             "revert_reason": revert_reason(body),
             "bad_paths": paths,
-            "src_paths": [p for p in paths if SRC.search(p) and not TEST.search(p)],
+            "src_paths": source_paths(paths),
             "truth": "",
             "tier": "",
             "catchable_by": "",
@@ -177,7 +185,7 @@ def main():
             paths = changed_paths(path, r["bad_sha"])
             rc, body = git(path, ["show", "-s", "--format=%B", r["revert_sha"]])
             reason = revert_reason(body)
-            src = [p for p in paths if SRC.search(p) and not TEST.search(p)]
+            src = source_paths(paths)
             if paths != r["bad_paths"] or reason != r["revert_reason"] or src != r["src_paths"]:
                 changed += 1
             r["bad_paths"], r["src_paths"], r["revert_reason"] = paths, src, reason
