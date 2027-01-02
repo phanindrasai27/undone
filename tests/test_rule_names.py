@@ -67,14 +67,15 @@ def control(sha8):
 class FakeGitHub:
     """The four reads the guard makes, answered from what the test hands it."""
 
-    def __init__(self, commits=None, compare="ahead", search=0):
+    def __init__(self, commits=None, compare="ahead", search=0, items=None):
         self.commits = commits or {}
         self.compare = compare
         self.search = search
+        self.items = items or []
 
     def get(self, path):
         if path.startswith("/search/commits"):
-            return {"total_count": self.search}, None
+            return {"total_count": self.search, "items": self.items}, None
         if "/compare/" in path:
             return {"status": self.compare}, None
         for sha, answer in self.commits.items():
@@ -111,7 +112,13 @@ class RuleNameTest(unittest.TestCase):
             ("on-default-branch", row, (), {"compare": "diverged", "commits": {
                 row["bad_sha"]: commit("a change"),
                 row["revert_sha"]: commit('Revert "a change"\n\nThis reverts commit %s.' % row["bad_sha"])}}),
-            ("control-pairing", clean, (), {"search": 1, "commits": {clean["sha"]: commit("a change")}}),
+            # The search returns the control's own commit for its own sha; a pairing is a
+            # different commit whose body names it.
+            ("control-pairing", clean, (), {"search": 2, "items": [
+                {"sha": clean["sha"], "commit": {"message": "a change"}},
+                {"sha": "ffff0000" + clean["sha"][8:],
+                 "commit": {"message": 'Revert "a change"\n\nThis reverts commit %s.' % clean["sha"]}}],
+                "commits": {clean["sha"]: commit("a change")}}),
         ]
 
     def test_every_declared_rule_is_one_the_guard_prints(self):

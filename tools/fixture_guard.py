@@ -222,9 +222,21 @@ def check_row(row, base_index, gh, offline):
         if err:
             problems.append(("control-pairing", "could not search %s for a revert naming %s (%s)"
                              % (repo, sha[:12], err)))
-        elif (found or {}).get("total_count", 0) > 0:
-            problems.append(("control-pairing", "a commit in %s reverts %s, so it cannot be a control"
-                             % (repo, sha[:12])))
+        elif found is not None:
+            # The commit search matches on the sha token, so the control's own commit comes back
+            # when you search for its own sha: four controls were reported as reverting themselves.
+            # A match counts only when a different commit's body really names this one.
+            reverts = []
+            for item in found.get("items", []):
+                if item.get("sha", "").startswith(sha[:12]):
+                    continue
+                message = (item.get("commit") or {}).get("message", "")
+                if any(named.startswith(sha[:12])
+                       for named in re.findall(r"This reverts commit ([0-9a-f]{7,40})", message)):
+                    reverts.append(item["sha"])
+            if reverts:
+                problems.append(("control-pairing", "a commit in %s reverts %s, so it cannot be a control: %s"
+                                 % (repo, sha[:12], reverts[0][:12])))
     return problems
 
 
